@@ -528,7 +528,7 @@
     ];
 
     const APP_ICONS = [
-      { id: 'icon01', name: '01 · Monolith 112 & Crimson Beacon', src: 'assets/icon-01-monolith-112.jpg', kind: 'Nano Banana', desc: 'Sculpted lunar-silver Didone 112 with arterial blood splatter, glowing crimson beacon pip, and subtle pine silhouettes along the base.' },
+      { id: 'icon01', name: '01 · Monolith 112 & Crimson Beacon ★ CHOSEN', src: 'assets/icon-01-monolith-112.jpg', kind: 'Chosen Icon', desc: 'Selected app icon direction: sculpted lunar-silver Didone 112 with arterial blood splatter, glowing crimson beacon pip, and subtle pine silhouettes along the base.' },
       { id: 'icon02', name: '02 · Watchtower & Full Moon', src: 'assets/icon-02-watchtower-beacon.jpg', kind: 'Nano Banana', desc: 'Unmistakable steel fire-lookout tower silhouetted against a pale silver moon with a piercing crimson aviation beacon.' },
       { id: 'icon03', name: '03 · Pine Canopy Moon Aperture', src: 'assets/icon-03-canopy-moon.jpg', kind: 'Nano Banana', desc: 'Gallery-grade A24 emblem: circular full moon sliced by black pine silhouettes with a single tiny red beacon in the trunks.' },
       { id: 'icon04', name: '04 · Gunmetal Monolith Seal', src: 'assets/icon-04-gunmetal-seal.jpg', kind: 'Nano Banana', desc: 'Tactile brushed-silver 112 framed inside a circular hairline ring with a 12 o’clock crimson beacon and restrained arterial splash on the 2.' },
@@ -556,7 +556,21 @@
       { id: 'inv04', num: '04', name: 'Extraction Modular Cards', src: 'assets/inv-04-extraction-cards.png', live: 'mockups.html?view=inv04', tags: ['Chamfered Cards', 'Category Filters', 'Weight Readout', 'Boss Keyring Dossier'], desc: 'Crisp tactical card trio with subtle chamfered corners, ALL/AMMO/MED/GEAR filter pills, light carry weight indicator, and an engraved Boss Keyring dossier.' },
     ];
 
-    let activeTab = 'brand'; // 'brand' | 'icons' | 'huds' | 'inventory'
+    const HUDS_V2 = [
+      { id: 'hudv2_01', num: 'V2-01', name: 'Pure Floating Canopy Synthesis', kind: 'Nano Banana V2', src: 'assets/hud-v2-01-canopy-synthesis.jpg', tags: ['HUD 01 Serif Top', 'HUD 03 Gun + Vertical Pips', '3 Diamonds', 'Health + Slim Stamina', 'Boxless Squad'], desc: 'Direct synthesis of your picks: bold serif objective with no distant camp diamond, zero-box top-left squad hairlines, 3 crimson life diamonds, Health + compact Stamina (no shield, no circle), and HUD 03 pistol + vertical amber pips.' },
+      { id: 'hudv2_02', num: 'V2-02', name: 'Lantern-Lit Field Instrument', kind: 'Nano Banana V2', src: 'assets/hud-v2-02-lantern-instrument.jpg', tags: ['Warm Amber Stamina', 'Line-Art Pistol', 'Status-Dot Squad', 'No Camp Diamond'], desc: 'Adds warm lantern-amber accents to the slim Stamina bar and top horizon hairline, pairs a crisp technical line-art pistol with vertical amber pips, and uses tiny circular status pips on the borderless squad list.' },
+      { id: 'hudv2_03', num: 'V2-03', name: 'Editorial Bodoni & Gun Silhouette', kind: 'Nano Banana V2', src: 'assets/hud-v2-03-editorial-bodoni.jpg', tags: ['Bodoni Ammo', 'Segmented Health', 'Diamond Squad Icons', 'Silver Pips'], desc: 'Carries the Canopy & Monolith editorial serif straight into ammo (`15 / 60`), adds a finely segmented crimson health bar + thin stamina hairline, and uses crisp silver diamond squad pips.' },
+      { id: 'hudv2_04', num: 'V2-04', name: 'Trail Lantern Checkpoint Guidance', kind: 'Nano Banana V2', src: 'assets/hud-v2-04-trail-lantern-cue.jpg', tags: ['Next Lantern Cue (12M)', 'Keeps Players On Trail', 'Chevron Squad', 'HUD 03 Gun'], desc: 'Demonstrates your trail-guidance idea: instead of a floating diamond over the distant camp, a subtle warm amber marker highlights the next roadside lantern post (`TRAIL · 12M`) while the top header counts down total distance to camp.' },
+    ];
+
+    const INVENTORIES_V2 = [
+      { id: 'invv2_01', num: 'V2-01', name: 'Arc Matte Gunmetal Rig', kind: 'Nano Banana V2', src: 'assets/inv-v2-01-gunmetal-rig.jpg', tags: ['Machined Gunmetal Trays', '3D Weapon Renders', 'Blood 112 Header', 'Forged-Iron Keyring'], desc: 'Rebuilds V1’s 3-column layout with recessed matte gunmetal trays, realistic studio-lit guns & supplies, the blood-splattered Project 112 header, and a physical forged-iron keyring plate holding Route A & B bunker keys.' },
+      { id: 'invv2_02', num: 'V2-02', name: 'Waxed-Canvas & Steel Carabiner Keyring', kind: 'Nano Banana V2', src: 'assets/inv-v2-02-canvas-carabiner.jpg', tags: ['Stitched Canvas Pockets', 'Steel Carabiner + Brass A/B Tags', 'Debossed C–G Hooks', 'Survival Horror'], desc: 'Tactile survival-horror kit (The Last of Us / Alan Wake 2 feel): stitched dark canvas pack pockets, realistic gear renders, and a felt-lined steel carabiner clipping worn A/B bunker keys above debossed C–G hooks.' },
+      { id: 'invv2_03', num: 'V2-03', name: 'Canopy & Monolith Architectural Glass', kind: 'Nano Banana V2', src: 'assets/inv-v2-03-monolith-glass.jpg', tags: ['Hairline Glass', 'Drag Handles', 'Rim-Lit Weapons', 'Crimson Dot Keyring'], desc: 'Ultra-clean architectural glass over your live watchtower backdrop — zero SaaS cards, crisp drag-to-move handles on AK-74M & Trail Pistol, real rendered pack items, and two steel keys on a ring with crimson beacon pips.' },
+      { id: 'invv2_04', num: 'V2-04', name: 'Diegetic Moonlit Gear Flatlay', kind: 'Nano Banana V2', src: 'assets/inv-v2-04-diegetic-flatlay.jpg', tags: ['Opened Waxed Rucksack', 'Moonlit Timber Table', 'Slate Loadout Tray', 'Physical Iron Keyring'], desc: 'Full physical immersion: an opened waxed-canvas rucksack resting on moonlit timber beside a molded slate weapon/belt tray and a heavy tarnished iron keyring with engraved key silhouettes.' },
+    ];
+
+    let activeTab = 'v2'; // 'v2' | 'brand' | 'icons' | 'huds' | 'inventory'
     let logoBlood = true;
     let logoSurface = 'dark'; // 'dark' | 'forest' | 'light'
     let logoLayout = 'stacked'; // 'stacked' | 'horizontal'
@@ -606,10 +620,11 @@
 
     function renderTabs() {
       const defs = [
+        ['v2', '★ V2 Redlines', '8 NEW'],
         ['brand', 'Brand Kit & Logos', '6 SVGs'],
         ['icons', 'App Icons', '6'],
-        ['huds', 'In-Game HUDs', '10'],
-        ['inventory', 'Bag Inventory & Keyring', '4'],
+        ['huds', 'HUD V1 Archive', '10'],
+        ['inventory', 'Inventory V1 Archive', '4'],
       ];
       tabsEl.innerHTML = defs.map(([id, label, count]) => `
         <button class="tab ${activeTab === id ? 'is-active' : ''}" onclick="setTab('${id}')">
@@ -864,7 +879,7 @@
         </div>
       `;
     }
-    window.clearCompare = () => { compareIds = []; renderHuds(); };
+    window.clearCompare = () => { compareIds = []; render(); };
 
     function renderInventory() {
       appEl.innerHTML = `
@@ -902,9 +917,108 @@
       `;
     }
 
+    function renderV2() {
+      const allV2 = [...HUDS_V2, ...INVENTORIES_V2];
+      const cmpHtml = compareIds.length > 0 ? `
+        <section class="compare-tray">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+            <div>
+              <strong style="font-size:14px;">Side-by-Side V2 Compare (${compareIds.length}/2 selected)</strong>
+              <span style="font-size:12px;color:var(--p112-moonlight-fog);margin-left:10px;">Select any two HUD or Inventory V2 cards below to compare directly.</span>
+            </div>
+            <button class="btn btn-sm" onclick="clearCompare()">Clear Compare</button>
+          </div>
+          <div class="compare-cols">
+            ${compareIds.map((cid) => {
+              const item = allV2.find((x) => x.id === cid) || HUDS.find((x) => x.id === cid);
+              if (!item) return '';
+              return `
+                <div>
+                  <div style="font-size:12px;font-weight:600;margin-bottom:8px;">${item.num} · ${item.name}</div>
+                  <div class="mockup-shot" onclick="openLB('${item.src}','${item.num} · ${item.name}')">
+                    <img src="${item.src}" alt="${item.name}" />
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+        </section>` : '';
+
+      appEl.innerHTML = `
+        <section class="sec-head">
+          <div>
+            <div class="kicker">ROUND 2 REDLINES // ANTI-SLOP NANO BANANA PASS</div>
+            <h2>Refined HUD Synthesis &amp; Tactile Bag Inventories</h2>
+            <p>Built straight from your redline notes: App Icon 01 locked in · HUD 01 bold serif objective + HUD 03 weapon &amp; vertical pips + diamonds for lives + Health &amp; slim Stamina only (no shields, no big circle) + borderless top-left co-op squad + trail-lantern guidance · plus 4 tactile, illustrated Bag Inventory &amp; End-Boss Keyring concepts with zero generic dashboard boxes.</p>
+          </div>
+          <div class="btn-row">
+            <button class="btn" onclick="openLB('assets/icon-01-monolith-112.jpg','Locked App Icon 01 · Monolith 112 & Crimson Beacon')">★ View Chosen App Icon 01</button>
+          </div>
+        </section>
+
+        ${cmpHtml}
+
+        <div style="display:flex;align-items:center;justify-content:space-between;margin:8px 0 14px;">
+          <h3 style="font-family:var(--p112-font-editorial);font-size:24px;font-weight:400;letter-spacing:0.06em;">1 · Refined In-Game HUD Candidates (4)</h3>
+          <span class="pill pill-ai">HUD 01 Top + HUD 03 Gun + Borderless Squad + Trail Lanterns</span>
+        </div>
+        <div class="mockup-grid" style="margin-bottom:34px;">
+          ${HUDS_V2.map((h) => `
+            <article class="mockup-card ${favs.has(h.id) ? 'is-fav' : ''} ${compareIds.includes(h.id) ? 'is-cmp' : ''}">
+              <div class="mockup-shot" onclick="openLB('${h.src}','HUD ${h.num} · ${h.name}')">
+                <img src="${h.src}" alt="HUD ${h.num} ${h.name}" />
+              </div>
+              <div class="mockup-body">
+                <div class="mockup-top">
+                  <h3>${h.num} · ${h.name}</h3>
+                  <span class="pill pill-ai">${h.kind}</span>
+                </div>
+                <p class="mockup-desc">${h.desc}</p>
+                <div class="tag-row">${h.tags.map((t) => `<span class="tag">${t}</span>`).join('')}</div>
+                <div class="mockup-actions">
+                  <div class="btn-row">
+                    <button class="btn btn-sm ${favs.has(h.id) ? 'is-on' : ''}" onclick="toggleFav('${h.id}')">${favs.has(h.id) ? '★ Shortlisted' : '☆ Shortlist'}</button>
+                    <button class="btn btn-sm ${compareIds.includes(h.id) ? 'is-on' : ''}" onclick="toggleCompare('${h.id}')">${compareIds.includes(h.id) ? '✓ Comparing' : '⇄ Compare'}</button>
+                  </div>
+                  <button class="btn btn-sm" onclick="openLB('${h.src}','HUD ${h.num} · ${h.name}')">⛶ Zoom</button>
+                </div>
+              </div>
+            </article>`).join('')}
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;margin:8px 0 14px;">
+          <h3 style="font-family:var(--p112-font-editorial);font-size:24px;font-weight:400;letter-spacing:0.06em;">2 · Tactile Bag Inventory &amp; End-Boss Keyring Concepts (4)</h3>
+          <span class="pill pill-ai">Zero Slop · Real Illustrated Gear · Physical Keyrings</span>
+        </div>
+        <div class="mockup-grid">
+          ${INVENTORIES_V2.map((inv) => `
+            <article class="mockup-card ${favs.has(inv.id) ? 'is-fav' : ''} ${compareIds.includes(inv.id) ? 'is-cmp' : ''}">
+              <div class="mockup-shot" onclick="openLB('${inv.src}','Inventory ${inv.num} · ${inv.name}')">
+                <img src="${inv.src}" alt="Inventory ${inv.num} ${inv.name}" />
+              </div>
+              <div class="mockup-body">
+                <div class="mockup-top">
+                  <h3>${inv.num} · ${inv.name}</h3>
+                  <span class="pill pill-ai">${inv.kind}</span>
+                </div>
+                <p class="mockup-desc">${inv.desc}</p>
+                <div class="tag-row">${inv.tags.map((t) => `<span class="tag">${t}</span>`).join('')}</div>
+                <div class="mockup-actions">
+                  <div class="btn-row">
+                    <button class="btn btn-sm ${favs.has(inv.id) ? 'is-on' : ''}" onclick="toggleFav('${inv.id}')">${favs.has(inv.id) ? '★ Shortlisted' : '☆ Shortlist'}</button>
+                    <button class="btn btn-sm ${compareIds.includes(inv.id) ? 'is-on' : ''}" onclick="toggleCompare('${inv.id}')">${compareIds.includes(inv.id) ? '✓ Comparing' : '⇄ Compare'}</button>
+                  </div>
+                  <button class="btn btn-sm" onclick="openLB('${inv.src}','Inventory ${inv.num} · ${inv.name}')">⛶ Zoom</button>
+                </div>
+              </div>
+            </article>`).join('')}
+        </div>
+      `;
+    }
+
     function render() {
       renderTabs();
-      if (activeTab === 'brand') renderBrandKit();
+      if (activeTab === 'v2') renderV2();
+      else if (activeTab === 'brand') renderBrandKit();
       else if (activeTab === 'icons') renderIcons();
       else if (activeTab === 'huds') renderHuds();
       else renderInventory();

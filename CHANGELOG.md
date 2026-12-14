@@ -98,3 +98,14 @@ This log starts with the December 13, 2026 playtests. New patches go at the **bo
 - **Checks** Verified all four Brand Studio tabs, all 10 HUD mockups, all 6 app icons, and all 4 interactive bag/keyring views in headless Chrome with zero JS errors.
 - **Limits** These are design mockups and brand assets only; the in-game HUD and expanded bag/keyring systems are not wired into `src/` yet pending selection.
 - **Codex** none
+
+
+## 2026-12-14 · V2 redline HUD synthesis and tactile bag & keyring mockups
+
+- **Added** Four refined Nano Banana in-game HUD candidates combining the bold serif top objective (`REACH SURVIVOR CAMP` / `ROUTE A · 31M`), HUD 03 weapon silhouette with vertical ammo pips, three crimson life diamonds, compact Health + Stamina bars (removing shields and the circular sprint meter), borderless top-left co-op squad rows, and trail-lantern breadcrumb guidance instead of a direct camp waypoint.
+- **Added** Four tactile, anti-slop Bag Inventory & End-Boss Keyring UI concepts with realistic illustrated gear and physical bunker keyrings (Arc Matte Gunmetal Rig, Waxed-Canvas & Steel Carabiner, Canopy Architectural Glass, and Diegetic Moonlit Gear Flatlay).
+- **Changed** Updated the [Brand Kit & UI Studio](docs/brand-kit/index.html) to open on the new `★ V2 Redlines` comparison tab and marked App Icon 01 ([Monolith 112 & Crimson Beacon](docs/brand-kit/assets/icon-01-monolith-112.jpg)) as the chosen icon direction.
+- **Files** [Brand Studio](docs/brand-kit/index.html), [HUD V2-01](docs/brand-kit/assets/hud-v2-01-canopy-synthesis.jpg), [HUD V2-04](docs/brand-kit/assets/hud-v2-04-trail-lantern-cue.jpg), [Inventory V2-01](docs/brand-kit/assets/inv-v2-01-gunmetal-rig.jpg), [Inventory V2-02](docs/brand-kit/assets/inv-v2-02-canvas-carabiner.jpg), [Inventory V2-03](docs/brand-kit/assets/inv-v2-03-monolith-glass.jpg), [Inventory V2-04](docs/brand-kit/assets/inv-v2-04-diegetic-flatlay.jpg)
+- **Checks** Inspected all eight V2 mockup renders and verified the updated Brand Studio page in headless Chrome.
+- **Limits** Design mockups only; trail-lantern checkpoint guidance, refined HUD layout, and the expanded bag/keyring UI are not yet wired into `src/`.
+- **Codex** none
