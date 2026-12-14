@@ -87,3 +87,14 @@ This log starts with the December 13, 2026 playtests. New patches go at the **bo
 - **Checks** Installed dependencies and built from the public file set. Compared its output to the workspace build and launched the result in Chrome.
 - **Limits** LAN co-op still needs the lobby server. A static host alone can serve single player.
 - **Codex** none
+
+
+## 2026-12-13 · Canopy & Monolith brand kit, app icons, HUD & bag mockups
+
+- **Added** A [Brand Kit & UI Studio](docs/brand-kit/index.html) for Project 112 with six exportable SVG logos (stacked, horizontal, and icon marks with and without blood splatter), shared CSS/JSON design tokens ([tokens.css](docs/brand-kit/tokens.css), [tokens.json](docs/brand-kit/tokens.json)), and six app icon directions with live 16px–180px scale previews.
+- **Added** Ten in-game HUD mockup variations grounded over the real [gameplay scene](docs/screenshots/gameplay.jpg) (six Nano Banana concepts plus four interactive HTML/CSS layouts covering Arc Raiders glass, co-op squad & radar, combat tactical, and peak boss encounters) with shortlist and side-by-side comparison tools.
+- **Added** Four Arc Raiders-inspired minimal bag inventory & end-boss keyring UI mockups ([interactive viewer](docs/brand-kit/mockups.html)) covering primary/secondary weapons, armor, bandage, grenade, accessories, compact backpack grid, and a seven-route bunker keyring.
+- **Files** [Brand Studio](docs/brand-kit/index.html), [Interactive Mockups](docs/brand-kit/mockups.html), [Design Tokens](docs/brand-kit/tokens.css), [SVG Logos](docs/brand-kit/logos/project-112-stacked-blood.svg)
+- **Checks** Verified all four Brand Studio tabs, all 10 HUD mockups, all 6 app icons, and all 4 interactive bag/keyring views in headless Chrome with zero JS errors.
+- **Limits** These are design mockups and brand assets only; the in-game HUD and expanded bag/keyring systems are not wired into `src/` yet pending selection.
+- **Codex** none

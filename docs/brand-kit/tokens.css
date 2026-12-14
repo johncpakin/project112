@@ -1,0 +1,39 @@
+/* ==========================================================================
+   PROJECT 112 — Canopy & Monolith Design Tokens
+   Single source of truth for menus, HUD, inventory, web, and marketing assets.
+   ========================================================================== */
+
+:root {
+  /* ---- Core Surfaces ---- */
+  --p112-obsidian:       #07090C;   /* Primary deep night canvas / backdrop */
+  --p112-timber-void:    #0D1217;   /* Elevated panels, drawers, frosted UI */
+  --p112-canopy-slate:   #1A242C;   /* Cards, hover fills, secondary surfaces */
+  --p112-hairline:       rgba(232, 236, 240, 0.14);
+  --p112-hairline-strong:rgba(232, 236, 240, 0.34);
+
+  /* ---- Typography & Ink ---- */
+  --p112-lunar-silver:   #E8ECF0;   /* Primary display titles, active states */
+  --p112-moonlight-fog:  #8FA3B3;   /* Secondary metadata, labels, inactive nav */
+  --p112-ash-muted:      #586774;   /* Disabled states, subtle footnotes */
+
+  /* ---- Signal & Combat Accents ---- */
+  --p112-beacon-crimson: #E03A32;   /* Watchtower beacon, active pip, critical */
+  --p112-arterial:       #8B0E14;   /* Blood splatter, low HP, boss bar base */
+  --p112-oxblood-deep:   #4E0609;   /* Shadowed splatter core, damage vignette */
+  --p112-lantern-amber:  #E6A852;   /* Trail lanterns, adrenaline, warnings */
+  --p112-spruce-sage:    #5B7369;   /* Secured camps, bandages, field routes */
+  --p112-ice-cyan:       #7BC8D8;   /* Arc weapon energy, radar player arrow */
+
+  /* ---- Typography Families ---- */
+  --p112-font-display:   'Bodoni Moda', 'Cormorant Garamond', Georgia, serif;
+  --p112-font-editorial: 'Cormorant Garamond', Georgia, serif;
+  --p112-font-sans:      'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --p112-font-mono:      'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* ---- Radii & Elevations ---- */
+  --p112-radius-xs:      2px;
+  --p112-radius-sm:      4px;
+  --p112-radius-md:      8px;
+  --p112-shadow-title:   0 8px 24px rgba(2, 5, 8, 0.88);
+  --p112-glow-beacon:    0 0 12px rgba(224, 58, 50, 0.85), 0 0 28px rgba(196, 36, 30, 0.42);
+}

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 140" width="1520" height="280" role="img" aria-label="PROJECT 112 — Horizontal Clean Lockup">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400&amp;family=Cormorant+Garamond:wght@400&amp;display=swap');
+      .p { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 400; font-size: 56px; letter-spacing: 0.34em; }
+      .n { font-family: 'Bodoni Moda', 'Cormorant Garamond', Georgia, serif; font-weight: 400; font-size: 118px; letter-spacing: -0.02em; }
+    </style>
+    <linearGradient id="silverHC" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f5f8fb"/>
+      <stop offset="62%" stop-color="#dce4ec"/>
+      <stop offset="100%" stop-color="#98a8b6"/>
+    </linearGradient>
+  </defs>
+  <text x="34" y="96" class="p" fill="#e6ecf1">PROJECT</text>
+  <circle cx="466" cy="76" r="4.5" fill="#e03a32"/>
+  <text x="598" y="114" text-anchor="middle" class="n" fill="url(#silverHC)">112</text>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 148" width="1520" height="296" role="img" aria-label="PROJECT 112 — Horizontal Blood Lockup">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400&amp;family=Cormorant+Garamond:wght@400&amp;display=swap');
+      .p { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 400; font-size: 56px; letter-spacing: 0.34em; }
+      .n { font-family: 'Bodoni Moda', 'Cormorant Garamond', Georgia, serif; font-weight: 400; font-size: 118px; letter-spacing: -0.02em; }
+    </style>
+    <linearGradient id="silverH" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f5f8fb"/>
+      <stop offset="62%" stop-color="#dce4ec"/>
+      <stop offset="100%" stop-color="#98a8b6"/>
+    </linearGradient>
+    <clipPath id="clipH">
+      <text x="598" y="114" text-anchor="middle" class="n">112</text>
+    </clipPath>
+  </defs>
+  <text x="34" y="96" class="p" fill="#e6ecf1">PROJECT</text>
+  <circle cx="466" cy="76" r="4.5" fill="#e03a32"/>
+  <text x="598" y="114" text-anchor="middle" class="n" fill="url(#silverH)">112</text>
+  <g clip-path="url(#clipH)" opacity="0.94">
+    <path fill="#8b0e14" d="M582,48 C590,40 604,43 608,54 C612,64 603,75 599,86 C596,95 599,112 595,118 C590,122 587,114 588,104 C589,90 584,78 577,68 C572,60 576,52 582,48 Z"/>
+    <path fill="#9c1319" d="M636,56 C650,44 672,44 684,56 C694,67 692,84 680,96 C672,104 662,113 648,116 C636,118 632,107 640,98 C648,89 664,84 668,74 C672,64 662,58 650,61 C641,63 630,61 636,56 Z"/>
+    <path fill="#7a0b10" d="M652,100 C668,102 686,105 698,111 C702,113 700,118 692,118 C678,117 664,114 650,112 Z"/>
+    <circle cx="536" cy="96" r="6" fill="#850d12"/>
+    <circle cx="672" cy="40" r="3.5" fill="#a8161d"/>
+  </g>
+  <g opacity="0.86">
+    <path fill="#8b0e14" d="M658,114 C659,120 660,127 658,132 C657,134 655,134 654,132 C654,127 655,120 655,114 Z"/>
+    <circle cx="702" cy="64" r="2.6" fill="#a4151c"/>
+    <circle cx="712" cy="59" r="1.5" fill="#8b0e14"/>
+    <circle cx="708" cy="106" r="2.2" fill="#921016"/>
+  </g>
+</svg>

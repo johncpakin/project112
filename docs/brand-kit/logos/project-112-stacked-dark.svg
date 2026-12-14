@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 250" width="860" height="500" role="img" aria-label="PROJECT 112 — Dark Ink Lockup for Light Surfaces">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400&amp;family=Cormorant+Garamond:wght@400&amp;display=swap');
+      .p { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 400; font-size: 38px; letter-spacing: 0.44em; }
+      .n { font-family: 'Bodoni Moda', 'Cormorant Garamond', Georgia, serif; font-weight: 400; font-size: 214px; letter-spacing: -0.02em; }
+    </style>
+  </defs>
+  <text x="215" y="42" text-anchor="middle" class="p" fill="#0d1217">PROJECT</text>
+  <text x="215" y="226" text-anchor="middle" class="n" fill="#07090c">112</text>
+  <circle cx="356" cy="84" r="7" fill="#e03a32"/>
+</svg>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="PROJECT 112 — App Icon Vector">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400&amp;display=swap');
+      .n { font-family: 'Bodoni Moda', Georgia, serif; font-weight: 400; font-size: 236px; letter-spacing: -0.03em; }
+    </style>
+    <radialGradient id="bg" cx="50%" cy="48%" r="60%">
+      <stop offset="0%" stop-color="#141e26"/>
+      <stop offset="62%" stop-color="#090d11"/>
+      <stop offset="100%" stop-color="#050608"/>
+    </radialGradient>
+    <linearGradient id="silverI" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f5f8fb"/>
+      <stop offset="60%" stop-color="#d8e1ea"/>
+      <stop offset="100%" stop-color="#90a0ae"/>
+    </linearGradient>
+    <radialGradient id="beaconGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff5a4f" stop-opacity="1"/>
+      <stop offset="32%" stop-color="#e03a32" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#e03a32" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="clipI">
+      <text x="256" y="338" text-anchor="middle" class="n">112</text>
+    </clipPath>
+  </defs>
+  <rect width="512" height="512" rx="108" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="218" fill="none" stroke="rgba(232,236,240,0.12)" stroke-width="2"/>
+  <!-- Beacon pinpoint at 12 o'clock -->
+  <circle cx="256" cy="84" r="38" fill="url(#beaconGlow)"/>
+  <circle cx="256" cy="84" r="8" fill="#ff5448"/>
+  <!-- Sculpted 112 with subtle arterial touch -->
+  <text x="256" y="338" text-anchor="middle" class="n" fill="url(#silverI)">112</text>
+  <g clip-path="url(#clipI)" opacity="0.92">
+    <path fill="#8b0e14" d="M236,204 C248,192 268,198 272,216 C276,232 266,248 260,264 C255,278 260,305 256,320 C250,328 244,316 245,298 C246,274 238,252 228,236 C220,222 226,210 236,204 Z"/>
+    <path fill="#9d131a" d="M312,226 C334,206 368,206 388,224 C406,242 406,270 388,292 C374,308 352,320 330,332 C310,342 300,322 314,304 C328,286 356,274 364,256 C370,242 356,232 338,236 C324,239 302,235 312,226 Z"/>
+    <path fill="#6d080d" d="M342,306 C366,310 392,316 410,326 C416,330 412,340 398,340 C376,338 354,332 334,328 Z"/>
+  </g>
+  <path fill="#8b0e14" d="M346,336 C348,346 349,360 347,368 C345,372 342,372 341,368 C340,360 342,346 342,336 Z" opacity="0.88"/>
+</svg>

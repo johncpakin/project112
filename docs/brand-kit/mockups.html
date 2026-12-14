@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PROJECT 112 — Live Interactive UI Mockups</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="tokens.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #050709;
+      color: var(--p112-lunar-silver);
+      font-family: var(--p112-font-sans);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    .scene {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #06090c;
+    }
+
+    .scene-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .scene-bg.is-blurred {
+      filter: blur(8px) brightness(0.42) saturate(0.88);
+      transform: scale(1.04);
+    }
+
+    .scene-bg.is-soft-dim {
+      filter: brightness(0.68);
+    }
+
+    /* Clean dark corner fades to cover any tiny edge marks on base frame cleanly */
+    .corner-wash {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 36% 24% at 0% 100%, rgba(5, 8, 11, 0.96) 0%, rgba(5, 8, 11, 0.72) 52%, transparent 100%),
+        radial-gradient(ellipse 32% 24% at 100% 100%, rgba(5, 8, 11, 0.96) 0%, rgba(5, 8, 11, 0.72) 52%, transparent 100%),
+        linear-gradient(180deg, rgba(5, 8, 11, 0.62) 0%, transparent 18%);
+    }
+
+    .hud-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .hud-layer.is-interactive { pointer-events: auto; }
+
+    /* Shared crisp center reticle */
+    .reticle {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 24px;
+      height: 24px;
+    }
+    .reticle i {
+      position: absolute;
+      background: rgba(232, 236, 240, 0.85);
+      box-shadow: 0 0 3px rgba(0, 0, 0, 0.9);
+    }
+    .reticle .t { left: 11px; top: 2px; width: 2px; height: 5px; }
+    .reticle .b { left: 11px; bottom: 2px; width: 2px; height: 5px; }
+    .reticle .l { top: 11px; left: 2px; height: 2px; width: 5px; }
+    .reticle .r { top: 11px; right: 2px; height: 2px; width: 5px; }
+    .reticle .c { left: 11px; top: 11px; width: 2px; height: 2px; border-radius: 50%; }
+
+    .mono { font-family: var(--p112-font-mono); font-variant-numeric: tabular-nums; }
+    .serif { font-family: var(--p112-font-editorial); }
+    .display { font-family: var(--p112-font-display); }
+
+    /* =====================================================================
+       HUD 02 — ARC RAIDERS TACTICAL GLASS
+       ===================================================================== */
+    .h2-compass {
+      position: absolute;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+    }
+    .h2-ribbon {
+      width: min(460px, 44vw);
+      height: 28px;
+      background: rgba(9, 13, 18, 0.68);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(232, 236, 240, 0.14);
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      position: relative;
+      font-family: var(--p112-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      color: rgba(232, 236, 240, 0.48);
+    }
+    .h2-ribbon__center {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: #f3f6f9;
+      font-weight: 600;
+    }
+    .h2-pip {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--p112-beacon-crimson);
+      box-shadow: 0 0 10px var(--p112-beacon-crimson);
+    }
+    .h2-obj {
+      font-family: var(--p112-font-mono);
+      font-size: 11px;
+      letter-spacing: 0.24em;
+      color: rgba(232, 236, 240, 0.88);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+    }
+
+    .h2-top-hints {
+      position: absolute;
+      top: 22px;
+      right: 28px;
+      display: flex;
+      gap: 10px;
+      font-family: var(--p112-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: rgba(232, 236, 240, 0.72);
+    }
+    .h2-pill {
+      background: rgba(9, 13, 18, 0.68);
+      border: 1px solid rgba(232, 236, 240, 0.14);
+      backdrop-filter: blur(8px);
+      padding: 5px 10px;
+      border-radius: 3px;
+    }
+    .h2-pill b { color: #fff; margin-right: 5px; }
+
+    .h2-vitals {
+      position: absolute;
+      left: 28px;
+      bottom: 26px;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+    }
+    .h2-card {
+      background: rgba(9, 13, 18, 0.76);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(232, 236, 240, 0.14);
+      border-radius: 4px;
+      padding: 12px 14px;
+    }
+    .h2-vitals-card {
+      width: 264px;
+      border-left: 2px solid var(--p112-beacon-crimson);
+    }
+    .h2-vitals-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 9px;
+    }
+    .h2-diamonds { display: flex; gap: 6px; }
+    .h2-diamond {
+      width: 8px; height: 8px;
+      transform: rotate(45deg);
+      background: var(--p112-beacon-crimson);
+      box-shadow: 0 0 8px rgba(224, 58, 50, 0.65);
+    }
+    .h2-armor-seg {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+    .h2-armor-seg i {
+      height: 5px;
+      background: rgba(208, 224, 238, 0.18);
+      border-radius: 1px;
+      overflow: hidden;
+      display: block;
+    }
+    .h2-armor-seg i.on { background: #c9dceb; box-shadow: 0 0 6px rgba(201, 220, 235, 0.35); }
+    .h2-armor-seg i.half { background: linear-gradient(90deg, #c9dceb 65%, rgba(208, 224, 238, 0.18) 65%); }
+    .h2-hp-bar {
+      height: 7px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 1px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+    .h2-hp-bar i {
+      display: block;
+      height: 100%;
+      width: 86%;
+      background: linear-gradient(90deg, #7e1116, #d6352e);
+    }
+    .h2-stam-bar {
+      height: 2px;
+      background: rgba(255, 255, 255, 0.1);
+    }
+    .h2-stam-bar i { display: block; height: 100%; width: 74%; background: rgba(232, 236, 240, 0.78); }
+
+    .h2-belt {
+      display: flex;
+      gap: 6px;
+    }
+    .h2-slot {
+      width: 48px;
+      height: 52px;
+      background: rgba(9, 13, 18, 0.76);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(232, 236, 240, 0.14);
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 4px;
+      font-family: var(--p112-font-mono);
+      font-size: 9px;
+      color: var(--p112-moonlight-fog);
+    }
+    .h2-slot b { color: #eef2f6; font-size: 10px; }
+    .h2-slot svg { width: 18px; height: 18px; stroke: #dce4ec; fill: none; stroke-width: 1.6; }
+
+    .h2-weapons {
+      position: absolute;
+      right: 28px;
+      bottom: 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+    .h2-wpn-mini {
+      width: 230px;
+      padding: 7px 12px;
+      background: rgba(9, 13, 18, 0.54);
+      border: 1px solid rgba(232, 236, 240, 0.1);
+      border-radius: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--p112-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: rgba(232, 236, 240, 0.45);
+    }
+    .h2-wpn-active {
+      width: 284px;
+      border-right: 2px solid var(--p112-beacon-crimson);
+    }
+    .h2-wpn-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-family: var(--p112-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      color: var(--p112-moonlight-fog);
+    }
+    .h2-wpn-body {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .h2-ammo {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      font-family: var(--p112-font-mono);
+    }
+    .h2-ammo strong { font-size: 36px; font-weight: 600; line-height: 0.9; color: #f4f7fa; }
+    .h2-ammo span { font-size: 13px; color: var(--p112-moonlight-fog); }
+    .h2-pips {
+      display: grid;
+      grid-template-columns: repeat(15, 1fr);
+      gap: 3px;
+      margin-top: 10px;
+    }
+    .h2-pips i { height: 6px; border-radius: 1px; background: #e6ecf1; }
+
+    /* =====================================================================
+       HUD 06 — COMBAT TACTICAL STACKED (HIGH-READABILITY GRADIENT WASHES)
+       ===================================================================== */
+    .h6-top {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 18px;
+      background: rgba(7, 10, 14, 0.72);
+      border: 1px solid rgba(232, 236, 240, 0.12);
+      border-radius: 999px;
+      font-family: var(--p112-font-mono);
+      font-size: 11px;
+      letter-spacing: 0.18em;
+    }
+    .h6-vitals {
+      position: absolute;
+      left: 28px;
+      bottom: 26px;
+      display: flex;
+      align-items: flex-end;
+      gap: 14px;
+    }
+    .h6-bars {
+      width: 248px;
+      padding: 12px 14px;
+      background: linear-gradient(90deg, rgba(7, 10, 14, 0.82), rgba(7, 10, 14, 0.35));
+      border-left: 3px solid var(--p112-beacon-crimson);
+    }
+    .h6-num-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+    .h6-hp-num { font-family: var(--p112-font-mono); font-size: 28px; font-weight: 700; line-height: 1; color: #f5f8fb; }
+    .h6-life-ticks { display: flex; gap: 5px; }
+    .h6-life-ticks i { width: 14px; height: 3px; background: var(--p112-beacon-crimson); display: block; }
+    .h6-quick {
+      display: flex;
+      gap: 8px;
+    }
+    .h6-qtile {
+      width: 54px;
+      height: 54px;
+      background: rgba(7, 10, 14, 0.72);
+      border-bottom: 2px solid rgba(232, 236, 240, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-family: var(--p112-font-mono);
+      font-size: 10px;
+      position: relative;
+    }
+    .h6-qtile kbd {
+      position: absolute;
+      top: 4px; left: 5px;
+      font-size: 8.5px;
+      color: var(--p112-moonlight-fog);
+    }
+    .h6-stack {
+      position: absolute;
+      right: 28px;
+      bottom: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 280px;
+    }
+    .h6-slot-row {
+      padding: 8px 14px;
+      background: linear-gradient(270deg, rgba(7, 10, 14, 0.82), rgba(7, 10, 14, 0.35));
+      border-right: 2px solid rgba(232, 236, 240, 0.16);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--p112-font-mono);
+      font-size: 11px;
+      color: rgba(232, 236, 240, 0.5);
+    }
+    .h6-slot-row.is-active {
+      border-right: 3px solid var(--p112-beacon-crimson);
+      padding: 13px 14px;
+      color: #f4f7fa;
+    }
+
+    /* =====================================================================
+       HUD 07 — CO-OP SQUAD & CIRCULAR WATCHTOWER RADAR
+       ===================================================================== */
+    .h7-squad {
+      position: absolute;
+      top: 24px;
+      left: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .h7-squad-title {
+      font-family: var(--p112-font-mono);
+      font-size: 9px;
+      letter-spacing: 0.24em;
+      color: var(--p112-moonlight-fog);
+      margin-bottom: 2px;
+    }
+    .h7-mate {
+      width: 174px;
+      padding: 6px 10px;
+      background: rgba(7, 10, 14, 0.64);
+      border-left: 2px solid rgba(123, 200, 216, 0.72);
+      backdrop-filter: blur(8px);
+    }
+    .h7-mate.is-warn { border-left-color: var(--p112-lantern-amber); }
+    .h7-mate-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--p112-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      margin-bottom: 5px;
+    }
+    .h7-mate-row span { color: var(--p112-moonlight-fog); font-size: 9px; }
+    .h7-mate-bar { height: 2px; background: rgba(255, 255, 255, 0.12); }
+    .h7-mate-bar i { display: block; height: 100%; background: #c6dce6; }
+    .h7-mate.is-warn .h7-mate-bar i { background: var(--p112-lantern-amber); }
+
+    .h7-radar {
+      position: absolute;
+      top: 22px;
+      right: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+    }
+    .h7-radar-disc {
+      width: 146px;
+      height: 146px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(13, 21, 27, 0.84) 0%, rgba(7, 10, 14, 0.9) 100%);
+      border: 1px solid rgba(232, 236, 240, 0.2);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+    .h7-radar-meta {
+      font-family: var(--p112-font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.18em;
+      color: var(--p112-moonlight-fog);
+      background: rgba(7, 10, 14, 0.72);
+      padding: 4px 10px;
+      border-radius: 3px;
+      border: 1px solid rgba(232, 236, 240, 0.12);
+    }
+
+    /* =====================================================================
+       HUD 10 — PEAK BOSS & DEFENSE COMBAT STRESS-TEST
+       ===================================================================== */
+    .h10-boss {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(560px, 50vw);
+      text-align: center;
+    }
+    .h10-obj {
+      font-family: var(--p112-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.28em;
+      color: rgba(232, 236, 240, 0.65);
+      margin-bottom: 12px;
+    }
+    .h10-boss-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 7px;
+    }
+    .h10-boss-name {
+      font-family: var(--p112-font-editorial);
+      font-size: 20px;
+      letter-spacing: 0.24em;
+      color: #f3ebe4;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95);
+    }
+    .h10-enraged {
+      font-family: var(--p112-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.28em;
+      color: #ff5648;
+      text-shadow: 0 0 12px rgba(224, 58, 50, 0.85);
+    }
+    .h10-boss-track {
+      position: relative;
+      height: 8px;
+      background: rgba(12, 8, 8, 0.82);
+      border: 1px solid rgba(224, 58, 50, 0.38);
+      box-shadow: 0 0 18px rgba(224, 58, 50, 0.28);
+      overflow: hidden;
+    }
+    .h10-boss-lag {
+      position: absolute; left: 0; top: 0; bottom: 0; width: 39%;
+      background: rgba(244, 212, 188, 0.5);
+    }
+    .h10-boss-fill {
+      position: absolute; left: 0; top: 0; bottom: 0; width: 31%;
+      background: linear-gradient(90deg, #5c0a0a, #b8201a 55%, #f04632);
+    }
+    .h10-tick {
+      position: absolute; top: 0; bottom: 0; width: 2px;
+      background: rgba(6, 5, 5, 0.92);
+    }
+    .h10-tower-badge {
+      position: absolute;
+      top: 22px;
+      right: 28px;
+      background: rgba(9, 13, 18, 0.76);
+      border: 1px solid rgba(232, 236, 240, 0.14);
+      padding: 9px 13px;
+      border-radius: 3px;
+      width: 170px;
+    }
+    .h10-adren-bar {
+      height: 4px;
+      background: rgba(230, 168, 82, 0.18);
+      margin-top: 6px;
+      box-shadow: 0 0 10px rgba(230, 168, 82, 0.5);
+    }
+    .h10-adren-bar i {
+      display: block; height: 100%; width: 68%;
+      background: linear-gradient(90deg, #c97f26, #f4c067);
+    }
+    .h10-low-ammo {
+      color: #ff5648 !important;
+      text-shadow: 0 0 14px rgba(224, 58, 50, 0.65);
+    }
+    .h10-reload-tag {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 8px;
+      border: 1px solid rgba(224, 58, 50, 0.55);
+      background: rgba(139, 14, 20, 0.28);
+      color: #ff8e84;
+      font-family: var(--p112-font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.2em;
+    }
+
+    /* =====================================================================
+       INVENTORY / BAG + KEYRING SHARED COMPONENTS (ARC RAIDERS INSPIRED)
+       ===================================================================== */
+    .inv-wrap {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+      z-index: 4;
+    }
+    .inv-panel {
+      width: min(1180px, 94vw);
+      max-height: 90vh;
+      background: rgba(9, 13, 18, 0.86);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(232, 236, 240, 0.14);
+      border-radius: 6px;
+      padding: 22px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.78);
+    }
+    .inv-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(232, 236, 240, 0.1);
+    }
+    .inv-head h2 {
+      font-family: var(--p112-font-editorial);
+      font-size: 26px;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .inv-sub {
+      font-family: var(--p112-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: var(--p112-moonlight-fog);
+    }
+    .inv-cols {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr 0.78fr;
+      gap: 20px;
+    }
+    .inv-sec-label {
+      font-family: var(--p112-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--p112-moonlight-fog);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .inv-sec-label b { color: #eef2f6; font-weight: 500; }
+
+    .gear-card {
+      background: rgba(20, 29, 37, 0.65);
+      border: 1px solid rgba(232, 236, 240, 0.12);
+      border-radius: 4px;
+      padding: 11px 14px;
+      margin-bottom: 9px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+      cursor: pointer;
+    }
+    .gear-card:hover {
+      border-color: rgba(232, 236, 240, 0.34);
+      background: rgba(28, 40, 50, 0.78);
+    }
+    .gear-card.is-equipped {
+      border-left: 2px solid var(--p112-beacon-crimson);
+    }
+    .gear-card__top {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--p112-font-mono);
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      color: var(--p112-moonlight-fog);
+      margin-bottom: 6px;
+    }
+    .gear-card__mid {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .gear-card__name {
+      font-size: 14px;
+      font-weight: 500;
+      color: #f3f6f9;
+    }
+    .gear-card__stat {
+      font-family: var(--p112-font-mono);
+      font-size: 11px;
+      color: var(--p112-moonlight-fog);
+    }
+
+    .gear-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .gear-mini-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .mini-slot {
+      background: rgba(20, 29, 37, 0.56);
+      border: 1px solid rgba(232, 236, 240, 0.12);
+      border-radius: 4px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .mini-slot:hover { border-color: rgba(232, 236, 240, 0.35); }
+    .mini-slot__k {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--p112-font-mono);
+      font-size: 9px;
+      letter-spacing: 0.14em;
+      color: var(--p112-moonlight-fog);
+    }
+    .mini-slot__v {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #eef2f6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .mini-slot__v em {
+      font-style: normal;
+      font-family: var(--p112-font-mono);
+      font-size: 10.5px;
+      color: var(--p112-lantern-amber);
+    }
+
+    /* Minimal Bag Grid (3x4 = 12 compact slots) */
+    .bag-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .bag-cell {
+      aspect-ratio: 1 / 1;
+      background: rgba(15, 22, 28, 0.62);
+      border: 1px solid rgba(232, 236, 240, 0.1);
+      border-radius: 4px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+    .bag-cell:hover {
+      border-color: rgba(232, 236, 240, 0.34);
+      background: rgba(26, 37, 46, 0.8);
+    }
+    .bag-cell.is-empty {
+      background: rgba(10, 14, 19, 0.34);
+      border-style: dashed;
+      border-color: rgba(232, 236, 240, 0.08);
+      cursor: default;
+    }
+    .bag-cell__name {
+      font-size: 10.5px;
+      line-height: 1.25;
+      color: #dde5ed;
+      font-weight: 500;
+    }
+    .bag-cell__qty {
+      font-family: var(--p112-font-mono);
+      font-size: 10px;
+      color: var(--p112-moonlight-fog);
+      align-self: flex-end;
+    }
+    .bag-cell__icon {
+      width: 24px;
+      height: 24px;
+      stroke: #cbd6e0;
+      fill: none;
+      stroke-width: 1.5;
+      opacity: 0.9;
+    }
+    .bag-cell.is-rare { border-color: rgba(230, 168, 82, 0.36); }
+    .bag-cell.is-med { border-color: rgba(91, 115, 105, 0.55); }
+
+    /* End-Boss Keyring */
+    .keyring-box {
+      background: linear-gradient(180deg, rgba(16, 22, 28, 0.78), rgba(10, 13, 17, 0.88));
+      border: 1px solid rgba(232, 236, 240, 0.14);
+      border-top: 2px solid var(--p112-beacon-crimson);
+      border-radius: 4px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      height: 100%;
+    }
+    .keyring-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .key-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(232, 236, 240, 0.07);
+      font-size: 11.5px;
+      color: rgba(232, 236, 240, 0.36);
+    }
+    .key-row.is-owned {
+      background: rgba(139, 14, 20, 0.16);
+      border-color: rgba(224, 58, 50, 0.36);
+      color: #f1f5f9;
+    }
+    .key-row svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .key-row .key-tag {
+      margin-left: auto;
+      font-family: var(--p112-font-mono);
+      font-size: 9px;
+      letter-spacing: 0.14em;
+    }
+    .key-row.is-owned .key-tag { color: var(--p112-lantern-amber); }
+
+    .inv-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px solid rgba(232, 236, 240, 0.08);
+      font-family: var(--p112-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--p112-moonlight-fog);
+    }
+    .inv-foot kbd {
+      display: inline-block;
+      padding: 2px 6px;
+      border: 1px solid rgba(232, 236, 240, 0.24);
+      border-radius: 2px;
+      color: #eef2f6;
+      margin-right: 4px;
+    }
+
+    /* INV 02 — Editorial Field Kit (borderless prestige serif + bottom keyring bar) */
+    .inv2-panel {
+      width: min(1160px, 94vw);
+      background: linear-gradient(155deg, rgba(8, 11, 15, 0.9), rgba(5, 7, 10, 0.94));
+      border-top: 1px solid rgba(232, 236, 240, 0.2);
+      border-bottom: 1px solid rgba(232, 236, 240, 0.12);
+      padding: 28px 34px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .inv2-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 32px;
+    }
+    .inv2-keyring-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 10px;
+    }
+    .inv2-key-tile {
+      padding: 10px 8px;
+      text-align: center;
+      border: 1px solid rgba(232, 236, 240, 0.08);
+      background: rgba(255, 255, 255, 0.015);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--p112-font-mono);
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      color: rgba(232, 236, 240, 0.34);
+    }
+    .inv2-key-tile.is-owned {
+      border-color: rgba(224, 58, 50, 0.45);
+      background: rgba(139, 14, 20, 0.14);
+      color: #f0f4f8;
+    }
+
+    /* INV 03 — Live In-World Compact Quick-Bag (Co-op safe, lower floating) */
+    .inv3-wrap {
+      position: absolute;
+      left: 0; right: 0; bottom: 26px;
+      display: flex;
+      justify-content: center;
+      padding: 0 24px;
+      z-index: 4;
+    }
+    .inv3-dock {
+      width: min(1140px, 95vw);
+      background: rgba(7, 10, 14, 0.84);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(232, 236, 240, 0.16);
+      border-top: 2px solid var(--p112-beacon-crimson);
+      border-radius: 5px;
+      padding: 16px 20px;
+      display: grid;
+      grid-template-columns: 1.05fr 1.1fr 0.62fr;
+      gap: 18px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+    }
+    .inv3-bag-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+    }
+    .inv3-live-pill {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(7, 10, 14, 0.72);
+      border: 1px solid rgba(232, 236, 240, 0.16);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-family: var(--p112-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: rgba(232, 236, 240, 0.78);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* INV 04 — Extraction Modular Cards */
+    .inv4-panel {
+      width: min(1220px, 95vw);
+      display: grid;
+      grid-template-columns: 310px 1fr 270px;
+      gap: 14px;
+    }
+    .inv4-card {
+      background: rgba(10, 14, 19, 0.88);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(232, 236, 240, 0.14);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    }
+    .inv4-filters {
+      display: flex;
+      gap: 6px;
+    }
+    .inv4-filters span {
+      font-family: var(--p112-font-mono);
+      font-size: 9px;
+      letter-spacing: 0.14em;
+      padding: 4px 8px;
+      border: 1px solid rgba(232, 236, 240, 0.14);
+      color: var(--p112-moonlight-fog);
+    }
+    .inv4-filters span.on {
+      background: var(--p112-beacon-crimson);
+      border-color: var(--p112-beacon-crimson);
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="scene" id="scene"></div>
+
+  <script>
+    const view = new URLSearchParams(location.search).get('view') || 'inv01';
+    const scene = document.getElementById('scene');
+
+    const SVG = {
+      pistol: `<svg width="56" height="28" viewBox="0 0 64 32" fill="#e6ecf1"><path d="M8 7h40v8h-12l-3 3h-10l-4 11h-9l4-13H8V7zm36 2v4h10V9H44z"/></svg>`,
+      rifle: `<svg width="78" height="24" viewBox="0 0 96 28" fill="#cbd6e0"><path d="M4 11h14l6-4h40l4 2h22v4H68l-4 2H46l-4 10h-7l3-10H24l-5 5H4V11z"/></svg>`,
+      bandage: `<svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="3" stroke="currentColor" fill="none" stroke-width="1.6"/><path d="M12 10v4M10 12h4" stroke="currentColor" stroke-width="1.6"/></svg>`,
+      grenade: `<svg viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="5.5" ry="6.5" stroke="currentColor" fill="none" stroke-width="1.6"/><path d="M10 7.5V5h4v2.5M14 5l3 2" stroke="currentColor" fill="none" stroke-width="1.6"/></svg>`,
+      key: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M17 12v3M20 12v2.5"/></svg>`,
+      armor: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l7 3v5c0 5-3.2 8.6-7 10-3.8-1.4-7-5-7-10V6l7-3z"/></svg>`,
+      ammo: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 19V9l1.5-4L10 9v10H7zm7 0V9l1.5-4L17 9v10h-3z"/></svg>`,
+      flare: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="10" y="9" width="4" height="12" rx="1"/><path d="M12 3v3M8 5l2 2M16 5l-2 2"/></svg>`,
+      flash: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 10h9l3-2v8l-3-2H6v-4z"/></svg>`,
+    };
+
+    const BAG_ITEMS = [
+      { name: '5.45mm Rounds', qty: '×60', icon: SVG.ammo, cls: '' },
+      { name: '9mm Sidearm', qty: '×45', icon: SVG.ammo, cls: '' },
+      { name: 'Field Bandage', qty: '×2', icon: SVG.bandage, cls: 'is-med' },
+      { name: 'Road Flare', qty: '×2', icon: SVG.flare, cls: 'is-rare' },
+      { name: 'Frag Grenade', qty: '×1', icon: SVG.grenade, cls: '' },
+      { name: 'Adrenaline Vial', qty: '×1', icon: SVG.bandage, cls: 'is-rare' },
+      { name: 'Battery Cell', qty: '×1', icon: SVG.flash, cls: '' },
+      null, null, null, null, null,
+    ];
+
+    const KEYS = [
+      { route: 'A', name: 'Survivor Bunker Key', boss: 'Hollow Apex', owned: true },
+      { route: 'B', name: 'Generator Relay Key', boss: 'Warden', owned: true },
+      { route: 'C', name: 'Checkpoint Echo Key', boss: 'Unknown Boss', owned: false },
+      { route: 'D', name: 'Lakeside Dock Key', boss: 'Unknown Boss', owned: false },
+      { route: 'E', name: 'Bridge Gate Key', boss: 'Unknown Boss', owned: false },
+      { route: 'F', name: 'Hunting Lodge Key', boss: 'Unknown Boss', owned: false },
+      { route: 'G', name: 'Watchtower Vault Key', boss: 'Final Breach', owned: false },
+    ];
+
+    function renderBagCells(count = 12) {
+      return BAG_ITEMS.slice(0, count).map((it) => {
+        if (!it) return `<div class="bag-cell is-empty"></div>`;
+        return `
+          <div class="bag-cell ${it.cls}">
+            <div class="bag-cell__icon">${it.icon}</div>
+            <div>
+              <div class="bag-cell__name">${it.name}</div>
+            </div>
+            <div class="bag-cell__qty">${it.qty}</div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderKeyRows() {
+      return KEYS.map((k) => `
+        <div class="key-row ${k.owned ? 'is-owned' : ''}">
+          ${SVG.key}
+          <div>
+            <div style="font-weight:${k.owned ? 500 : 400}">${k.owned ? k.name : 'Locked Route ' + k.route + ' Key'}</div>
+            <div style="font-size:9.5px;opacity:0.65;font-family:var(--p112-font-mono)">${k.owned ? 'BOSS: ' + k.boss.toUpperCase() : 'UNRECOVERED'}</div>
+          </div>
+          <span class="key-tag">${k.owned ? 'ROUTE ' + k.route : '—'}</span>
+        </div>`).join('');
+    }
+
+    const VIEWS = {
+      /* ---------------- HUD 02: ARC RAIDERS TACTICAL GLASS ---------------- */
+      hud02: () => `
+        <img class="scene-bg" src="assets/hud-08-diegetic-whisper.jpg" alt="" />
+        <div class="corner-wash"></div>
+        <div class="hud-layer">
+          <div class="reticle"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="c"></i></div>
+          <div class="h2-compass">
+            <div class="h2-ribbon">
+              <span>W</span><span>NW</span>
+              <span class="h2-ribbon__center"><span class="h2-pip"></span>N · CAMP A · 31M</span>
+              <span>NE</span><span>E</span>
+            </div>
+            <div class="h2-obj">REACH SURVIVOR CAMP</div>
+          </div>
+          <div class="h2-top-hints">
+            <div class="h2-pill"><b>[I]</b>PACK</div>
+            <div class="h2-pill"><b>[J]</b>MAP</div>
+          </div>
+          <div class="h2-vitals">
+            <div class="h2-card h2-vitals-card">
+              <div class="h2-vitals-top">
+                <div class="h2-diamonds"><span class="h2-diamond"></span><span class="h2-diamond"></span><span class="h2-diamond"></span></div>
+                <span class="mono" style="font-size:10px;color:var(--p112-moonlight-fog);letter-spacing:0.14em;">ARMOR 82% · HP 88</span>
+              </div>
+              <div class="h2-armor-seg"><i class="on"></i><i class="on"></i><i class="half"></i></div>
+              <div class="h2-hp-bar"><i></i></div>
+              <div class="h2-stam-bar"><i></i></div>
+            </div>
+            <div class="h2-belt">
+              <div class="h2-slot"><span>[H]</span>${SVG.bandage}<b>×2</b></div>
+              <div class="h2-slot"><span>[G]</span>${SVG.grenade}<b>×1</b></div>
+              <div class="h2-slot" style="border-color:rgba(230,168,82,0.35);"><span>KEY</span><span style="color:var(--p112-lantern-amber);">${SVG.key}</span><b style="color:var(--p112-lantern-amber);">2/7</b></div>
+            </div>
+          </div>
+          <div class="h2-weapons">
+            <div class="h2-wpn-mini"><span>[1] AK-74M</span><span>30 / 90</span></div>
+            <div class="h2-card h2-wpn-active">
+              <div class="h2-wpn-head"><span>[2] TRAIL PISTOL</span><span style="color:#eef2f6;">SEMI</span></div>
+              <div class="h2-wpn-body">
+                ${SVG.pistol}
+                <div class="h2-ammo"><strong>15</strong><span>/ 60</span></div>
+              </div>
+              <div class="h2-pips">${'<i></i>'.repeat(15)}</div>
+            </div>
+          </div>
+        </div>`,
+
+      /* ---------------- HUD 06: COMBAT TACTICAL STACKED ---------------- */
+      hud06: () => `
+        <img class="scene-bg" src="assets/hud-08-diegetic-whisper.jpg" alt="" />
+        <div class="corner-wash"></div>
+        <div class="hud-layer">
+          <div class="reticle"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="c"></i></div>
+          <div class="h6-top"><span class="h2-pip"></span><span>REACH SURVIVOR CAMP</span><span style="color:var(--p112-moonlight-fog);">ROUTE A · 31M</span></div>
+          <div class="h2-top-hints">
+            <div class="h2-pill"><b>[I]</b>INVENTORY</div>
+            <div class="h2-pill"><b>[J]</b>MAP</div>
+          </div>
+          <div class="h6-vitals">
+            <div class="h6-bars">
+              <div class="h6-num-row">
+                <div class="h6-hp-num">88</div>
+                <div class="h6-life-ticks"><i></i><i></i><i></i></div>
+              </div>
+              <div class="h2-armor-seg"><i class="on"></i><i class="on"></i><i class="half"></i></div>
+              <div class="h2-hp-bar"><i></i></div>
+              <div class="h2-stam-bar"><i></i></div>
+            </div>
+            <div class="h6-quick">
+              <div class="h6-qtile"><kbd>H</kbd><div style="width:20px;color:#dce4ec;">${SVG.bandage}</div><span>×2</span></div>
+              <div class="h6-qtile"><kbd>G</kbd><div style="width:20px;color:#dce4ec;">${SVG.grenade}</div><span>×1</span></div>
+            </div>
+          </div>
+          <div class="h6-stack">
+            <div class="h6-slot-row"><span>[1] AK-74M RIFLE</span><span>30 / 90</span></div>
+            <div class="h6-slot-row is-active">
+              <div>
+                <div style="font-size:10px;letter-spacing:0.18em;color:var(--p112-moonlight-fog);margin-bottom:4px;">[2] TRAIL PISTOL · SEMI</div>
+                ${SVG.pistol}
+              </div>
+              <div class="h2-ammo"><strong>15</strong><span>/ 60</span></div>
+            </div>
+          </div>
+        </div>`,
+
+      /* ---------------- HUD 07: CO-OP SQUAD & WATCHTOWER RADAR ---------------- */
+      hud07: () => `
+        <img class="scene-bg" src="assets/hud-08-diegetic-whisper.jpg" alt="" />
+        <div class="corner-wash"></div>
+        <div class="hud-layer">
+          <div class="reticle"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="c"></i></div>
+          <div class="h7-squad">
+            <div class="h7-squad-title">SQUAD // BLACKWOOD 04</div>
+            <div class="h7-mate"><div class="h7-mate-row"><b>WARD</b><span>14M</span></div><div class="h7-mate-bar"><i style="width:94%;"></i></div></div>
+            <div class="h7-mate is-warn"><div class="h7-mate-row"><b>MIRA</b><span>28M</span></div><div class="h7-mate-bar"><i style="width:42%;"></i></div></div>
+            <div class="h7-mate"><div class="h7-mate-row"><b>COLE</b><span>41M</span></div><div class="h7-mate-bar"><i style="width:78%;"></i></div></div>
+          </div>
+          <div class="h6-top"><span class="h2-pip"></span><span>REACH SURVIVOR CAMP</span><span style="color:var(--p112-moonlight-fog);">ROUTE A</span></div>
+          <div class="h7-radar">
+            <div class="h7-radar-disc">
+              <svg width="136" height="136" viewBox="0 0 136 136">
+                <circle cx="68" cy="68" r="56" fill="none" stroke="rgba(232,236,240,0.12)" stroke-dasharray="3 3"/>
+                <circle cx="68" cy="68" r="32" fill="none" stroke="rgba(232,236,240,0.12)"/>
+                <line x1="68" y1="12" x2="68" y2="124" stroke="rgba(232,236,240,0.08)"/>
+                <line x1="12" y1="68" x2="124" y2="68" stroke="rgba(232,236,240,0.08)"/>
+                <!-- Threats -->
+                <circle cx="56" cy="36" r="3.2" fill="#e03a32"/>
+                <circle cx="75" cy="39" r="3.2" fill="#e03a32"/>
+                <circle cx="84" cy="46" r="3.2" fill="#e03a32"/>
+                <circle cx="66" cy="30" r="2.6" fill="#e6a852"/>
+                <!-- Teammates -->
+                <circle cx="48" cy="78" r="2.8" fill="#7bc8d8"/>
+                <circle cx="92" cy="84" r="2.8" fill="#7bc8d8"/>
+                <!-- Player arrow -->
+                <polygon points="68,60 73,73 68,70 63,73" fill="#e8ecf0"/>
+              </svg>
+            </div>
+            <div class="h7-radar-meta">CAMP A · 31M · 4 HOSTILES</div>
+          </div>
+          <div class="h2-vitals">
+            <div class="h2-card h2-vitals-card">
+              <div class="h2-vitals-top">
+                <div class="h2-diamonds"><span class="h2-diamond"></span><span class="h2-diamond"></span><span class="h2-diamond"></span></div>
+                <span class="mono" style="font-size:10px;color:var(--p112-moonlight-fog);">HP 88 · AP 82</span>
+              </div>
+              <div class="h2-armor-seg"><i class="on"></i><i class="on"></i><i class="half"></i></div>
+              <div class="h2-hp-bar"><i></i></div>
+              <div class="h2-stam-bar"><i></i></div>
+            </div>
+            <div class="h2-belt">
+              <div class="h2-slot"><span>[H]</span>${SVG.bandage}<b>×2</b></div>
+              <div class="h2-slot"><span>[G]</span>${SVG.grenade}<b>×1</b></div>
+            </div>
+          </div>
+          <div class="h2-weapons">
+            <div class="h2-card h2-wpn-active">
+              <div class="h2-wpn-head"><span>[2] TRAIL PISTOL</span><span>SEMI</span></div>
+              <div class="h2-wpn-body">${SVG.pistol}<div class="h2-ammo"><strong>15</strong><span>/ 60</span></div></div>
+            </div>
+          </div>
+        </div>`,
+
+      /* ---------------- HUD 10: PEAK BOSS & DEFENSE COMBAT ---------------- */
+      hud10: () => `
+        <img class="scene-bg" src="assets/hud-08-diegetic-whisper.jpg" alt="" />
+        <div class="corner-wash"></div>
+        <div class="hud-layer">
+          <div class="reticle"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="c"></i></div>
+          <div class="h10-boss">
+            <div class="h10-obj">DEFEND SURVIVOR CAMP · WAVE 5 / 5</div>
+            <div class="h10-boss-head">
+              <span class="h10-boss-name">THE HOLLOW APEX</span>
+              <span class="h10-enraged">ENRAGED · PHASE III</span>
+            </div>
+            <div class="h10-boss-track">
+              <div class="h10-boss-lag"></div>
+              <div class="h10-boss-fill"></div>
+              <i class="h10-tick" style="left:33.3%;"></i>
+              <i class="h10-tick" style="left:66.6%;"></i>
+            </div>
+          </div>
+          <div class="h10-tower-badge">
+            <div class="mono" style="display:flex;justify-content:space-between;font-size:10px;letter-spacing:0.14em;margin-bottom:6px;">
+              <span style="color:var(--p112-moonlight-fog);">PERIMETER</span><b style="color:var(--p112-lantern-amber);">84%</b>
+            </div>
+            <div style="height:3px;background:rgba(255,255,255,0.12);"><i style="display:block;width:84%;height:100%;background:var(--p112-lantern-amber);"></i></div>
+            <div class="mono" style="font-size:9px;letter-spacing:0.16em;color:rgba(232,236,240,0.52);margin-top:6px;">● 6 HOSTILES · KEY DROP</div>
+          </div>
+          <div class="h2-vitals">
+            <div class="h2-card h2-vitals-card">
+              <div class="h2-vitals-top">
+                <div class="h2-diamonds"><span class="h2-diamond"></span><span class="h2-diamond"></span><span class="h2-diamond" style="opacity:0.25;"></span></div>
+                <span class="mono" style="font-size:9.5px;color:var(--p112-lantern-amber);letter-spacing:0.16em;">ADRENALINE ACTIVE</span>
+              </div>
+              <div class="h2-armor-seg"><i class="on"></i><i></i><i></i></div>
+              <div class="h2-hp-bar"><i style="width:62%;"></i></div>
+              <div class="h10-adren-bar"><i></i></div>
+            </div>
+            <div class="h2-belt">
+              <div class="h2-slot"><span>[H]</span>${SVG.bandage}<b>×2</b></div>
+              <div class="h2-slot"><span>[G]</span>${SVG.grenade}<b>×1</b></div>
+            </div>
+          </div>
+          <div class="h2-weapons">
+            <div class="h2-card h2-wpn-active" style="border-color:rgba(224,58,50,0.45);">
+              <div class="h2-wpn-head"><span>[2] TRAIL PISTOL</span><span style="color:#ff7266;">LOW AMMO</span></div>
+              <div class="h2-wpn-body">
+                <div>
+                  ${SVG.pistol}
+                  <div class="h10-reload-tag">[R] RELOAD</div>
+                </div>
+                <div class="h2-ammo"><strong class="h10-low-ammo">04</strong><span>/ 60</span></div>
+              </div>
+              <div class="h2-pips">${'<i style="background:#e03a32;"></i>'.repeat(4)}${'<i style="background:rgba(232,236,240,0.12);"></i>'.repeat(11)}</div>
+            </div>
+          </div>
+        </div>`,
+
+      /* ---------------- INV 01: ARC RAIDERS DARK FROSTED BAG + KEYRING ---------------- */
+      inv01: () => `
+        <img class="scene-bg is-blurred" src="../screenshots/gameplay.jpg" alt="" />
+        <div class="inv-wrap">
+          <section class="inv-panel">
+            <header class="inv-head">
+              <h2><span class="h2-pip"></span>Field Loadout &amp; Pack</h2>
+              <div class="inv-sub">ROUTE A // RUN SEED 112-409 &nbsp;·&nbsp; SLOTS 7 / 12</div>
+            </header>
+            <div class="inv-cols">
+              <!-- Column 1: Equipped Weapons, Armor, Quick Belt -->
+              <div>
+                <div class="inv-sec-label"><span>Equipped Gear</span><b>LOADOUT</b></div>
+                <div class="gear-card is-equipped">
+                  <div class="gear-card__top"><span>[1] PRIMARY WEAPON</span><span>5.45MM · AUTO</span></div>
+                  <div class="gear-card__mid">
+                    <div><div class="gear-card__name">AK-74M Carbine</div><div class="gear-card__stat">30 / 90 RDS · RED DOT</div></div>
+                    ${SVG.rifle}
+                  </div>
+                </div>
+                <div class="gear-card">
+                  <div class="gear-card__top"><span>[2] SECONDARY WEAPON</span><span>9MM · SEMI</span></div>
+                  <div class="gear-card__mid">
+                    <div><div class="gear-card__name">Trail Pistol</div><div class="gear-card__stat">15 / 60 RDS · SUPPRESSED</div></div>
+                    ${SVG.pistol}
+                  </div>
+                </div>
+                <div class="gear-card">
+                  <div class="gear-card__top"><span>ARMOR // VEST</span><span style="color:#c9dceb;">82% INTEGRITY</span></div>
+                  <div class="gear-card__mid">
+                    <div style="flex:1;">
+                      <div class="gear-card__name">Ranger Kevlar Rig</div>
+                      <div class="h2-armor-seg" style="margin-top:6px;margin-bottom:0;"><i class="on"></i><i class="on"></i><i class="half"></i></div>
+                    </div>
+                    <div style="width:24px;color:#c9dceb;">${SVG.armor}</div>
+                  </div>
+                </div>
+                <div class="inv-sec-label" style="margin-top:12px;"><span>Quick Belt &amp; Accessories</span><b>4 SLOTS</b></div>
+                <div class="gear-mini-grid">
+                  <div class="mini-slot"><div class="mini-slot__k"><span>BANDAGE</span><span>[H]</span></div><div class="mini-slot__v"><span>Field Wrap</span><em>×3 / 5</em></div></div>
+                  <div class="mini-slot"><div class="mini-slot__k"><span>GRENADE</span><span>[G]</span></div><div class="mini-slot__v"><span>M67 Frag</span><em>×2 / 3</em></div></div>
+                  <div class="mini-slot"><div class="mini-slot__k"><span>ACCESSORY 1</span><span>[F]</span></div><div class="mini-slot__v"><span>LED Torch</span><em>92%</em></div></div>
+                  <div class="mini-slot"><div class="mini-slot__k"><span>ACCESSORY 2</span><span>[Q]</span></div><div class="mini-slot__v"><span>Road Flare</span><em>×2</em></div></div>
+                </div>
+              </div>
+
+              <!-- Column 2: Minimal Bag Grid -->
+              <div>
+                <div class="inv-sec-label"><span>Field Pack (Minimal)</span><b>7 / 12 SLOTS</b></div>
+                <div class="bag-grid">${renderBagCells(12)}</div>
+                <div style="margin-top:12px;padding:10px 12px;background:rgba(255,255,255,0.025);border:1px solid rgba(232,236,240,0.08);border-radius:4px;font-size:11.5px;line-height:1.5;color:var(--p112-moonlight-fog);">
+                  <strong style="color:#eef2f6;">Compact Carry Rule:</strong> Excess supplies fill open pack cells. Drag onto Quick Belt or press <span class="mono" style="color:#eef2f6;">[H]</span> / <span class="mono" style="color:#eef2f6;">[G]</span> in combat.
+                </div>
+              </div>
+
+              <!-- Column 3: End-Boss Keyring -->
+              <div class="keyring-box">
+                <div class="inv-sec-label" style="margin-bottom:2px;"><span>Bunker Keyring</span><b style="color:var(--p112-lantern-amber);">2 / 7 KEYS</b></div>
+                <div style="font-size:11px;color:var(--p112-moonlight-fog);line-height:1.45;">Recovered from route end-bosses. Persists across the expedition to unlock return bunkers.</div>
+                <div class="keyring-list">${renderKeyRows()}</div>
+              </div>
+            </div>
+            <footer class="inv-foot">
+              <div><kbd>1</kbd><kbd>2</kbd> Equip &nbsp;·&nbsp; <kbd>H</kbd> Use Bandage (+35 HP) &nbsp;·&nbsp; <kbd>G</kbd> Throw Grenade &nbsp;·&nbsp; <kbd>X</kbd> Drop</div>
+              <div><kbd>I</kbd> Close Pack &nbsp;·&nbsp; <kbd>J</kbd> Trail Map</div>
+            </footer>
+          </section>
+        </div>`,
+
+      /* ---------------- INV 02: CANOPY & MONOLITH EDITORIAL FIELD KIT ---------------- */
+      inv02: () => `
+        <img class="scene-bg is-blurred" src="../screenshots/gameplay.jpg" alt="" />
+        <div class="inv-wrap">
+          <section class="inv2-panel">
+            <header class="inv-head" style="border-bottom-color:rgba(232,236,240,0.12);">
+              <h2 style="font-size:30px;letter-spacing:0.18em;">Personal Kit</h2>
+              <div class="inv-sub">CANOPY &amp; MONOLITH // 7 OF 10 PACK SLOTS</div>
+            </header>
+            <div class="inv2-grid">
+              <div>
+                <div class="inv-sec-label"><span>Weapons &amp; Protection</span><b>EQUIPPED</b></div>
+                <div class="gear-card is-equipped" style="background:transparent;border-width:0 0 1px 2px;border-radius:0;">
+                  <div class="gear-card__top"><span>PRIMARY // SLOT 1</span><span>30 / 90</span></div>
+                  <div class="gear-card__mid"><span class="serif" style="font-size:21px;">AK-74M Carbine</span>${SVG.rifle}</div>
+                </div>
+                <div class="gear-card" style="background:transparent;border-width:0 0 1px 0;border-radius:0;">
+                  <div class="gear-card__top"><span>SECONDARY // SLOT 2</span><span>15 / 60</span></div>
+                  <div class="gear-card__mid"><span class="serif" style="font-size:21px;">Trail Pistol</span>${SVG.pistol}</div>
+                </div>
+                <div class="gear-card" style="background:transparent;border-width:0 0 1px 0;border-radius:0;">
+                  <div class="gear-card__top"><span>BODY ARMOR</span><span>82%</span></div>
+                  <div class="gear-card__mid"><span class="serif" style="font-size:20px;">Ranger Kevlar Vest</span><div style="width:120px;"><div class="h2-armor-seg" style="margin:0;"><i class="on"></i><i class="on"></i><i class="half"></i></div></div></div>
+                </div>
+                <div class="gear-mini-grid" style="margin-top:14px;">
+                  <div class="mini-slot" style="background:transparent;"><div class="mini-slot__k"><span>BANDAGE</span><span>[H]</span></div><div class="mini-slot__v"><span>Field Wrap</span><em>×3</em></div></div>
+                  <div class="mini-slot" style="background:transparent;"><div class="mini-slot__k"><span>GRENADE</span><span>[G]</span></div><div class="mini-slot__v"><span>Frag</span><em>×2</em></div></div>
+                  <div class="mini-slot" style="background:transparent;"><div class="mini-slot__k"><span>ACCESSORY</span><span>[F]</span></div><div class="mini-slot__v"><span>Flashlight</span><em>ON</em></div></div>
+                  <div class="mini-slot" style="background:transparent;"><div class="mini-slot__k"><span>ACCESSORY</span><span>[Q]</span></div><div class="mini-slot__v"><span>Road Flare</span><em>×2</em></div></div>
+                </div>
+              </div>
+              <div>
+                <div class="inv-sec-label"><span>Minimal Field Bag</span><b>7 / 10</b></div>
+                <div class="bag-grid" style="grid-template-columns:repeat(5,1fr);">${renderBagCells(10)}</div>
+              </div>
+            </div>
+            <div>
+              <div class="inv-sec-label"><span>End-Boss Keyring — Bunker Keys</span><b style="color:var(--p112-beacon-crimson);">2 / 7 RECOVERED</b></div>
+              <div class="inv2-keyring-strip">
+                ${KEYS.map((k) => `
+                  <div class="inv2-key-tile ${k.owned ? 'is-owned' : ''}">
+                    <div style="width:18px;color:${k.owned ? '#e6a852' : 'rgba(232,236,240,0.28)'};">${SVG.key}</div>
+                    <div>ROUTE ${k.route}</div>
+                    <div style="font-size:8px;opacity:0.75;">${k.owned ? k.boss.toUpperCase() : 'LOCKED'}</div>
+                  </div>`).join('')}
+              </div>
+            </div>
+          </section>
+        </div>`,
+
+      /* ---------------- INV 03: LIVE IN-WORLD COMPACT QUICK-BAG (CO-OP SAFE) ---------------- */
+      inv03: () => `
+        <img class="scene-bg is-soft-dim" src="assets/hud-08-diegetic-whisper.jpg" alt="" />
+        <div class="inv3-live-pill"><span class="h2-pip"></span>LIVE IN-WORLD PACK — GAME CONTINUES IN CO-OP</div>
+        <div class="inv3-wrap">
+          <section class="inv3-dock">
+            <div>
+              <div class="inv-sec-label"><span>Equipped &amp; Belt</span><b>ARMOR 82%</b></div>
+              <div class="gear-mini-grid" style="margin-bottom:8px;">
+                <div class="mini-slot" style="border-left:2px solid var(--p112-beacon-crimson);"><div class="mini-slot__k"><span>PRIMARY</span><span>[1]</span></div><div class="mini-slot__v"><span>AK-74M</span><em>30/90</em></div></div>
+                <div class="mini-slot"><div class="mini-slot__k"><span>SECONDARY</span><span>[2]</span></div><div class="mini-slot__v"><span>Pistol</span><em>15/60</em></div></div>
+              </div>
+              <div class="gear-mini-grid-4">
+                <div class="mini-slot"><div class="mini-slot__k"><span>MED</span><span>H</span></div><div class="mini-slot__v"><span>Wrap</span><em>×3</em></div></div>
+                <div class="mini-slot"><div class="mini-slot__k"><span>ORD</span><span>G</span></div><div class="mini-slot__v"><span>Frag</span><em>×2</em></div></div>
+                <div class="mini-slot"><div class="mini-slot__k"><span>ACC</span><span>F</span></div><div class="mini-slot__v"><span>Light</span><em>92%</em></div></div>
+                <div class="mini-slot"><div class="mini-slot__k"><span>ACC</span><span>Q</span></div><div class="mini-slot__v"><span>Flare</span><em>×2</em></div></div>
+              </div>
+            </div>
+            <div>
+              <div class="inv-sec-label"><span>Quick Bag</span><b>7 / 10 SLOTS</b></div>
+              <div class="inv3-bag-row">${renderBagCells(10)}</div>
+            </div>
+            <div style="border-left:1px solid rgba(232,236,240,0.1);padding-left:14px;">
+              <div class="inv-sec-label"><span>Keyring</span><b style="color:var(--p112-lantern-amber);">2 / 7</b></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                ${KEYS.map((k) => `
+                  <div style="padding:6px 7px;border-radius:3px;border:1px solid ${k.owned ? 'rgba(224,58,50,0.42)' : 'rgba(232,236,240,0.08)'};background:${k.owned ? 'rgba(139,14,20,0.18)' : 'rgba(255,255,255,0.02)'};font-family:var(--p112-font-mono);font-size:9px;display:flex;align-items:center;gap:5px;color:${k.owned ? '#f2f6fa' : 'rgba(232,236,240,0.34)'};">
+                    <span style="width:12px;height:12px;color:${k.owned ? '#e6a852' : 'currentColor'};">${SVG.key}</span>
+                    <span>${k.route}${k.owned ? ' ✓' : ''}</span>
+                  </div>`).join('')}
+              </div>
+            </div>
+          </section>
+        </div>`,
+
+      /* ---------------- INV 04: EXTRACTION MODULAR CARDS ---------------- */
+      inv04: () => `
+        <img class="scene-bg is-blurred" src="../screenshots/gameplay.jpg" alt="" />
+        <div class="inv-wrap">
+          <div class="inv4-panel">
+            <!-- Left Loadout Card -->
+            <div class="inv4-card">
+              <div class="inv-sec-label" style="margin-bottom:0;"><span>RIG LOADOUT</span><b style="color:var(--p112-beacon-crimson);">ACTIVE</b></div>
+              <div class="gear-card is-equipped" style="margin:0;">
+                <div class="gear-card__top"><span>PRIMARY [1]</span><span>30 / 90</span></div>
+                <div class="gear-card__mid"><span class="gear-card__name">AK-74M</span>${SVG.rifle}</div>
+              </div>
+              <div class="gear-card" style="margin:0;">
+                <div class="gear-card__top"><span>SECONDARY [2]</span><span>15 / 60</span></div>
+                <div class="gear-card__mid"><span class="gear-card__name">Trail Pistol</span>${SVG.pistol}</div>
+              </div>
+              <div class="gear-card" style="margin:0;">
+                <div class="gear-card__top"><span>ARMOR PLATE</span><span>82 / 100</span></div>
+                <div class="gear-card__name" style="margin-bottom:6px;">Forestry Kevlar Rig</div>
+                <div class="h2-armor-seg" style="margin:0;"><i class="on"></i><i class="on"></i><i class="half"></i></div>
+              </div>
+              <div class="gear-mini-grid">
+                <div class="mini-slot"><div class="mini-slot__k"><span>BANDAGE</span><span>H</span></div><div class="mini-slot__v"><span>Wrap</span><em>×3</em></div></div>
+                <div class="mini-slot"><div class="mini-slot__k"><span>GRENADE</span><span>G</span></div><div class="mini-slot__v"><span>Frag</span><em>×2</em></div></div>
+                <div class="mini-slot"><div class="mini-slot__k"><span>ACC 1</span><span>F</span></div><div class="mini-slot__v"><span>Torch</span><em>92%</em></div></div>
+                <div class="mini-slot"><div class="mini-slot__k"><span>ACC 2</span><span>Q</span></div><div class="mini-slot__v"><span>Flare</span><em>×2</em></div></div>
+              </div>
+            </div>
+
+            <!-- Center Pack Card -->
+            <div class="inv4-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div class="inv-sec-label" style="margin:0;"><span>FIELD BACKPACK</span><b style="margin-left:10px;">7 / 12</b></div>
+                <div class="inv4-filters"><span class="on">ALL</span><span>AMMO</span><span>MED</span><span>GEAR</span></div>
+              </div>
+              <div class="bag-grid">${renderBagCells(12)}</div>
+              <div style="margin-top:auto;padding-top:10px;border-top:1px solid rgba(232,236,240,0.08);display:flex;justify-content:space-between;font-family:var(--p112-font-mono);font-size:10px;color:var(--p112-moonlight-fog);">
+                <span>WEIGHT: LIGHT (9.4 KG)</span>
+                <span>[I] CLOSE · [J] TRAIL MAP</span>
+              </div>
+            </div>
+
+            <!-- Right Keyring Dossier Card -->
+            <div class="inv4-card" style="border-top:2px solid var(--p112-beacon-crimson);">
+              <div class="inv-sec-label" style="margin-bottom:0;"><span>BOSS KEYRING</span><b style="color:var(--p112-lantern-amber);">2 / 7</b></div>
+              <div style="font-size:11px;color:var(--p112-moonlight-fog);line-height:1.45;">End-boss keys unlock cliffside return bunkers across Blackwood.</div>
+              <div class="keyring-list">${renderKeyRows()}</div>
+            </div>
+          </div>
+        </div>`
+    };
+
+    scene.innerHTML = (VIEWS[view] || VIEWS.inv01)();
+  </script>
+</body>
+</html>

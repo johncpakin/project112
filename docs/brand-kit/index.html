@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PROJECT 112 — Brand Kit, App Icons, 10 HUDs &amp; Bag Inventory Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="tokens.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--p112-obsidian);
+      color: var(--p112-lunar-silver);
+      font-family: var(--p112-font-sans);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Sticky Top Studio Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(7, 9, 12, 0.9);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--p112-hairline);
+    }
+    .hdr-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .hdr-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .beacon-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--p112-beacon-crimson);
+      box-shadow: var(--p112-glow-beacon);
+    }
+    .hdr-brand h1 {
+      font-family: var(--p112-font-editorial);
+      font-size: 19px;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+    .hdr-brand span {
+      font-family: var(--p112-font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      color: var(--p112-moonlight-fog);
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tab {
+      background: transparent;
+      color: var(--p112-moonlight-fog);
+      border: 1px solid transparent;
+      border-radius: 5px;
+      padding: 8px 13px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .tab:hover { color: #fff; background: rgba(255, 255, 255, 0.04); }
+    .tab.is-active {
+      color: #fff;
+      background: var(--p112-timber-void);
+      border-color: var(--p112-hairline-strong);
+    }
+    .tab .count {
+      font-family: var(--p112-font-mono);
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--p112-moonlight-fog);
+    }
+    .tab.is-active .count { background: var(--p112-beacon-crimson); color: #fff; }
+
+    main {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 28px 24px 80px;
+    }
+
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .sec-head .kicker {
+      font-family: var(--p112-font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--p112-beacon-crimson);
+      margin-bottom: 6px;
+    }
+    .sec-head h2 {
+      font-family: var(--p112-font-editorial);
+      font-size: 32px;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+    .sec-head p {
+      color: var(--p112-moonlight-fog);
+      font-size: 14px;
+      max-width: 780px;
+      line-height: 1.55;
+    }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      background: var(--p112-timber-void);
+      color: var(--p112-lunar-silver);
+      border: 1px solid var(--p112-hairline-strong);
+      border-radius: 5px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: var(--p112-canopy-slate); border-color: rgba(232, 236, 240, 0.45); }
+    .btn.is-on {
+      background: var(--p112-beacon-crimson);
+      border-color: var(--p112-beacon-crimson);
+      color: #fff;
+    }
+    .btn-sm { padding: 5px 9px; font-size: 11px; }
+
+    /* Cards & Panels */
+    .card {
+      background: var(--p112-timber-void);
+      border: 1px solid var(--p112-hairline);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .card-head {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--p112-hairline);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .card-body { padding: 18px; }
+    .pill {
+      font-family: var(--p112-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 3px 7px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--p112-moonlight-fog);
+    }
+    .pill-ai { background: rgba(224, 58, 50, 0.16); color: #f28e88; border: 1px solid rgba(224, 58, 50, 0.3); }
+    .pill-live { background: rgba(123, 200, 216, 0.14); color: #9ad8e6; border: 1px solid rgba(123, 200, 216, 0.28); }
+
+    /* ---- Brand Kit Logo Lab ---- */
+    .logo-stage {
+      border-radius: 8px;
+      border: 1px solid var(--p112-hairline);
+      padding: 44px 28px;
+      display: grid;
+      place-items: center;
+      min-height: 280px;
+      transition: background 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .logo-stage.surf-dark { background: radial-gradient(circle at 50% 48%, #121a22 0%, #07090c 72%); }
+    .logo-stage.surf-light { background: linear-gradient(180deg, #f3f1eb 0%, #e4e1d8 100%); }
+    .logo-stage.surf-forest {
+      background: linear-gradient(90deg, rgba(5, 8, 12, 0.72), rgba(5, 8, 12, 0.4)), url('../screenshots/menu.jpg') center/cover no-repeat;
+    }
+    .logo-stage img { max-width: min(460px, 85%); max-height: 220px; height: auto; display: block; }
+
+    .logo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 18px;
+    }
+    @media (max-width: 960px) { .logo-grid { grid-template-columns: 1fr; } }
+    .logo-tile {
+      background: #090c10;
+      border: 1px solid var(--p112-hairline);
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .logo-tile__preview {
+      height: 120px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      padding: 12px;
+      background: #06080b;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .logo-tile__preview.is-light { background: #efede7; }
+    .logo-tile__preview img { max-width: 92%; max-height: 92px; height: auto; }
+    .logo-tile__foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .logo-tile__foot span { color: var(--p112-moonlight-fog); font-size: 11px; }
+
+    /* Swatches */
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: 12px;
+    }
+    .swatch-card {
+      background: #0a0e13;
+      border: 1px solid var(--p112-hairline);
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .swatch-card:hover { border-color: var(--p112-hairline-strong); transform: translateY(-2px); }
+    .swatch-color { height: 64px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+    .swatch-info { padding: 10px 12px; }
+    .swatch-info strong { display: block; font-size: 13px; margin-bottom: 2px; }
+    .swatch-info code { font-family: var(--p112-font-mono); font-size: 11px; color: var(--p112-moonlight-fog); display: block; margin-bottom: 5px; }
+    .swatch-info small { font-size: 11px; color: var(--p112-ash-muted); line-height: 1.4; display: block; }
+
+    /* Typography specimens */
+    .type-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 860px) { .type-grid { grid-template-columns: 1fr; } }
+    .type-card {
+      background: #0a0e13;
+      border: 1px solid var(--p112-hairline);
+      border-radius: 8px;
+      padding: 18px 20px;
+    }
+    .type-sample { margin: 12px 0; color: #f2f6fa; }
+
+    /* ---- App Icons ---- */
+    .icon-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 980px) { .icon-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 620px) { .icon-grid { grid-template-columns: 1fr; } }
+    .icon-card {
+      background: var(--p112-timber-void);
+      border: 1px solid var(--p112-hairline);
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+    .icon-card:hover { border-color: var(--p112-hairline-strong); transform: translateY(-2px); }
+    .icon-card.is-picked { border-color: var(--p112-beacon-crimson); box-shadow: 0 0 0 1px var(--p112-beacon-crimson); }
+    .icon-img-wrap {
+      aspect-ratio: 1 / 1;
+      background: #050709;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+    }
+    .icon-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 22%;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.72);
+    }
+    .icon-meta { padding: 14px 16px; }
+    .icon-meta h3 { font-size: 15px; margin-bottom: 4px; }
+    .icon-meta p { font-size: 12.5px; color: var(--p112-moonlight-fog); line-height: 1.45; }
+
+    .size-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 28px;
+      padding: 24px;
+      background: #080b0f;
+      border-radius: 8px;
+      border: 1px solid var(--p112-hairline);
+    }
+    .size-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--p112-font-mono);
+      font-size: 10.5px;
+      color: var(--p112-moonlight-fog);
+    }
+    .size-item img {
+      object-fit: cover;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* ---- HUD & Inventory Mockup Grid ---- */
+    .mockup-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    @media (max-width: 980px) { .mockup-grid { grid-template-columns: 1fr; } }
+
+    .mockup-card {
+      background: var(--p112-timber-void);
+      border: 1px solid var(--p112-hairline);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.18s ease;
+    }
+    .mockup-card:hover { border-color: var(--p112-hairline-strong); }
+    .mockup-card.is-fav { border-color: rgba(230, 168, 82, 0.6); }
+    .mockup-card.is-cmp { border-color: var(--p112-beacon-crimson); box-shadow: 0 0 0 1px var(--p112-beacon-crimson); }
+
+    .mockup-shot {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: #050709;
+      overflow: hidden;
+      cursor: zoom-in;
+    }
+    .mockup-shot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .mockup-shot:hover img { transform: scale(1.015); }
+    .mockup-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+    .mockup-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .mockup-top h3 { font-size: 15.5px; font-weight: 600; }
+    .mockup-desc { font-size: 12.5px; color: var(--p112-moonlight-fog); line-height: 1.5; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+    .tag {
+      font-family: var(--p112-font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.08em;
+      padding: 3px 7px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.05);
+      color: #c2ced9;
+    }
+    .mockup-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-top: 10px;
+      margin-top: auto;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    /* Compare Drawer Bar */
+    .compare-tray {
+      background: #0d141b;
+      border: 1px solid var(--p112-beacon-crimson);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 22px;
+    }
+    .compare-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 14px;
+    }
+    @media (max-width: 900px) { .compare-cols { grid-template-columns: 1fr; } }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(4, 6, 9, 0.95);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 96vw;
+      max-height: 88vh;
+      border-radius: 6px;
+      border: 1px solid var(--p112-hairline-strong);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.85);
+    }
+    .lightbox-cap {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: var(--p112-font-mono);
+      font-size: 12px;
+      color: #dce4ec;
+      background: rgba(13, 18, 23, 0.92);
+      border: 1px solid var(--p112-hairline-strong);
+      padding: 7px 14px;
+      border-radius: 6px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 120;
+      background: #172029;
+      color: #fff;
+      border: 1px solid var(--p112-hairline-strong);
+      padding: 9px 14px;
+      border-radius: 6px;
+      font-family: var(--p112-font-mono);
+      font-size: 11.5px;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    pre.code-box {
+      background: #06090c;
+      border: 1px solid var(--p112-hairline);
+      border-radius: 8px;
+      padding: 16px;
+      font-family: var(--p112-font-mono);
+      font-size: 11.5px;
+      line-height: 1.65;
+      color: #b7c6d4;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="hdr-inner">
+      <div class="hdr-brand">
+        <div class="beacon-dot"></div>
+        <h1>PROJECT 112</h1>
+        <span>CANOPY &amp; MONOLITH // BRAND KIT &amp; UI STUDIO</span>
+      </div>
+      <nav id="tabs"></nav>
+    </div>
+  </header>
+
+  <main id="app"></main>
+
+  <div class="lightbox" id="lightbox">
+    <img id="lb-img" alt="" />
+    <div class="lightbox-cap" id="lb-cap"></div>
+  </div>
+  <div class="toast" id="toast">Copied</div>
+
+  <script>
+    const PALETTE = [
+      { name: 'Obsidian Night', hex: '#07090C', token: '--p112-obsidian', usage: 'Primary deep night backdrop & app icon ground' },
+      { name: 'Timber Void', hex: '#0D1217', token: '--p112-timber-void', usage: 'Frosted HUD washes, drawers, inventory glass' },
+      { name: 'Canopy Slate', hex: '#1A242C', token: '--p112-canopy-slate', usage: 'Gear cards, pack slots, subtle hover states' },
+      { name: 'Lunar Silver', hex: '#E8ECF0', token: '--p112-lunar-silver', usage: 'Primary 112 display type, active nav, ammo counts' },
+      { name: 'Moonlight Fog', hex: '#8FA3B3', token: '--p112-moonlight-fog', usage: 'Secondary metadata, inactive items, key hints' },
+      { name: 'Beacon Crimson', hex: '#E03A32', token: '--p112-beacon-crimson', usage: 'Watchtower beacon, active pip, low-ammo/HP alert' },
+      { name: 'Arterial Oxblood', hex: '#8B0E14', token: '--p112-arterial', usage: '112 blood splatter, vitality fill, boss health bar' },
+      { name: 'Lantern Amber', hex: '#E6A852', token: '--p112-lantern-amber', usage: 'Trail lanterns, adrenaline burst, interact ring, keys' },
+      { name: 'Spruce Sage', hex: '#5B7369', token: '--p112-spruce-sage', usage: 'Bandages, secured camps, trail map routes' },
+      { name: 'Ice Cyan', hex: '#7BC8D8', token: '--p112-ice-cyan', usage: 'Arc weapon telemetry, co-op squad & radar arrow' },
+    ];
+
+    const APP_ICONS = [
+      { id: 'icon01', name: '01 · Monolith 112 & Crimson Beacon', src: 'assets/icon-01-monolith-112.jpg', kind: 'Nano Banana', desc: 'Sculpted lunar-silver Didone 112 with arterial blood splatter, glowing crimson beacon pip, and subtle pine silhouettes along the base.' },
+      { id: 'icon02', name: '02 · Watchtower & Full Moon', src: 'assets/icon-02-watchtower-beacon.jpg', kind: 'Nano Banana', desc: 'Unmistakable steel fire-lookout tower silhouetted against a pale silver moon with a piercing crimson aviation beacon.' },
+      { id: 'icon03', name: '03 · Pine Canopy Moon Aperture', src: 'assets/icon-03-canopy-moon.jpg', kind: 'Nano Banana', desc: 'Gallery-grade A24 emblem: circular full moon sliced by black pine silhouettes with a single tiny red beacon in the trunks.' },
+      { id: 'icon04', name: '04 · Gunmetal Monolith Seal', src: 'assets/icon-04-gunmetal-seal.jpg', kind: 'Nano Banana', desc: 'Tactile brushed-silver 112 framed inside a circular hairline ring with a 12 o’clock crimson beacon and restrained arterial splash on the 2.' },
+      { id: 'icon05', name: '05 · Beacon Keyhole Monolith', src: 'assets/icon-05-beacon-keyhole.jpg', kind: 'Nano Banana', desc: 'Iconic keyhole doorway revealing the moonlit watchtower & red beacon — tying the forest directly to the end-boss bunker keys.' },
+      { id: 'icon06', name: '06 · Vector SVG App Icon (Editable)', src: 'logos/project-112-app-icon.svg', kind: 'Production SVG', desc: 'Crisp resolution-independent SVG icon ready right now for favicon, PWA manifest, and desktop dock.' },
+    ];
+
+    const HUDS = [
+      { id: 'hud01', num: '01', name: 'Canopy Minimalist', kind: 'Nano Banana', src: 'assets/hud-01-canopy-minimalist.jpg', tags: ['Zero Boxes', 'Didone Ammo', '3 Crimson Dots', 'Floating Hairlines'], desc: 'Pure A24 restraint: borderless lunar-silver Didone 15 / 60 ammo readout, thin crimson vitality hairline + 3 life pips, and tracked serif top objective.' },
+      { id: 'hud02', num: '02', name: 'Arc Raiders Tactical Glass', kind: 'Live HTML/CSS', src: 'assets/hud-02-arc-raiders-glass.png', live: 'mockups.html?view=hud02', tags: ['Frosted Glass', 'Top Compass', 'Segmented Armor', 'Keyring Pip 2/7'], desc: 'Modern extraction-shooter clarity: dark frosted obsidian modules, top compass ribbon, segmented armor + HP, quick belt with keyring count, and stacked Primary/Secondary.' },
+      { id: 'hud03', num: '03', name: 'Diegetic Forest Ranger', kind: 'Nano Banana', src: 'assets/hud-03-lantern-ranger.jpg', tags: ['Lantern Amber', 'Radial Stamina Ring', 'Vertical Ammo Pips', 'Ranger Compass'], desc: 'Pairs the warm amber glow of your trail lanterns with a circular stamina/adrenaline ring, vertical bullet column, and compass tick bar.' },
+      { id: 'hud04', num: '04', name: 'Editorial Serif & Crimson Hairline', kind: 'Nano Banana', src: 'assets/hud-04-editorial-serif.jpg', tags: ['Menu Sibling', 'Roman Numeral Lives (III)', 'Bodoni Moda', 'Ultra Clean'], desc: 'Direct typographic twin of the Canopy & Monolith main menu: Cormorant Garamond objective, Roman numeral III lives, and sculpted Bodoni ammo numeral.' },
+      { id: 'hud05', num: '05', name: 'Bottom-Center Action Dock', kind: 'Nano Banana', src: 'assets/hud-05-center-dock.jpg', tags: ['All 4 Corners Open', 'Unified Quick-Belt', 'HP + AP', 'Compact'], desc: 'Frees up all four corners for full forest immersion by consolidating vitals, Primary/Secondary/Bandage/Grenade/Bag/Map slots, and ammo into one sleek bottom dock.' },
+      { id: 'hud06', num: '06', name: 'High-Readability Combat Tactical', kind: 'Live HTML/CSS', src: 'assets/hud-06-combat-tactical.png', live: 'mockups.html?view=hud06', tags: ['Gradient Washes', 'Numeric HP (88)', 'Dual Weapon Stack', 'Fast Scan'], desc: 'Built for frantic runner waves: no boxy borders, bold numeric HP + segmented armor plates, crisp [H]/[G] tiles, and stacked Primary + Active Secondary weapon rows.' },
+      { id: 'hud07', num: '07', name: 'Co-op Squad & Watchtower Radar', kind: 'Live HTML/CSS', src: 'assets/hud-07-coop-radar.png', live: 'mockups.html?view=hud07', tags: ['4-Player Squad Roster', 'Circular Threat Radar', 'Multiplayer Ready'], desc: 'Integrates your new local co-op squadmates (upper-left micro health lines + distance) and a circular dark-glass threat radar top-right.' },
+      { id: 'hud08', num: '08', name: 'Hardcore Diegetic Whisper', kind: 'Nano Banana', src: 'assets/hud-08-diegetic-whisper.jpg', tags: ['92% Unobstructed', 'Zero Chrome', 'Single-Dot Crosshair', 'Pure Horror'], desc: 'Maximum horror immersion (The Last of Us / Metro style): whisper-thin HP/armor hairlines, borderless bandage & frag counts, and pure floating ammo numbers.' },
+      { id: 'hud09', num: '09', name: 'Split Corner Brackets & [E] Ring', kind: 'Nano Banana', src: 'assets/hud-09-split-brackets.jpg', tags: ['Open L-Brackets', '[E] Hold Ring', 'Clean Weapon Card', 'Structured'], desc: 'Delicate 1px open corner brackets instead of closed rectangles, plus a matching circular amber [E] Hold interaction prompt.' },
+      { id: 'hud10', num: '10', name: 'Peak Combat & Boss Encounter', kind: 'Live HTML/CSS', src: 'assets/hud-10-peak-boss.png', live: 'mockups.html?view=hud10', tags: ['Apex Boss Bar', 'Adrenaline Amber Glow', 'Low-Ammo Alert', 'Tower Integrity'], desc: 'Full stress-test layout showing how the segmented Apex Boss bar, perimeter status, amber adrenaline burst, and crimson low-ammo reload prompt work together cleanly.' },
+    ];
+
+    const INVENTORIES = [
+      { id: 'inv01', num: '01', name: 'Arc Raiders Frosted Loadout + Pack + Keyring', src: 'assets/inv-01-arc-frosted-pack.png', live: 'mockups.html?view=inv01', tags: ['Primary + Secondary', 'Armor Integrity', '4-Slot Belt', '12-Slot Minimal Bag', '7-Boss Keyring'], desc: 'Balanced 3-column extraction layout: Equipped Gear & Quick Belt on the left, clean 3×4 minimal Field Pack in center, and dedicated vertical End-Boss Bunker Keyring on the right.' },
+      { id: 'inv02', num: '02', name: 'Canopy & Monolith Editorial Field Kit', src: 'assets/inv-02-editorial-field-kit.png', live: 'mockups.html?view=inv02', tags: ['Menu Typography', 'Borderless Hairlines', '10-Slot Pack', 'Bottom Keyring Showcase'], desc: 'Ultra-clean A24 editorial inventory using Cormorant Garamond headers and fading hairline dividers, anchored by a 7-column Bunker Keyring strip across the bottom.' },
+      { id: 'inv03', num: '03', name: 'Live In-World Compact Quick-Bag (Co-op Safe)', src: 'assets/inv-03-live-quick-bag.png', live: 'mockups.html?view=inv03', tags: ['Game Stays Visible', 'Co-op Friendly', 'Bottom Dock', 'Compact Keyring'], desc: 'Because the forest keeps moving during local co-op, this lower-third floating pack leaves the upper trail and incoming zombies visible while keeping weapons, belt, bag, and keyring one click away.' },
+      { id: 'inv04', num: '04', name: 'Extraction Modular Cards', src: 'assets/inv-04-extraction-cards.png', live: 'mockups.html?view=inv04', tags: ['Chamfered Cards', 'Category Filters', 'Weight Readout', 'Boss Keyring Dossier'], desc: 'Crisp tactical card trio with subtle chamfered corners, ALL/AMMO/MED/GEAR filter pills, light carry weight indicator, and an engraved Boss Keyring dossier.' },
+    ];
+
+    let activeTab = 'brand'; // 'brand' | 'icons' | 'huds' | 'inventory'
+    let logoBlood = true;
+    let logoSurface = 'dark'; // 'dark' | 'forest' | 'light'
+    let logoLayout = 'stacked'; // 'stacked' | 'horizontal'
+    let selectedIcon = APP_ICONS[0];
+    let compareIds = [];
+    let favs = new Set(JSON.parse(localStorage.getItem('p112.favs') || '[]'));
+
+    const tabsEl = document.getElementById('tabs');
+    const appEl = document.getElementById('app');
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lb-img');
+    const lbCap = document.getElementById('lb-cap');
+    const toastEl = document.getElementById('toast');
+
+    let toastT = null;
+    function toast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastT);
+      toastT = setTimeout(() => toastEl.classList.remove('show'), 1800);
+    }
+    function copyText(text, label) {
+      navigator.clipboard?.writeText(text).then(() => toast(label || 'Copied')).catch(() => toast('Copy unavailable'));
+    }
+    function openLB(src, cap) {
+      lbImg.src = src;
+      lbCap.textContent = cap;
+      lb.classList.add('open');
+    }
+    lb.addEventListener('click', () => lb.classList.remove('open'));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') lb.classList.remove('open'); });
+
+    function toggleFav(id) {
+      if (favs.has(id)) favs.delete(id);
+      else favs.add(id);
+      localStorage.setItem('p112.favs', JSON.stringify([...favs]));
+      render();
+    }
+    function toggleCompare(id) {
+      if (compareIds.includes(id)) compareIds = compareIds.filter((x) => x !== id);
+      else {
+        if (compareIds.length >= 2) compareIds.shift();
+        compareIds.push(id);
+      }
+      render();
+    }
+
+    function renderTabs() {
+      const defs = [
+        ['brand', 'Brand Kit & Logos', '6 SVGs'],
+        ['icons', 'App Icons', '6'],
+        ['huds', 'In-Game HUDs', '10'],
+        ['inventory', 'Bag Inventory & Keyring', '4'],
+      ];
+      tabsEl.innerHTML = defs.map(([id, label, count]) => `
+        <button class="tab ${activeTab === id ? 'is-active' : ''}" onclick="setTab('${id}')">
+          <span>${label}</span><span class="count">${count}</span>
+        </button>`).join('');
+    }
+    window.setTab = (id) => { activeTab = id; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+
+    function currentLogoSrc() {
+      if (logoSurface === 'light') return 'logos/project-112-stacked-dark.svg';
+      if (logoLayout === 'horizontal') return logoBlood ? 'logos/project-112-horizontal-blood.svg' : 'logos/project-112-horizontal-clean.svg';
+      return logoBlood ? 'logos/project-112-stacked-blood.svg' : 'logos/project-112-stacked-clean.svg';
+    }
+
+    function renderBrandKit() {
+      const svgFiles = [
+        { name: 'Stacked — Blood Splatter', sub: 'Primary hero lockup (dark bg)', file: 'logos/project-112-stacked-blood.svg', light: false },
+        { name: 'Stacked — Clean Silver', sub: 'Prestige clean variant (no blood)', file: 'logos/project-112-stacked-clean.svg', light: false },
+        { name: 'Stacked — Obsidian Ink', sub: 'Light backgrounds / docs / print', file: 'logos/project-112-stacked-dark.svg', light: true },
+        { name: 'Horizontal — Blood Splatter', sub: 'Headers, trailers, Steam banners', file: 'logos/project-112-horizontal-blood.svg', light: false },
+        { name: 'Horizontal — Clean Silver', sub: 'Minimal wide lockup (no blood)', file: 'logos/project-112-horizontal-clean.svg', light: false },
+        { name: 'Vector App Icon Mark', sub: '512×512 scalable emblem / favicon', file: 'logos/project-112-app-icon.svg', light: false },
+      ];
+
+      appEl.innerHTML = `
+        <section class="sec-head">
+          <div>
+            <div class="kicker">CANOPY &amp; MONOLITH // OFFICIAL IDENTITY</div>
+            <h2>Project 112 Brand Kit</h2>
+            <p>Reusable vector SVG logos (with and without arterial blood splatter), color palette, typography hierarchy, and CSS design tokens ready for the game UI, Steam store assets, Discord, and docs.</p>
+          </div>
+          <div class="btn-row">
+            <a class="btn" href="tokens.css" download>↓ Download tokens.css</a>
+            <a class="btn" href="tokens.json" download>↓ Download tokens.json</a>
+          </div>
+        </section>
+
+        <!-- Interactive Logo Lab -->
+        <section class="card" style="margin-bottom:24px;">
+          <div class="card-head">
+            <strong style="font-size:13.5px;">Interactive Logo Previewer</strong>
+            <div class="btn-row">
+              <button class="btn btn-sm ${logoLayout === 'stacked' ? 'is-on' : ''}" onclick="setLogoOpt('layout','stacked')">Stacked</button>
+              <button class="btn btn-sm ${logoLayout === 'horizontal' ? 'is-on' : ''}" onclick="setLogoOpt('layout','horizontal')">Horizontal</button>
+              <span style="width:1px;height:18px;background:var(--p112-hairline);"></span>
+              <button class="btn btn-sm ${logoBlood ? 'is-on' : ''}" onclick="setLogoOpt('blood',true)">Blood Splatter: ON</button>
+              <button class="btn btn-sm ${!logoBlood ? 'is-on' : ''}" onclick="setLogoOpt('blood',false)">Clean: OFF</button>
+              <span style="width:1px;height:18px;background:var(--p112-hairline);"></span>
+              <button class="btn btn-sm ${logoSurface === 'dark' ? 'is-on' : ''}" onclick="setLogoOpt('surf','dark')">Obsidian</button>
+              <button class="btn btn-sm ${logoSurface === 'forest' ? 'is-on' : ''}" onclick="setLogoOpt('surf','forest')">Over Forest</button>
+              <button class="btn btn-sm ${logoSurface === 'light' ? 'is-on' : ''}" onclick="setLogoOpt('surf','light')">Light Print</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="logo-stage surf-${logoSurface}">
+              <img src="${currentLogoSrc()}" alt="PROJECT 112 Logo Preview" />
+            </div>
+            <div class="logo-grid">
+              ${svgFiles.map((f) => `
+                <div class="logo-tile">
+                  <div class="logo-tile__preview ${f.light ? 'is-light' : ''}">
+                    <img src="${f.file}" alt="${f.name}" />
+                  </div>
+                  <div class="logo-tile__foot">
+                    <div>
+                      <strong style="display:block;">${f.name}</strong>
+                      <span>${f.sub}</span>
+                    </div>
+                    <a class="btn btn-sm" href="${f.file}" download>↓ SVG</a>
+                  </div>
+                </div>`).join('')}
+            </div>
+          </div>
+        </section>
+
+        <!-- Color Palette -->
+        <section class="card" style="margin-bottom:24px;">
+          <div class="card-head">
+            <strong style="font-size:13.5px;">Color Palette — Click Any Swatch to Copy Hex</strong>
+            <span class="pill">10 Semantic Tokens</span>
+          </div>
+          <div class="card-body">
+            <div class="palette-grid">
+              ${PALETTE.map((c) => `
+                <div class="swatch-card" onclick="copyText('${c.hex}', 'Copied ${c.hex} (${c.name})')">
+                  <div class="swatch-color" style="background:${c.hex};"></div>
+                  <div class="swatch-info">
+                    <strong>${c.name}</strong>
+                    <code>${c.hex} · var(${c.token})</code>
+                    <small>${c.usage}</small>
+                  </div>
+                </div>`).join('')}
+            </div>
+          </div>
+        </section>
+
+        <!-- Typography System -->
+        <section class="card">
+          <div class="card-head">
+            <strong style="font-size:13.5px;">Typography Hierarchy</strong>
+            <span class="pill">4-Font System</span>
+          </div>
+          <div class="card-body">
+            <div class="type-grid">
+              <div class="type-card">
+                <span class="pill">DISPLAY / MONUMENTAL</span>
+                <div class="type-sample" style="font-family:var(--p112-font-display);font-size:56px;line-height:0.95;">112 · XV</div>
+                <p style="font-size:12.5px;color:var(--p112-moonlight-fog);line-height:1.5;"><strong>Bodoni Moda (400 / 500)</strong> — Monumental numerals, primary ammo readout option, camp arrival headers, and death screens.</p>
+              </div>
+              <div class="type-card">
+                <span class="pill">EDITORIAL / ATMOSPHERE</span>
+                <div class="type-sample" style="font-family:var(--p112-font-editorial);font-size:30px;letter-spacing:0.22em;">REACH SURVIVOR CAMP</div>
+                <p style="font-size:12.5px;color:var(--p112-moonlight-fog);line-height:1.5;"><strong>Cormorant Garamond (400 / 500)</strong> — Tracked uppercase PROJECT wordmark, menu links, Codex headers, and boss names.</p>
+              </div>
+              <div class="type-card">
+                <span class="pill">UI BODY / LABELS</span>
+                <div class="type-sample" style="font-family:var(--p112-font-sans);font-size:20px;font-weight:500;">AK-74M Carbine · Ranger Kevlar Rig</div>
+                <p style="font-size:12.5px;color:var(--p112-moonlight-fog);line-height:1.5;"><strong>Inter (400 / 500 / 600)</strong> — Crisp readable item names, settings labels, inventory descriptions, and co-op lobby cards.</p>
+              </div>
+              <div class="type-card">
+                <span class="pill">TELEMETRY / TABULAR</span>
+                <div class="type-sample" style="font-family:var(--p112-font-mono);font-size:24px;letter-spacing:0.08em;">15 / 60 · 31M · KEYS 2/7</div>
+                <p style="font-size:12.5px;color:var(--p112-moonlight-fog);line-height:1.5;"><strong>JetBrains Mono (400 / 500 / 600)</strong> — Tabular ammo counts, distances, radar coordinates, keycap hints, and run seeds.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+    window.setLogoOpt = (k, v) => {
+      if (k === 'layout') logoLayout = v;
+      if (k === 'blood') logoBlood = v;
+      if (k === 'surf') logoSurface = v;
+      renderBrandKit();
+    };
+
+    function renderIcons() {
+      appEl.innerHTML = `
+        <section class="sec-head">
+          <div>
+            <div class="kicker">APP ICON, FAVICON &amp; STEAM CAPSULE CONCEPTS</div>
+            <h2>6 App Icon Directions for Project 112</h2>
+            <p>Click any icon below to test how it reads across real desktop, dock, Steam, and 16px browser favicon sizes — from the sculpted 112 monolith to the watchtower beacon and bunker keyhole.</p>
+          </div>
+        </section>
+
+        <!-- Live Size Previewer -->
+        <section class="card" style="margin-bottom:24px;">
+          <div class="card-head">
+            <strong style="font-size:13.5px;">Scale Legibility Test — ${selectedIcon.name}</strong>
+            <button class="btn btn-sm" onclick="openLB('${selectedIcon.src}','${selectedIcon.name}')">⛶ Zoom Fullscreen</button>
+          </div>
+          <div class="card-body">
+            <div class="size-strip">
+              ${[
+                [180, '22%', 'App Store / Steam'],
+                [96, '22%', 'macOS Dock'],
+                [64, '22%', 'Desktop Tile'],
+                [32, '20%', 'Taskbar / Discord'],
+                [16, '18%', 'Browser Favicon'],
+              ].map(([px, rad, label]) => `
+                <div class="size-item">
+                  <img src="${selectedIcon.src}" style="width:${px}px;height:${px}px;border-radius:${rad};" alt="${label}" />
+                  <span>${px}px · ${label}</span>
+                </div>`).join('')}
+            </div>
+          </div>
+        </section>
+
+        <div class="icon-grid">
+          ${APP_ICONS.map((ic) => `
+            <article class="icon-card ${selectedIcon.id === ic.id ? 'is-picked' : ''}" onclick="pickIcon('${ic.id}')">
+              <div class="icon-img-wrap">
+                <img src="${ic.src}" alt="${ic.name}" />
+              </div>
+              <div class="icon-meta">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                  <h3>${ic.name}</h3>
+                  <span class="pill ${ic.kind === 'Nano Banana' ? 'pill-ai' : 'pill-live'}">${ic.kind}</span>
+                </div>
+                <p>${ic.desc}</p>
+              </div>
+            </article>`).join('')}
+        </div>
+      `;
+    }
+    window.pickIcon = (id) => { selectedIcon = APP_ICONS.find((x) => x.id === id) || APP_ICONS[0]; renderIcons(); };
+
+    function renderHuds() {
+      const cmpHtml = compareIds.length > 0 ? `
+        <section class="compare-tray">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+            <div>
+              <strong style="font-size:14px;">Side-by-Side HUD Compare (${compareIds.length}/2 selected)</strong>
+              <span style="font-size:12px;color:var(--p112-moonlight-fog);margin-left:10px;">Pick any two HUD cards below to compare layouts directly.</span>
+            </div>
+            <button class="btn btn-sm" onclick="clearCompare()">Clear Compare</button>
+          </div>
+          <div class="compare-cols">
+            ${compareIds.map((cid) => {
+              const h = HUDS.find((x) => x.id === cid);
+              return `
+                <div>
+                  <div style="font-size:12px;font-weight:600;margin-bottom:8px;">${h.num} · ${h.name}</div>
+                  <div class="mockup-shot" onclick="openLB('${h.src}','HUD ${h.num} · ${h.name}')">
+                    <img src="${h.src}" alt="${h.name}" />
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+        </section>` : '';
+
+      appEl.innerHTML = `
+        <section class="sec-head">
+          <div>
+            <div class="kicker">IN-GAME HUD REDESIGN // 10 VARIATIONS OVER REAL GAMEPLAY</div>
+            <h2>10 In-Game HUD Concepts</h2>
+            <p>Every variation is grounded directly over your real moonlit forest gameplay screenshot and designed to mix-and-match — pick your favorite vitals cluster, weapon readout, top objective/compass, radar, or boss bar. Star favorites or select any 2 for Side-by-Side Compare.</p>
+          </div>
+          <div class="btn-row">
+            <span class="pill">Shortlisted: ${[...favs].filter((x) => x.startsWith('hud')).length}</span>
+          </div>
+        </section>
+
+        ${cmpHtml}
+
+        <div class="mockup-grid">
+          ${HUDS.map((h) => `
+            <article class="mockup-card ${favs.has(h.id) ? 'is-fav' : ''} ${compareIds.includes(h.id) ? 'is-cmp' : ''}">
+              <div class="mockup-shot" onclick="openLB('${h.src}','HUD ${h.num} · ${h.name}')">
+                <img src="${h.src}" alt="HUD ${h.num} ${h.name}" />
+              </div>
+              <div class="mockup-body">
+                <div class="mockup-top">
+                  <h3>${h.num} · ${h.name}</h3>
+                  <span class="pill ${h.kind === 'Nano Banana' ? 'pill-ai' : 'pill-live'}">${h.kind}</span>
+                </div>
+                <p class="mockup-desc">${h.desc}</p>
+                <div class="tag-row">${h.tags.map((t) => `<span class="tag">${t}</span>`).join('')}</div>
+                <div class="mockup-actions">
+                  <div class="btn-row">
+                    <button class="btn btn-sm ${favs.has(h.id) ? 'is-on' : ''}" onclick="toggleFav('${h.id}')">${favs.has(h.id) ? '★ Shortlisted' : '☆ Shortlist'}</button>
+                    <button class="btn btn-sm ${compareIds.includes(h.id) ? 'is-on' : ''}" onclick="toggleCompare('${h.id}')">${compareIds.includes(h.id) ? '✓ Comparing' : '⇄ Compare'}</button>
+                  </div>
+                  <div class="btn-row">
+                    ${h.live ? `<a class="btn btn-sm" href="${h.live}" target="_blank" rel="noopener">↗ Interactive</a>` : ''}
+                    <button class="btn btn-sm" onclick="openLB('${h.src}','HUD ${h.num} · ${h.name}')">⛶ Zoom</button>
+                  </div>
+                </div>
+              </div>
+            </article>`).join('')}
+        </div>
+      `;
+    }
+    window.clearCompare = () => { compareIds = []; renderHuds(); };
+
+    function renderInventory() {
+      appEl.innerHTML = `
+        <section class="sec-head">
+          <div>
+            <div class="kicker">ARC RAIDERS-INSPIRED MINIMAL PACK &amp; END-BOSS KEYRING</div>
+            <h2>4 Tactical Bag Inventory &amp; Keyring Mockups</h2>
+            <p>Designed around your exact expanded kit: Primary Weapon, Secondary Weapon, Armor, Bandage [H], Grenade [G], 2 Accessories, a clean minimal Backpack Grid, and a dedicated 7-route End-Boss Bunker Keyring. Click "Interactive" on any card to test live hover states fullscreen.</p>
+          </div>
+        </section>
+
+        <div class="mockup-grid">
+          ${INVENTORIES.map((inv) => `
+            <article class="mockup-card ${favs.has(inv.id) ? 'is-fav' : ''}">
+              <div class="mockup-shot" onclick="openLB('${inv.src}','Inventory ${inv.num} · ${inv.name}')">
+                <img src="${inv.src}" alt="${inv.name}" />
+              </div>
+              <div class="mockup-body">
+                <div class="mockup-top">
+                  <h3>${inv.num} · ${inv.name}</h3>
+                  <span class="pill pill-live">Interactive Mockup</span>
+                </div>
+                <p class="mockup-desc">${inv.desc}</p>
+                <div class="tag-row">${inv.tags.map((t) => `<span class="tag">${t}</span>`).join('')}</div>
+                <div class="mockup-actions">
+                  <button class="btn btn-sm ${favs.has(inv.id) ? 'is-on' : ''}" onclick="toggleFav('${inv.id}')">${favs.has(inv.id) ? '★ Shortlisted' : '☆ Shortlist'}</button>
+                  <div class="btn-row">
+                    <a class="btn btn-sm" href="${inv.live}" target="_blank" rel="noopener">↗ Open Interactive</a>
+                    <button class="btn btn-sm" onclick="openLB('${inv.src}','Inventory ${inv.num} · ${inv.name}')">⛶ Zoom</button>
+                  </div>
+                </div>
+              </div>
+            </article>`).join('')}
+        </div>
+      `;
+    }
+
+    function render() {
+      renderTabs();
+      if (activeTab === 'brand') renderBrandKit();
+      else if (activeTab === 'icons') renderIcons();
+      else if (activeTab === 'huds') renderHuds();
+      else renderInventory();
+    }
+
+    render();
+  </script>
+</body>
+</html>

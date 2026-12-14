@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 250" width="860" height="500" role="img" aria-label="PROJECT 112 — Clean Silver Lockup">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400&amp;family=Cormorant+Garamond:wght@400&amp;display=swap');
+      .p { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 400; font-size: 38px; letter-spacing: 0.44em; }
+      .n { font-family: 'Bodoni Moda', 'Cormorant Garamond', Georgia, serif; font-weight: 400; font-size: 214px; letter-spacing: -0.02em; }
+    </style>
+    <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f5f8fb"/>
+      <stop offset="56%" stop-color="#dce4ec"/>
+      <stop offset="88%" stop-color="#b4c2ce"/>
+      <stop offset="100%" stop-color="#8b9ba9"/>
+    </linearGradient>
+  </defs>
+  <text x="215" y="42" text-anchor="middle" class="p" fill="#e6ecf1">PROJECT</text>
+  <text x="215" y="226" text-anchor="middle" class="n" fill="url(#silver)">112</text>
+</svg>
