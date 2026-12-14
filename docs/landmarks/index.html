@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blackwood field photographs · Project 112</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a1012;color:#f0eee5;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1260px;margin:auto;padding:3rem 4vw}
+header{border-top:1px solid #69736d;padding-top:1rem}small,button{font:600 12px/1.6 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#edb378}
+h1,h2{font:normal clamp(32px,4vw,56px)/1.12 Georgia,serif;margin:1rem 0}h2{font-size:32px;margin-top:3rem}
+p{max-width:690px;color:#b8c4c3;margin:0 0 1.5rem}
+section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem 1rem}
+figure{margin:0}img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}figcaption{margin-top:0.6rem}a{color:inherit;cursor:zoom-in;display:block}
+a:hover,a:focus-visible{outline:2px solid #edb378;outline-offset:3px}article{margin:2rem 0}
+dialog{background:#0a1012;color:inherit;max-width:97vw;max-height:98vh;border:1px solid #556261;padding:10px}dialog::backdrop{background:#020609eb}
+dialog img{width:min(94vw,156vh);height:auto}nav{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-top:.6rem}
+nav span{margin-right:auto}button{background:#182225;border:1px solid #414d4f;padding:5px 12px;cursor:pointer}button:hover{color:white}
+@media(max-width:760px){section{grid-template-columns:1fr}main{padding:20px}nav span{width:100%}}
+</style>
+</head>
+<body>
+<main>
+<header><small>Project 112 &nbsp; / &nbsp; Blackwood &nbsp; / &nbsp; In-game captures</small>
+<h1>Landmarks and return bunkers</h1>
+<p>Each of the seven routes ends at a rock face. After the defense, follow the marker and press E to open the steel doors. Click the white light to bring the squad back to the clearing.</p>
+</header>
+<article id="feature"></article>
+<h2>Along the trails</h2>
+<section id="trails"></section>
+<h2>From camp to clearing</h2>
+<section id="return"></section>
+</main>
+<dialog aria-label="Full size screenshot"><img alt=""><nav><span></span><button id="prev">← Prev</button><button id="next">Next →</button><button id="close">Close</button></nav></dialog>
+<script>
+const frames = [
+  ['feature','glowing','Route A · The open bunker at Survivor Camp'],
+  ['trails','house','A2 · Ruined townhouse at Ash Hollow'],
+  ['trails','station','B1 · Gas station and Hudson at Relay Shack'],
+  ['trails','hangar','C2 · Hangar 02 at Motor Pool'],
+  ['return','sealed','01 · Red light during the defense'],
+  ['return','ready','02 · Green light after the last wave'],
+  ['return','opening','03 · The doors slide apart'],
+  ['return','click','04 · Click the light or press E to return'],
+  ['return','clearing','05 · Back at spawn with one camp secured']
+];
+const dialog = document.querySelector('dialog');
+let index = 0;
+function show(i){
+  index=(i+frames.length)%frames.length;
+  const [,file,label]=frames[index],image=dialog.querySelector('img');
+  image.src=file+'.jpg';image.alt=label;
+  dialog.querySelector('span').textContent=label;
+  if(!dialog.open)dialog.showModal();
+}
+frames.forEach(([area,file,label],i)=>{
+  const figure=document.createElement('figure');
+  figure.innerHTML='<a href="'+file+'.jpg"><img src="'+file+'.jpg" alt="'+label+'"></a><figcaption>'+label+'</figcaption>';
+  document.getElementById(area).append(figure);
+  figure.querySelector('a').onclick=e=>{e.preventDefault();show(i)};
+});
+document.getElementById('prev').onclick=()=>show(index-1);
+document.getElementById('next').onclick=()=>show(index+1);
+document.getElementById('close').onclick=()=>dialog.close();
+dialog.onkeydown=e=>{if(e.key==='ArrowRight')show(index+1);if(e.key==='ArrowLeft')show(index-1)};
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+import { boot } from './harness.mjs';
+const H = await boot({ bossFile: 'real', game: true, trees: true });
+H.game.debug.teleportNearCamp();
+const P = H.player; P.god = true;
+const yaw = P.yaw; const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+const b = H.zombies.debug.spawnBoss({ x: P.position.x + fx * 6.5, z: P.position.z + fz * 6.5 });
+const sh = H.zombies.spawn(b.position.x + 2, b.position.z, { type: 'shambler', character: 'deadman', aggro: true, force: true, scale: 1 });
+H.step(0.5);
+b.health = 20; console.log('dmg', b.takeDamage(34, { part: 'head', direction: { x: fx, y: 0, z: fz } }), b.state, b.deathClip);
+const t0 = Date.now(); H.step(3); console.log('stepped 3 s in', Date.now() - t0, 'ms', b.state);
+process.exit(0);

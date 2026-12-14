@@ -1,0 +1,14 @@
+{
+  "name": "zombie-forest-codex",
+  "private": true,
+  "version": "0.1.0",
+  "description": "The Zombie Forest Codex: a local web app + SQLite database for every idea, system and asset in the game",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node seed.js",
+    "import": "node seed.js --import",
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": { "node": ">=22.5" }
+}

@@ -1,0 +1,304 @@
+{
+  "version": 1,
+  "id": "hollow-husk",
+  "name": "Hollow Husk",
+  "gameType": "crawler",
+  "color": "#c9b48a",
+  "notes": "Dried out and empty: a papery voice ringing inside a ribcage with nothing left in it.",
+  "macros": {
+    "size": 0,
+    "humanity": 1,
+    "aggression": 0,
+    "demonic": 0,
+    "decay": 0,
+    "instability": 0,
+    "wetness": 0,
+    "multiplicity": 0
+  },
+  "layers": [
+    {
+      "id": "lf4723re1",
+      "name": "Shell",
+      "color": "#d9a45b",
+      "source": "take",
+      "follow": 0,
+      "loop": false,
+      "gainDb": 0,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "delayMs": 0,
+      "chain": [
+        {
+          "id": "sf4723ss5",
+          "type": "formant",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "shift": 2
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "sf4723tma",
+          "type": "resonator",
+          "on": true,
+          "mix": 0.55,
+          "params": {
+            "freq": 180,
+            "decay": 0.7,
+            "mode": "pipe",
+            "count": 6
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "sf4723u9w",
+          "type": "eq",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "lowGain": -3,
+            "lowFreq": 150,
+            "midGain": -8,
+            "midFreq": 520,
+            "midQ": 0.8,
+            "highGain": 2,
+            "highFreq": 5000
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "sf4723vto",
+          "type": "convolution",
+          "on": true,
+          "mix": 0.6,
+          "params": {
+            "ir": "wood",
+            "length": 0.35,
+            "brightness": 0.55
+          },
+          "sidechain": null,
+          "mods": []
+        }
+      ]
+    },
+    {
+      "id": "lf4723wd9",
+      "name": "Dust",
+      "color": "#6fc7b8",
+      "source": "take",
+      "follow": 0,
+      "loop": false,
+      "gainDb": -2,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "delayMs": 14,
+      "chain": [
+        {
+          "id": "sf4723xph",
+          "type": "filter",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "type": "highpass",
+            "freq": 1400,
+            "q": 0.7,
+            "slope": "12"
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "sf4723yhq",
+          "type": "spectral",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "smear": 0.2,
+            "scale": 1,
+            "gate": 0.2,
+            "whisper": 0.7
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "sf4723ziy",
+          "type": "bitcrush",
+          "on": true,
+          "mix": 0.3,
+          "params": {
+            "bits": 10,
+            "rate": 11000,
+            "jitter": 0.4
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "sf472409o",
+          "type": "noise",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "level": 0.2,
+            "color": "pink",
+            "follow": 1,
+            "tone": 5000
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "sf47241xt",
+          "type": "compressor",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "threshold": -40,
+            "ratio": 4,
+            "attack": 5,
+            "release": 120,
+            "makeup": 14
+          },
+          "sidechain": null,
+          "mods": []
+        }
+      ]
+    },
+    {
+      "id": "lf47242ci",
+      "name": "Knock",
+      "color": "#9d8cf0",
+      "source": "take",
+      "follow": 0,
+      "loop": false,
+      "gainDb": -13,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "delayMs": 0,
+      "chain": [
+        {
+          "id": "sf47243bj",
+          "type": "transient",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "attack": 0.9,
+            "sustain": -0.5
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "sf472448z",
+          "type": "convolution",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "ir": "skull",
+            "length": 0.2,
+            "brightness": 0.6
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "sf47245l3",
+          "type": "filter",
+          "on": true,
+          "mix": 0.7,
+          "params": {
+            "type": "bandpass",
+            "freq": 520,
+            "q": 1.4,
+            "slope": "12"
+          },
+          "sidechain": null,
+          "mods": []
+        }
+      ]
+    }
+  ],
+  "master": {
+    "chain": [
+      {
+        "id": "sf47246hi",
+        "type": "compressor",
+        "on": true,
+        "mix": 1,
+        "params": {
+          "threshold": -22,
+          "ratio": 3,
+          "attack": 3,
+          "release": 120,
+          "makeup": 4
+        },
+        "sidechain": null,
+        "mods": []
+      },
+      {
+        "id": "sf47247xo",
+        "type": "saturation",
+        "on": true,
+        "mix": 1,
+        "params": {
+          "drive": 6,
+          "warmth": 0.3
+        },
+        "sidechain": null,
+        "mods": []
+      },
+      {
+        "id": "sf47248q3",
+        "type": "reverb",
+        "on": true,
+        "mix": 0.08,
+        "params": {
+          "character": "room",
+          "size": 0.4,
+          "decay": 0.7,
+          "damping": 0.4,
+          "predelay": 6
+        },
+        "sidechain": null,
+        "mods": []
+      }
+    ],
+    "gainDb": 0,
+    "trim": true,
+    "trimDb": -55,
+    "fadeInMs": 2,
+    "fadeOutMs": 40,
+    "normalize": "peak",
+    "targetDb": -1,
+    "mono": true,
+    "clean": true,
+    "cleanDb": -42
+  },
+  "takes": [
+    {
+      "id": "nccj967wy5",
+      "name": "Take 1",
+      "category": "idle",
+      "kind": "voice",
+      "file": "take_1.wav",
+      "dur": 1.963
+    },
+    {
+      "id": "25qwonpfl2",
+      "name": "Take 2",
+      "category": "idle",
+      "kind": "voice",
+      "file": "take_2.wav",
+      "dur": 3.072
+    }
+  ],
+  "activeTakeId": "25qwonpfl2"
+}

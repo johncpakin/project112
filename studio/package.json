@@ -1,0 +1,11 @@
+{
+  "name": "creature-lab",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Local studio for designing Zombie Forest creature voices",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "s=0; for f in test/*.test.mjs; do echo \"== $f\"; node \"$f\" || s=1; done; exit $s"
+  }
+}

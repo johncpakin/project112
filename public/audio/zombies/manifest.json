@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "creatures": {
+    "boss": {
+      "name": "boss",
+      "gameType": "boss",
+      "sounds": {
+        "alert": [
+          "alert_im_going_to_kill_you_01.mp3"
+        ],
+        "chase": [
+          "chase_haha_youre_mine_01.mp3"
+        ],
+        "death": [
+          "death_wilhelm_scream_01.mp3"
+        ],
+        "idle": [
+          "idle_i_will_kill_you_01.mp3",
+          "idle_mid_fight_angry_scream_01.mp3"
+        ]
+      }
+    },
+    "crawler": {
+      "name": "Crawler",
+      "gameType": "crawler",
+      "sounds": {
+        "alert": [
+          "alert_screech_01.mp3"
+        ],
+        "idle": [
+          "idle_airy_breathing_01.mp3"
+        ]
+      }
+    },
+    "demon-possession": {
+      "name": "Demon Possession",
+      "gameType": "boss",
+      "sounds": {
+        "alert": [
+          "alert_we_have_been_waiting_01.mp3"
+        ],
+        "attack": [
+          "attack_come_closer_01.mp3"
+        ],
+        "breath": [
+          "breath_creepy_whisper_01.mp3"
+        ],
+        "idle": [
+          "idle_01.wav",
+          "idle_02.wav",
+          "idle_03.wav",
+          "idle_04.wav"
+        ]
+      }
+    },
+    "runner": {
+      "name": "runner",
+      "gameType": "runner",
+      "sounds": {
+        "alert": [
+          "alert_screech_alert_01.mp3"
+        ],
+        "breath": [
+          "breath_out_of_breath_01.mp3"
+        ]
+      }
+    },
+    "shambler": {
+      "name": "Shambler",
+      "gameType": "shambler",
+      "sounds": {
+        "alert": [
+          "alert_screeching_01.mp3"
+        ],
+        "attack": [
+          "attack_war_screech_01.mp3",
+          "attack_war_screech_02.mp3"
+        ],
+        "chase": [
+          "chase_brains_01.mp3",
+          "chase_hungry_01.mp3"
+        ],
+        "idle": [
+          "idle_help_01.mp3"
+        ]
+      }
+    }
+  }
+}

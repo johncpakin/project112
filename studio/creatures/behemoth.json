@@ -1,0 +1,493 @@
+{
+  "version": 1,
+  "id": "behemoth",
+  "name": "Behemoth",
+  "gameType": "boss",
+  "color": "#9d8cf0",
+  "notes": "The boss: an enormous chest an octave down, with sub weight you feel before you hear it.",
+  "macros": {
+    "size": -0.06,
+    "humanity": 0.6,
+    "aggression": 0,
+    "demonic": 0.22,
+    "decay": 0,
+    "instability": 0,
+    "wetness": 0.11,
+    "multiplicity": 0
+  },
+  "layers": [
+    {
+      "id": "lsqvl2q67",
+      "name": "Mass (−12)",
+      "color": "#d9a45b",
+      "source": "take",
+      "follow": 0,
+      "loop": false,
+      "gainDb": 0,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "delayMs": 0,
+      "chain": [
+        {
+          "id": "ssqvl2r6g",
+          "type": "pitch",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "semitones": -12,
+            "lock": true
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "ssqvl2shx",
+          "type": "formant",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "shift": -5
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "ssqvl2tx0",
+          "type": "subharm",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "amount": 0.7,
+            "octaves": "both",
+            "cutoff": 110
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "ssqvl2u0e",
+          "type": "saturation",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "drive": 12,
+            "warmth": 0.8
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "ssqvl2v9m",
+          "type": "compressor",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "threshold": -24,
+            "ratio": 5,
+            "attack": 10,
+            "release": 180,
+            "makeup": 6
+          },
+          "sidechain": null,
+          "mods": []
+        }
+      ]
+    },
+    {
+      "id": "lsqvl2w8x",
+      "name": "Chest (−5)",
+      "color": "#6fc7b8",
+      "source": "take",
+      "follow": 0,
+      "loop": false,
+      "gainDb": -3,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "delayMs": 18,
+      "chain": [
+        {
+          "id": "ssqvl2xq8",
+          "type": "pitch",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "semitones": -5,
+            "lock": true
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "ssqvl2yb8",
+          "type": "formant",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "shift": -4
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "ssqvl2z52",
+          "type": "overdrive",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "drive": 16,
+            "tone": 0.4,
+            "asym": 0.4
+          },
+          "sidechain": null,
+          "mods": [
+            {
+              "param": "drive",
+              "source": "env",
+              "depth": 0.2,
+              "attack": 5,
+              "release": 120
+            }
+          ]
+        },
+        {
+          "id": "ssqvl30gd",
+          "type": "filter",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "type": "lowpass",
+            "freq": 3800,
+            "q": 0.8,
+            "slope": "12"
+          },
+          "sidechain": null,
+          "mods": []
+        }
+      ]
+    },
+    {
+      "id": "lsqvl31zd",
+      "name": "Presence",
+      "color": "#9d8cf0",
+      "source": "take",
+      "follow": 0,
+      "loop": false,
+      "gainDb": -9,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "delayMs": 0,
+      "chain": [
+        {
+          "id": "ssqvl321w",
+          "type": "formant",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "shift": -2
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "ssqvl33xh",
+          "type": "distortion",
+          "on": true,
+          "mix": 0.4,
+          "params": {
+            "drive": 12,
+            "type": "hard",
+            "tone": 3800,
+            "output": -3
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "ssqvl34xv",
+          "type": "filter",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "type": "highpass",
+            "freq": 300,
+            "q": 0.7,
+            "slope": "12"
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "ssqvl35v7",
+          "type": "transient",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "attack": 0.4,
+            "sustain": 0
+          },
+          "sidechain": null,
+          "mods": []
+        }
+      ]
+    }
+  ],
+  "master": {
+    "chain": [
+      {
+        "id": "ssqvl36mn",
+        "type": "eq",
+        "on": true,
+        "mix": 1,
+        "params": {
+          "lowGain": 4,
+          "lowFreq": 80,
+          "midGain": -2,
+          "midFreq": 500,
+          "midQ": 0.8,
+          "highGain": -1,
+          "highFreq": 6000
+        },
+        "sidechain": null,
+        "mods": []
+      },
+      {
+        "id": "ssqvl37dq",
+        "type": "compressor",
+        "on": true,
+        "mix": 1,
+        "params": {
+          "threshold": -18,
+          "ratio": 3,
+          "attack": 12,
+          "release": 160,
+          "makeup": 3
+        },
+        "sidechain": null,
+        "mods": []
+      },
+      {
+        "id": "ssqvl38dd",
+        "type": "reverb",
+        "on": true,
+        "mix": 0.1,
+        "params": {
+          "character": "cave",
+          "size": 0.45,
+          "decay": 0.9,
+          "damping": 0.7,
+          "predelay": 8
+        },
+        "sidechain": null,
+        "mods": []
+      }
+    ],
+    "gainDb": -15.3,
+    "trim": true,
+    "trimDb": -55,
+    "fadeInMs": 2,
+    "fadeOutMs": 40,
+    "normalize": "peak",
+    "targetDb": -1,
+    "mono": true,
+    "clean": true,
+    "cleanDb": -42
+  },
+  "takes": [
+    {
+      "id": "qq6zi1vlqi",
+      "name": "Take 1",
+      "category": "idle",
+      "kind": "voice",
+      "file": "take_1.wav",
+      "dur": 2.475
+    },
+    {
+      "id": "1ux8502ddo",
+      "name": "Take 2",
+      "category": "idle",
+      "kind": "voice",
+      "file": "take_2.wav",
+      "dur": 2.944
+    },
+    {
+      "id": "1jl33av19w",
+      "name": "Screech",
+      "category": "alert",
+      "kind": "voice",
+      "file": "take_3.wav",
+      "dur": 3.328
+    },
+    {
+      "id": "rh2zij1ei5",
+      "name": "Take 4",
+      "category": "idle",
+      "kind": "voice",
+      "file": "take_4.wav",
+      "dur": 2.176
+    },
+    {
+      "id": "3k7yrz1one",
+      "name": "Take 5",
+      "category": "idle",
+      "kind": "voice",
+      "file": "take_5.wav",
+      "dur": 2.389
+    },
+    {
+      "id": "7cyh4g1x2d",
+      "name": "bone snap",
+      "category": "idle",
+      "kind": "voice",
+      "file": "bone_snap.wav",
+      "dur": 1.92
+    },
+    {
+      "id": "ljdqggxp4l",
+      "name": "Take 7",
+      "category": "idle",
+      "kind": "voice",
+      "file": "take_7.wav",
+      "dur": 1.365
+    },
+    {
+      "id": "ls88xmfgfv",
+      "name": "Take 8",
+      "category": "idle",
+      "kind": "voice",
+      "file": "take_8.wav",
+      "dur": 2.517
+    },
+    {
+      "id": "ogo46uyzhx",
+      "name": "Take 9",
+      "category": "idle",
+      "kind": "voice",
+      "file": "take_9.wav",
+      "dur": 3.925
+    },
+    {
+      "id": "1xspktpcon",
+      "name": "Take 10",
+      "category": "idle",
+      "kind": "voice",
+      "file": "take_10.wav",
+      "dur": 1.195
+    },
+    {
+      "id": "1g31exedk4",
+      "name": "Take 11",
+      "category": "idle",
+      "kind": "voice",
+      "file": "take_11.wav",
+      "dur": 1.493
+    },
+    {
+      "id": "1qboi8g1tt",
+      "name": "Take 12",
+      "category": "idle",
+      "kind": "voice",
+      "file": "take_12.wav",
+      "dur": 1.877
+    },
+    {
+      "id": "64umqi0243",
+      "name": "Take 13",
+      "category": "idle",
+      "kind": "voice",
+      "file": "take_13.wav",
+      "dur": 2.731
+    },
+    {
+      "id": "98t2pc1d61",
+      "name": "Screeching",
+      "category": "alert",
+      "kind": "voice",
+      "file": "take_14.wav",
+      "dur": 2.091
+    },
+    {
+      "id": "bc0wmjs08l",
+      "name": "Take 15",
+      "category": "idle",
+      "kind": "voice",
+      "file": "take_15.wav",
+      "dur": 2.475
+    },
+    {
+      "id": "gszzbm1bb4",
+      "name": "War Screech",
+      "category": "attack",
+      "kind": "voice",
+      "file": "take_16.wav",
+      "dur": 2.56
+    },
+    {
+      "id": "ppysnvx9sn",
+      "name": "War Screech",
+      "category": "attack",
+      "kind": "voice",
+      "file": "take_17.wav",
+      "dur": 2.347
+    },
+    {
+      "id": "1yp0ejm1jn",
+      "name": "Take 18",
+      "category": "idle",
+      "kind": "voice",
+      "file": "take_18.wav",
+      "dur": 2.389
+    },
+    {
+      "id": "161x1qs1n5",
+      "name": "Take 19",
+      "category": "idle",
+      "kind": "voice",
+      "file": "take_19.wav",
+      "dur": 2.688
+    },
+    {
+      "id": "1ppcb0k1vf",
+      "name": "Take 20",
+      "category": "idle",
+      "kind": "voice",
+      "file": "take_20.wav",
+      "dur": 3.712
+    },
+    {
+      "id": "1hps93112i",
+      "name": "Take 21",
+      "category": "idle",
+      "kind": "voice",
+      "file": "take_21.wav",
+      "dur": 3.797
+    },
+    {
+      "id": "1ncckai1ns",
+      "name": "I'm going to kill you",
+      "category": "alert",
+      "kind": "voice",
+      "file": "take_22.wav",
+      "dur": 2.987
+    },
+    {
+      "id": "nbfgqk1m0z",
+      "name": "Take 23",
+      "category": "idle",
+      "kind": "voice",
+      "file": "take_23.wav",
+      "dur": 3.669
+    },
+    {
+      "id": "1tzess81wq",
+      "name": "Take 24",
+      "category": "idle",
+      "kind": "voice",
+      "file": "take_24.wav",
+      "dur": 2.901
+    }
+  ],
+  "activeTakeId": "1tzess81wq"
+}

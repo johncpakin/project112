@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PROJECT 112 — Brand, UI &amp; Loading Intro Exploration</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #090b0d;
+      --panel: #111418;
+      --panel-2: #171b21;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #eef1f4;
+      --muted: #8b95a3;
+      --accent: #e23d28;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Sticky Top Studio Bar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(9, 11, 13, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .brand-title h1 {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .brand-title span {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .tab-btn.active {
+      color: var(--text);
+      background: var(--panel-2);
+      border-color: var(--border-strong);
+    }
+
+    .tab-pip {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 28px 24px 72px;
+    }
+
+    /* Overview Grid */
+    .overview-intro {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .overview-intro h2 {
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .overview-intro p {
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 720px;
+      line-height: 1.55;
+    }
+
+    .compare-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .compare-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: border-color 0.2s ease;
+    }
+
+    .compare-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .compare-head {
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .compare-head-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .dir-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+    }
+
+    .compare-head h3 {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .compare-head .tagline {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      padding: 16px 20px 20px;
+    }
+
+    @media (max-width: 860px) {
+      .compare-grid { grid-template-columns: 1fr; }
+    }
+
+    .thumb-box {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #050608;
+      border: 1px solid var(--border);
+      cursor: zoom-in;
+    }
+
+    .thumb-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .thumb-box:hover img {
+      transform: scale(1.02);
+    }
+
+    .thumb-label {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border-radius: 4px;
+      background: rgba(9, 11, 13, 0.78);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #dce2ea;
+    }
+
+    /* Direction Detail View */
+    .dir-hero {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .dir-hero .kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .dir-hero h2 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .dir-hero p {
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 760px;
+      line-height: 1.55;
+    }
+
+    .swatches {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .swatch {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text);
+      transition: border-color 0.15s ease;
+    }
+
+    .swatch:hover { border-color: var(--border-strong); }
+
+    .swatch-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    /* Live Animated Intro Theater */
+    .theater-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .theater-bar {
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .theater-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 7px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--muted);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.12);
+      background: var(--accent);
+    }
+
+    .theater-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #040507;
+      overflow: hidden;
+    }
+
+    .theater-stage iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .menu-transition-layer {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      background: #000;
+    }
+
+    .menu-transition-layer.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .menu-transition-layer img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .transition-badge {
+      position: absolute;
+      bottom: 16px;
+      right: 16px;
+      background: rgba(9, 11, 13, 0.85);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Assets + Notes grid */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+
+    @media (max-width: 900px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+
+    .asset-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .asset-card-head {
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .asset-card-body {
+      padding: 14px;
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .spec-grid { grid-template-columns: 1fr; }
+    }
+
+    .spec-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+
+    .spec-card h3 {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .spec-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #d0d7e0;
+    }
+
+    .spec-list strong {
+      color: var(--text);
+    }
+
+    .prompt-block {
+      background: #0a0c0f;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      line-height: 1.6;
+      color: #b7c2cf;
+      margin-top: 8px;
+      margin-bottom: 14px;
+      white-space: pre-wrap;
+    }
+
+    .prompt-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(4, 5, 7, 0.94);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      cursor: zoom-out;
+    }
+
+    .lightbox.open { display: flex; }
+
+    .lightbox img {
+      max-width: 96vw;
+      max-height: 90vh;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.75);
+    }
+
+    .lightbox-caption {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: #c8d2de;
+      background: rgba(17, 20, 24, 0.9);
+      padding: 7px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 120;
+      background: #181e26;
+      color: #fff;
+      border: 1px solid var(--border-strong);
+      padding: 9px 14px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand-title">
+        <div class="brand-dot" id="brand-dot"></div>
+        <h1>PROJECT 112</h1>
+        <span>BRANDING &amp; UI EXPLORATION KIT</span>
+      </div>
+      <nav id="nav-tabs"></nav>
+    </div>
+  </header>
+
+  <main id="app"></main>
+
+  <div class="lightbox" id="lightbox">
+    <img id="lightbox-img" src="" alt="" />
+    <div class="lightbox-caption" id="lightbox-caption"></div>
+  </div>
+
+  <div class="toast" id="toast">Copied</div>
+
+  <script>
+    const DIRECTIONS = [
+      {
+        id: 1,
+        code: '01',
+        name: 'Blackwood Bureau',
+        subtitle: '1970s Swiss Containment Brutalism',
+        accent: '#E23D28',
+        touchstones: 'Remedy’s Control, Severance, 1970s Swiss International Typographic Style',
+        description: 'Clinical dread through federal forestry bureaucracy. Stark bone-white geometric grotesque lettering with a razor-clean stencil cut, 1px architectural grid lines, registration crosshairs, and a single glowing red aviation beacon dot echoing the watchtower.',
+        typography: 'Inter / Helvetica Neue Black (monumental stenciled numerals) + Space Mono (clinical telemetry)',
+        whyItWorks: 'Instantly separates Project 112 from every grunge zombie game on Steam. Feels official, mysterious, and pairs effortlessly with Three.js HUD overlays.',
+        palette: [
+          { name: 'Charcoal', hex: '#0E1012' },
+          { name: 'Bone', hex: '#F2F0EA' },
+          { name: 'Signal Vermilion', hex: '#E23D28' },
+          { name: 'Slate Mist', hex: '#384652' }
+        ],
+        logoImg: 'assets/logo-01-blackwood-bureau.jpg',
+        menuImg: 'assets/menu-01-blackwood-bureau.jpg',
+        introFile: 'intros/01-blackwood-bureau.html',
+        logoPrompt: '16:9 graphic logo mockup for "PROJECT 112" on deep matte charcoal (#0E1012) with faint architectural grid hairlines and registration crosshairs. Bone-white (#F2F0EA) monumental Swiss neo-grotesque numerals "112" with subtle horizontal stencil notch, wide-tracked uppercase "PROJECT" above, micro-monospace "SECTOR 04 // CONTAINMENT" below, and a single glowing signal-vermilion red circular dot (#E23D28). Inspired by Remedy’s Control and Severance. Zero blood splats, zero grunge, zero eroded text.',
+        menuPrompt: '16:9 PC game main menu UI matching the Blackwood Bureau Swiss containment logo over the dark moonlit misty pine forest watchtower scene with glowing red aviation beacon. Semi-transparent charcoal Swiss-grid left navigation panel with 1px hairlines, vertical menu (SINGLE PLAYER active with signal-vermilion bar, MULTIPLAYER, CODEX, SETTINGS, EXIT), clinical metadata (BUILD 0.1.4 // RUN SEED: 112-409, AGENT_01 [READY]). Zero blood splats or grunge.'
+      },
+      {
+        id: 2,
+        code: '02',
+        name: 'Signal Tower',
+        subtitle: 'Nocturnal Analog Radio & Phosphor Telemetry',
+        accent: '#F5A623',
+        touchstones: 'Alien: Isolation, Signalis, Pacific Drive, vintage Tektronix / Braun hardware',
+        description: 'Tactile watchtower radio console aesthetic. Warm luminous phosphor amber typography and frequency tuner dial (112.0 MHz) paired with a cool seafoam-cyan oscilloscope waveform against deep forest-obsidian CRT glass.',
+        typography: 'Orbitron / Eurostile geometric technical sans + JetBrains Mono (tabular frequency & comms readouts)',
+        whyItWorks: 'Turns "112" into a literal diegetic radio frequency (112.0 MHz) tied directly to your fire-lookout watchtower and co-op squad comms.',
+        palette: [
+          { name: 'Forest Obsidian', hex: '#060A09' },
+          { name: 'Phosphor Amber', hex: '#F5A623' },
+          { name: 'Seafoam Cyan', hex: '#7CE8D8' },
+          { name: 'Brass Scale', hex: '#C9A76A' }
+        ],
+        logoImg: 'assets/logo-02-signal-tower.jpg',
+        menuImg: 'assets/menu-02-signal-tower.jpg',
+        introFile: 'intros/02-signal-tower.html',
+        logoPrompt: '16:9 analog radio & phosphor telemetry logo for "PROJECT 112" on pitch-black forest-obsidian (#060A09) with fine scanlines. Geometric watchtower antenna icon above wide-tracked warm phosphor-amber (#F5A623) "PROJECT 112" with subtle optical bloom, horizontal analog tuner scale with "112.0 MHz" readout, and pale seafoam-cyan (#7CE8D8) oscilloscope waveform. Zero blood, zero rust or eroded fonts.',
+        menuPrompt: '16:9 diegetic watchtower monitoring console PC main menu framing the dark foggy pine forest and steel watchtower. Subtle CRT scanlines, corner HUD brackets, Signal Tower logo at upper-left, numbered backlit menu items (01 SINGLE PLAYER active in amber bracket through 05 QUIT), and bottom cyan/amber telemetry strip (112.0 MHz, SECTOR: BLACKWOOD, WEATHER: NIGHT FOG, COMMS: 1/4 ONLINE).'
+      },
+      {
+        id: 3,
+        code: '03',
+        name: 'Canopy & Monolith',
+        subtitle: 'A24 Prestige Folk-Horror Cinema',
+        accent: '#C9342C',
+        touchstones: 'A24 horror title cards (The Ritual, The Witch), Returnal, The Last of Us',
+        description: 'Pure psychological dread and prestige restraint. High-contrast Didone luxury serif numerals rising through drifting silver moonlight mist, vast dark negative space, and a lone tiny crimson beacon burning in the distant pines.',
+        typography: 'Bodoni Moda / Didone display serif + Cormorant Garamond light tracked capitals',
+        whyItWorks: 'Maximum atmosphere with minimal chrome — lets your live 3D moonlit Three.js forest breathe as 80% of the screen while feeling unforgettable and elevated.',
+        palette: [
+          { name: 'Obsidian Night', hex: '#07090C' },
+          { name: 'Lunar Silver', hex: '#E8ECF0' },
+          { name: 'Timber Fog', hex: '#28363D' },
+          { name: 'Beacon Pinpoint', hex: '#C9342C' }
+        ],
+        logoImg: 'assets/logo-03-canopy-monolith.jpg',
+        menuImg: 'assets/menu-03-canopy-monolith.jpg',
+        introFile: 'intros/03-canopy-monolith.html',
+        logoPrompt: '16:9 A24 prestige film title card logo for "PROJECT 112" on velvety obsidian (#07090C). Ultra-wide-tracked thin silver serif "PROJECT" above monumental high-contrast Didone serif "112" in lunar silver-white (#E8ECF0). Faint dark silhouettes of towering pine trunks receding into misty darkness below with a tiny distant crimson pinpoint glow. Zero blood splats, zero grunge, zero scratched edges.',
+        menuPrompt: '16:9 cinematic prestige PC game main menu over wide moonlit misty pine forest with silhouetted steel watchtower and red beacon on right. Zero heavy boxes or opaque panels — lunar-silver serif "PROJECT 112" lockup and refined floating menu items (Single Player active with crimson pinpoint dot and hairline rule, Multiplayer, Codex, Settings, Quit) over soft dark vignette.'
+      },
+      {
+        id: 4,
+        code: '04',
+        name: 'Topographic Vector',
+        subtitle: 'Tactical Cartography & Ranger Watchtower Emblem',
+        accent: '#FF5A1F',
+        touchstones: 'Firewatch, Arc Raiders, GTFO, National Park Service & modern technical outdoor gear',
+        description: 'Crisp, instantly recognizable roguelike identity built around trail maps, elevation contours, and a hexagonal fire-lookout insignia. Bone-white chamfered type and high-vis forestry safety orange pop cleanly over dark evergreen slate.',
+        typography: 'Chakra Petch / DIN chamfered industrial sans + JetBrains Mono (elevation & run-seed cards)',
+        whyItWorks: 'The hexagonal watchtower crest doubles as a killer app icon, Steam capsule badge, and in-game map marker — and the UI layout naturally accommodates co-op squad slots and roguelike run seeds.',
+        palette: [
+          { name: 'Evergreen Slate', hex: '#0E1514' },
+          { name: 'Bone White', hex: '#F4F1E8' },
+          { name: 'Safety Orange', hex: '#FF5A1F' },
+          { name: 'Contour Sage', hex: '#7E9482' }
+        ],
+        logoImg: 'assets/logo-04-topographic-vector.jpg',
+        menuImg: 'assets/menu-04-topographic-vector.jpg',
+        introFile: 'intros/04-topographic-vector.html',
+        logoPrompt: '16:9 crisp modern vector logo on deep evergreen-slate (#0E1514) with radiating hairline sage-green (#7E9482) topographic contours. Sharp hexagonal emblem enclosing minimalist fire-lookout watchtower and pine silhouettes in bone-white (#F4F1E8) with safety-orange (#FF5A1F) beacon and geometric trim, above bold chamfered sans-serif "PROJECT 112" framed by corner ticks. Zero blood, zero distress.',
+        menuPrompt: '16:9 modern tactical roguelike PC main menu over moonlit forest trail leading to illuminated steel watchtower. Hexagonal emblem + chamfered "PROJECT 112" upper-left, frosted evergreen-slate chamfered buttons (SINGLE PLAYER / SOLO EXPEDITION active in safety orange, MULTIPLAYER / CO-OP SQUAD // 1-4, LOADOUT, SETTINGS, QUIT), top-right topographic sector card (CAMP 01 — BLACKWOOD RIDGE, ELEV 1,420M, SEED #112-884) with 4-slot squad strip.'
+      },
+      {
+        id: 5,
+        code: '05',
+        name: 'Bioluminescent Mycelium',
+        subtitle: 'Dark Organic Sci-Fi Roguelike',
+        accent: '#3BF4C5',
+        touchstones: 'Annihilation, Scavengers Reign, Risk of Rain 2, Hyper Light Drifter',
+        description: 'A fresh, unexpected zombie-roguelike pivot: trade red blood clichés for eerie cold nocturnal bioluminescence. Razor-sharp geometric ivory typography floated over hairline cyan-mint mycelium filaments and drifting forest spores.',
+        typography: 'Outfit / Plus Jakarta geometric sans + Space Mono (run seed & anomaly tier)',
+        whyItWorks: 'Instantly gives Project 112 its own lore hook (fungal/spores in the pines!) and looks extraordinary in motion with frosted obsidian rails and subtle cyan particle drift.',
+        palette: [
+          { name: 'Indigo Void', hex: '#05080D' },
+          { name: 'Luminous Ivory', hex: '#F0F6FA' },
+          { name: 'Electric Lichen', hex: '#3BF4C5' },
+          { name: 'Nocturnal Teal', hex: '#145E63' }
+        ],
+        logoImg: 'assets/logo-05-bioluminescent-mycelium.jpg',
+        menuImg: 'assets/menu-05-bioluminescent-mycelium.jpg',
+        introFile: 'intros/05-bioluminescent-mycelium.html',
+        logoPrompt: '16:9 minimalist dark organic sci-fi logo for "PROJECT 112" on pitch-black indigo-void (#05080D) with drifting luminous spore motes. Razor-sharp, completely intact geometric sans-serif "PROJECT 112" in pure ivory-white (#F0F6FA), subtly intertwined behind the letterforms with delicate hairline bioluminescent mycelium filaments glowing cold electric cyan-mint (#3BF4C5) and deep teal (#145E63). Zero blood, zero slime, zero eroded text.',
+        menuPrompt: '16:9 atmospheric dark sci-fi roguelike PC main menu over moonlit pine forest and steel watchtower with drifting cyan-mint bioluminescent spores and faint glowing roots along the forest floor. Ultra-clean obsidian glassmorphic left rail with 1px cyan-tinted border, ivory "PROJECT 112" mycelium logo, crisp menu list (SINGLE PLAYER active with cyan-mint bar, MULTIPLAYER, MUTATIONS, SETTINGS, EXIT), bottom-right run telemetry (RUN SEED // 112-904C, ANOMALY TIER I, SQUAD: SOLO).'
+      }
+    ];
+
+    let activeTab = 'overview'; // 'overview' or 1..5
+    let autoTransitionPending = false;
+    let currentDir = null;
+
+    const navEl = document.getElementById('nav-tabs');
+    const appEl = document.getElementById('app');
+    const brandDot = document.getElementById('brand-dot');
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxCap = document.getElementById('lightbox-caption');
+    const toastEl = document.getElementById('toast');
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+    }
+
+    function copyText(text, label) {
+      navigator.clipboard?.writeText(text).then(() => {
+        showToast(label || 'Copied to clipboard');
+      }).catch(() => {
+        showToast('Select text manually to copy');
+      });
+    }
+
+    function openLightbox(src, caption) {
+      lightboxImg.src = src;
+      lightboxCap.textContent = caption;
+      lightbox.classList.add('open');
+    }
+
+    lightbox.addEventListener('click', () => lightbox.classList.remove('open'));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') lightbox.classList.remove('open');
+    });
+
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'intro-complete' && autoTransitionPending && currentDir && e.data.id === currentDir.id) {
+        autoTransitionPending = false;
+        setTimeout(() => {
+          const layer = document.getElementById('menu-transition-layer');
+          if (layer) layer.classList.add('visible');
+        }, 450);
+      }
+    });
+
+    function renderNav() {
+      navEl.innerHTML = '';
+      const overviewBtn = document.createElement('button');
+      overviewBtn.className = 'tab-btn' + (activeTab === 'overview' ? ' active' : '');
+      overviewBtn.textContent = 'Compare All 5';
+      overviewBtn.onclick = () => selectTab('overview');
+      navEl.appendChild(overviewBtn);
+
+      DIRECTIONS.forEach((d) => {
+        const btn = document.createElement('button');
+        btn.className = 'tab-btn' + (activeTab === d.id ? ' active' : '');
+        btn.innerHTML = `<span class="tab-pip" style="background:${d.accent}"></span>${d.code} ${d.name}`;
+        btn.onclick = () => selectTab(d.id);
+        navEl.appendChild(btn);
+      });
+    }
+
+    function selectTab(tab) {
+      activeTab = tab;
+      autoTransitionPending = false;
+      currentDir = tab === 'overview' ? null : DIRECTIONS.find((d) => d.id === tab);
+      const accent = currentDir ? currentDir.accent : '#E23D28';
+      document.documentElement.style.setProperty('--accent', accent);
+      brandDot.style.background = accent;
+      brandDot.style.boxShadow = `0 0 12px ${accent}`;
+      renderNav();
+      if (tab === 'overview') renderOverview();
+      else renderDirection(currentDir);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderOverview() {
+      appEl.innerHTML = `
+        <section class="overview-intro">
+          <div>
+            <h2>5 Distinct Brand Directions for Project 112</h2>
+            <p>Each direction pairs a Nano Banana logo mockup, a matching Main Menu UI anchored to your moonlit watchtower forest scene, and a live HTML/CSS animated loading screen intro — zero Impact text, zero eroded grunge, zero blood-splat clichés.</p>
+          </div>
+        </section>
+        <div class="compare-list">
+          ${DIRECTIONS.map((d) => `
+            <article class="compare-card">
+              <div class="compare-head">
+                <div class="compare-head-left">
+                  <span class="dir-num" style="border-left: 3px solid ${d.accent}">${d.code}</span>
+                  <div>
+                    <h3>${d.name}</h3>
+                    <div class="tagline">${d.subtitle}</div>
+                  </div>
+                </div>
+                <div class="btn-row">
+                  <button class="btn" onclick="selectTab(${d.id})">Inspect + Play HTML/CSS Intro →</button>
+                </div>
+              </div>
+              <div class="compare-grid">
+                <div class="thumb-box" onclick="openLightbox('${d.logoImg}', '${d.code} ${d.name} — Logo Mockup')">
+                  <img src="${d.logoImg}" alt="${d.name} Logo" loading="lazy" />
+                  <span class="thumb-label">Logo Mockup</span>
+                </div>
+                <div class="thumb-box" onclick="openLightbox('${d.menuImg}', '${d.code} ${d.name} — Main Menu UI Mockup')">
+                  <img src="${d.menuImg}" alt="${d.name} Main Menu UI" loading="lazy" />
+                  <span class="thumb-label">Main Menu UI</span>
+                </div>
+              </div>
+            </article>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderDirection(d) {
+      appEl.innerHTML = `
+        <section class="dir-hero">
+          <div>
+            <div class="kicker">Direction ${d.code} // ${d.subtitle}</div>
+            <h2>${d.name}</h2>
+            <p>${d.description}</p>
+          </div>
+          <div class="swatches">
+            ${d.palette.map((c) => `
+              <button class="swatch" onclick="copyText('${c.hex}', 'Copied ${c.hex} (${c.name})')" title="Click to copy hex">
+                <span class="swatch-dot" style="background:${c.hex}"></span>
+                <span>${c.hex}</span>
+              </button>
+            `).join('')}
+          </div>
+        </section>
+
+        <section class="theater-card">
+          <div class="theater-bar">
+            <div class="theater-title">
+              <span>Live HTML/CSS Animated Loading Intro</span>
+              <span class="pill">Standalone Ready</span>
+            </div>
+            <div class="btn-row">
+              <button class="btn" id="btn-replay">↻ Replay Intro</button>
+              <button class="btn btn-primary" id="btn-transition">▶ Play Boot → Menu Transition</button>
+              <a class="btn" href="${d.introFile}" target="_blank" rel="noopener">↗ Open Standalone</a>
+              <button class="btn" id="btn-fs">⛶ Fullscreen</button>
+            </div>
+          </div>
+          <div class="theater-stage" id="theater-stage">
+            <iframe id="intro-frame" src="${d.introFile}" title="${d.name} Animated Loading Intro"></iframe>
+            <div class="menu-transition-layer" id="menu-transition-layer">
+              <img src="${d.menuImg}" alt="${d.name} Main Menu Transition" />
+              <div class="transition-badge">
+                <span>Loaded into Main Menu mockup</span>
+                <button class="btn" id="btn-back-intro" style="padding:4px 9px;font-size:11px;">↻ Replay Boot</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="two-col">
+          <div class="asset-card">
+            <div class="asset-card-head">
+              <span>Nano Banana Logo Mockup</span>
+              <span class="pill">Click to Zoom</span>
+            </div>
+            <div class="asset-card-body">
+              <div class="thumb-box" onclick="openLightbox('${d.logoImg}', '${d.code} ${d.name} — Logo Mockup')">
+                <img src="${d.logoImg}" alt="${d.name} Logo Mockup" />
+              </div>
+            </div>
+          </div>
+          <div class="asset-card">
+            <div class="asset-card-head">
+              <span>Nano Banana Main Menu UI Mockup</span>
+              <span class="pill">Click to Zoom</span>
+            </div>
+            <div class="asset-card-body">
+              <div class="thumb-box" onclick="openLightbox('${d.menuImg}', '${d.code} ${d.name} — Main Menu UI Mockup')">
+                <img src="${d.menuImg}" alt="${d.name} Main Menu UI Mockup" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="spec-grid">
+          <div class="spec-card">
+            <h3>Brand System Notes</h3>
+            <ul class="spec-list">
+              <li><strong>Visual Touchstones:</strong> ${d.touchstones}</li>
+              <li><strong>Typography Pairing:</strong> ${d.typography}</li>
+              <li><strong>Why It Works for Project 112:</strong> ${d.whyItWorks}</li>
+              <li><strong>Standalone Intro File:</strong> <code>docs/branding/${d.introFile}</code></li>
+            </ul>
+          </div>
+          <div class="spec-card">
+            <h3>Nano Banana Prompts (Copy &amp; Remix)</h3>
+            <div class="prompt-head">
+              <span>Logo Prompt</span>
+              <button class="btn" style="padding:4px 8px;font-size:11px;" id="copy-logo-prompt">Copy</button>
+            </div>
+            <div class="prompt-block">${d.logoPrompt}</div>
+            <div class="prompt-head">
+              <span>Main Menu UI Prompt</span>
+              <button class="btn" style="padding:4px 8px;font-size:11px;" id="copy-menu-prompt">Copy</button>
+            </div>
+            <div class="prompt-block" style="margin-bottom:0;">${d.menuPrompt}</div>
+          </div>
+        </section>
+      `;
+
+      const frame = document.getElementById('intro-frame');
+      const layer = document.getElementById('menu-transition-layer');
+      const stage = document.getElementById('theater-stage');
+
+      function reloadIntro(withTransition) {
+        autoTransitionPending = withTransition;
+        layer.classList.remove('visible');
+        frame.src = d.introFile + '?t=' + Date.now();
+      }
+
+      document.getElementById('btn-replay').onclick = () => reloadIntro(false);
+      document.getElementById('btn-transition').onclick = () => reloadIntro(true);
+      document.getElementById('btn-back-intro').onclick = () => reloadIntro(true);
+      document.getElementById('btn-fs').onclick = () => {
+        if (stage.requestFullscreen) stage.requestFullscreen();
+      };
+      document.getElementById('copy-logo-prompt').onclick = () => copyText(d.logoPrompt, 'Copied logo prompt');
+      document.getElementById('copy-menu-prompt').onclick = () => copyText(d.menuPrompt, 'Copied menu prompt');
+    }
+
+    // Boot
+    selectTab('overview');
+  </script>
+</body>
+</html>

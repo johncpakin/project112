@@ -1,0 +1,358 @@
+{
+  "version": 1,
+  "id": "demon-possession-03",
+  "name": "Demon Possession",
+  "gameType": "boss",
+  "color": "#b0504a",
+  "notes": "Several voices in one mouth: the host, the thing speaking through them, and something far below.",
+  "macros": {
+    "size": 0,
+    "humanity": 1,
+    "aggression": 0,
+    "demonic": 0,
+    "decay": 0,
+    "instability": 0,
+    "wetness": 0,
+    "multiplicity": 0
+  },
+  "layers": [
+    {
+      "id": "lxm811mv3",
+      "name": "Host",
+      "color": "#d9a45b",
+      "source": "take",
+      "follow": 0,
+      "loop": false,
+      "gainDb": -5,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "delayMs": 0,
+      "chain": [
+        {
+          "id": "sxm811nlx",
+          "type": "formant",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "shift": -1.5
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "sxm811owb",
+          "type": "distortion",
+          "on": true,
+          "mix": 0.3,
+          "params": {
+            "drive": 9,
+            "type": "hard",
+            "tone": 4500,
+            "output": -2
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "sxm811pnn",
+          "type": "filter",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "type": "highpass",
+            "freq": 180,
+            "q": 0.7,
+            "slope": "12"
+          },
+          "sidechain": null,
+          "mods": []
+        }
+      ]
+    },
+    {
+      "id": "lxm811qmc",
+      "name": "The Demon (−7)",
+      "color": "#6fc7b8",
+      "source": "take",
+      "follow": 0,
+      "loop": false,
+      "gainDb": 0,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "delayMs": 0,
+      "chain": [
+        {
+          "id": "sxm811rax",
+          "type": "pitch",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "semitones": -7,
+            "lock": true
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "sxm811sou",
+          "type": "formant",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "shift": -5
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "sxm811toq",
+          "type": "ringmod",
+          "on": true,
+          "mix": 0.35,
+          "params": {
+            "freq": 40,
+            "shape": "sine",
+            "drift": 0.15
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "sxm811u72",
+          "type": "distortion",
+          "on": true,
+          "mix": 0.35,
+          "params": {
+            "drive": 10,
+            "type": "hard",
+            "tone": 3800,
+            "output": -2
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "sxm811vst",
+          "type": "chorus",
+          "on": true,
+          "mix": 0.4,
+          "params": {
+            "rate": 0.5,
+            "depth": 5,
+            "voices": 3,
+            "spread": 0.8
+          },
+          "sidechain": null,
+          "mods": []
+        }
+      ]
+    },
+    {
+      "id": "lxm811w6j",
+      "name": "The Pit (−12)",
+      "color": "#9d8cf0",
+      "source": "take",
+      "follow": 0,
+      "loop": false,
+      "gainDb": -3,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "delayMs": 15,
+      "chain": [
+        {
+          "id": "sxm811xkn",
+          "type": "pitch",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "semitones": -12,
+            "lock": true
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "sxm811ylm",
+          "type": "formant",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "shift": -5
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "sxm811zxt",
+          "type": "ringmod",
+          "on": true,
+          "mix": 0.25,
+          "params": {
+            "freq": 40,
+            "shape": "sine",
+            "drift": 0
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "sxm8120qs",
+          "type": "saturation",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "drive": 9,
+            "warmth": 0.8
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "sxm8121vs",
+          "type": "filter",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "type": "lowpass",
+            "freq": 2600,
+            "q": 0.7,
+            "slope": "12"
+          },
+          "sidechain": null,
+          "mods": []
+        }
+      ]
+    },
+    {
+      "id": "lxm81223i",
+      "name": "Shriek (+3)",
+      "color": "#e0796b",
+      "source": "take",
+      "follow": 0,
+      "loop": false,
+      "gainDb": -5,
+      "pan": -0.25,
+      "mute": false,
+      "solo": false,
+      "delayMs": 28,
+      "chain": [
+        {
+          "id": "sxm8123x7",
+          "type": "pitch",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "semitones": 3,
+            "lock": true
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "sxm8124lq",
+          "type": "formant",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "shift": -5
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "sxm8125w4",
+          "type": "ringmod",
+          "on": true,
+          "mix": 0.3,
+          "params": {
+            "freq": 80,
+            "shape": "tri",
+            "drift": 0.3
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "sxm8126an",
+          "type": "filter",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "type": "highpass",
+            "freq": 600,
+            "q": 0.7,
+            "slope": "12"
+          },
+          "sidechain": null,
+          "mods": []
+        }
+      ]
+    }
+  ],
+  "master": {
+    "chain": [
+      {
+        "id": "sxm812796",
+        "type": "compressor",
+        "on": true,
+        "mix": 1,
+        "params": {
+          "threshold": -20,
+          "ratio": 3,
+          "attack": 10,
+          "release": 160,
+          "makeup": 3
+        },
+        "sidechain": null,
+        "mods": []
+      },
+      {
+        "id": "sxm81281t",
+        "type": "reverb",
+        "on": true,
+        "mix": 0.18,
+        "params": {
+          "character": "crypt",
+          "size": 0.55,
+          "decay": 1.6,
+          "damping": 0.65,
+          "predelay": 12
+        },
+        "sidechain": null,
+        "mods": []
+      }
+    ],
+    "gainDb": 0,
+    "trim": true,
+    "trimDb": -55,
+    "fadeInMs": 2,
+    "fadeOutMs": 40,
+    "normalize": "peak",
+    "targetDb": -1,
+    "mono": true,
+    "clean": true,
+    "cleanDb": -42
+  },
+  "takes": [
+    {
+      "id": "1azdaym2aj",
+      "name": "Take 1",
+      "category": "idle",
+      "kind": "voice",
+      "file": "take_1.wav",
+      "dur": 2.432
+    },
+    {
+      "id": "1sqt3vaka1",
+      "name": "come closer",
+      "category": "attack",
+      "kind": "voice",
+      "file": "take_2.wav",
+      "dur": 3.157
+    }
+  ],
+  "activeTakeId": "1sqt3vaka1"
+}

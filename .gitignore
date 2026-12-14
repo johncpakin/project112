@@ -1,0 +1,23 @@
+node_modules
+dist
+.DS_Store
+assets/raw
+perf-logs
+
+# Local work, recordings and generated test results
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.ruff_cache/
+studio/.trash/
+studio/takes/
+tools/game_sim/out/
+*.blend[0-9]*
+
+# Private working files. Publish only the game-ready art and approved captures.
+assets/**/*.blend
+docs/OVERNIGHT.md
+public/models/characters/soldier_mutation.glb
+public/models/camp/_preview/

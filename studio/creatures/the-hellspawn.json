@@ -1,0 +1,317 @@
+{
+  "version": 1,
+  "id": "the-hellspawn",
+  "name": "The Hellspawn",
+  "gameType": "boss",
+  "color": "#d0613a",
+  "notes": "Furnace-throated and inhuman: a vocoded roar under a huge low voice, echoing downwards in pitch.",
+  "macros": {
+    "size": -0.43,
+    "humanity": 1,
+    "aggression": 0.2,
+    "demonic": 0,
+    "decay": 0.28,
+    "instability": 0,
+    "wetness": 0.18,
+    "multiplicity": 0
+  },
+  "layers": [
+    {
+      "id": "lamrf02pa",
+      "name": "Infernal",
+      "color": "#d9a45b",
+      "source": "take",
+      "follow": 0,
+      "loop": false,
+      "gainDb": 0,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "delayMs": 0,
+      "chain": [
+        {
+          "id": "samrf037d",
+          "type": "pitch",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "semitones": -9,
+            "lock": true
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "samrf045t",
+          "type": "formant",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "shift": -6
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "samrf05bi",
+          "type": "ringmod",
+          "on": true,
+          "mix": 0.3,
+          "params": {
+            "freq": 55,
+            "shape": "sine",
+            "drift": 0.2
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "samrf06vw",
+          "type": "overdrive",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "drive": 14,
+            "tone": 0.45,
+            "asym": 0.5
+          },
+          "sidechain": null,
+          "mods": []
+        }
+      ]
+    },
+    {
+      "id": "lamrf07ck",
+      "name": "Furnace",
+      "color": "#6fc7b8",
+      "source": "take",
+      "follow": 0,
+      "loop": false,
+      "gainDb": -5,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "delayMs": 0,
+      "chain": [
+        {
+          "id": "samrf08ao",
+          "type": "vocoder",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "carrier": "saw",
+            "pitch": 55,
+            "bands": 28,
+            "shift": -3,
+            "breath": 0.3
+          },
+          "sidechain": null,
+          "mods": [
+            {
+              "param": "pitch",
+              "source": "env",
+              "depth": 0.06,
+              "attack": 30,
+              "release": 300
+            },
+            {
+              "param": "pitch",
+              "source": "rand",
+              "rate": 4,
+              "depth": 0.012
+            }
+          ]
+        },
+        {
+          "id": "samrf09hy",
+          "type": "saturation",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "drive": 12,
+            "warmth": 0.6
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "samrf0aj6",
+          "type": "filter",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "type": "lowpass",
+            "freq": 4500,
+            "q": 0.8,
+            "slope": "12"
+          },
+          "sidechain": null,
+          "mods": []
+        }
+      ]
+    },
+    {
+      "id": "lamrf0b2j",
+      "name": "Falling Echo",
+      "color": "#9d8cf0",
+      "source": "take",
+      "follow": 0,
+      "loop": false,
+      "gainDb": -10,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "delayMs": 0,
+      "chain": [
+        {
+          "id": "samrf0cy5",
+          "type": "filter",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "type": "highpass",
+            "freq": 400,
+            "q": 0.7,
+            "slope": "12"
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "samrf0ddg",
+          "type": "pitchDelay",
+          "on": true,
+          "mix": 0.7,
+          "params": {
+            "timeMs": 210,
+            "feedback": 0.5,
+            "semitones": -3,
+            "tone": 3500
+          },
+          "sidechain": null,
+          "mods": []
+        }
+      ]
+    }
+  ],
+  "master": {
+    "chain": [
+      {
+        "id": "samrf0ekq",
+        "type": "eq",
+        "on": true,
+        "mix": 1,
+        "params": {
+          "lowGain": 3,
+          "lowFreq": 90,
+          "midGain": 1.5,
+          "midFreq": 1800,
+          "midQ": 1,
+          "highGain": -2,
+          "highFreq": 6000
+        },
+        "sidechain": null,
+        "mods": []
+      },
+      {
+        "id": "samrf0f7n",
+        "type": "compressor",
+        "on": true,
+        "mix": 1,
+        "params": {
+          "threshold": -20,
+          "ratio": 4,
+          "attack": 8,
+          "release": 140,
+          "makeup": 4
+        },
+        "sidechain": null,
+        "mods": []
+      },
+      {
+        "id": "samrf0g42",
+        "type": "reverb",
+        "on": true,
+        "mix": 0.2,
+        "params": {
+          "character": "crypt",
+          "size": 0.7,
+          "decay": 2.2,
+          "damping": 0.8,
+          "predelay": 15
+        },
+        "sidechain": null,
+        "mods": []
+      }
+    ],
+    "gainDb": 0,
+    "trim": true,
+    "trimDb": -55,
+    "fadeInMs": 2,
+    "fadeOutMs": 40,
+    "normalize": "peak",
+    "targetDb": -1,
+    "mono": true,
+    "clean": true,
+    "cleanDb": -42
+  },
+  "takes": [
+    {
+      "id": "cq8h271mwm",
+      "name": "Take 1",
+      "category": "idle",
+      "kind": "voice",
+      "file": "take_1.wav",
+      "dur": 4.907
+    },
+    {
+      "id": "vnaljp1uqk",
+      "name": "I will kill you",
+      "category": "idle",
+      "kind": "voice",
+      "file": "take_2.wav",
+      "dur": 5.461
+    },
+    {
+      "id": "1qdnj415os",
+      "name": "Take 3",
+      "category": "idle",
+      "kind": "voice",
+      "file": "take_3.wav",
+      "dur": 2.304
+    },
+    {
+      "id": "7eny2ol308",
+      "name": "Out of breath",
+      "category": "breath",
+      "kind": "voice",
+      "file": "take_4.wav",
+      "dur": 2.304
+    },
+    {
+      "id": "1x26u494mp",
+      "name": "Take 5",
+      "category": "idle",
+      "kind": "voice",
+      "file": "take_5.wav",
+      "dur": 2.475
+    },
+    {
+      "id": "58ip6cwakz",
+      "name": "Take 6",
+      "category": "idle",
+      "kind": "voice",
+      "file": "take_6.wav",
+      "dur": 2.645
+    },
+    {
+      "id": "ajolhq1qr9",
+      "name": "Take 7",
+      "category": "idle",
+      "kind": "voice",
+      "file": "take_7.wav",
+      "dur": 3.2
+    }
+  ],
+  "activeTakeId": "ajolhq1qr9"
+}

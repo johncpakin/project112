@@ -1,0 +1,89 @@
+# Project 112 · Zombie Forest patch notes
+
+This log starts with the December 13, 2026 playtests. New patches go at the **bottom**. Dates follow Los Angeles time. See [the entry template](AGENTS.md) and [Codex review workflow](codex/README.md#project-patch-notes).
+
+## 2026-12-13 · Local co-op lobbies
+
+- **Added** Two to four survivors can host or join with a six-digit code, see the live roster, ready up and enter the forest together. The lobby displays the LAN address.
+- **Changed** The host runs the campaign, waves and enemies. Guests can damage the same enemies. Esc releases one player's mouse while the squad keeps playing.
+- **Limits** Rooms last until the host leaves. Mid-run reconnect and host migration are unavailable.
+- **Files** [Lobby](server/lobby.js), [menu](src/ui/lobby.js), [gameplay sync](src/net/multiplayer.js), [playtest guide](docs/MULTIPLAYER.md)
+- **Checks** Tested capacity and disconnects plus two Chrome clients on the same Mac. Headless tests emulated mouse capture. Separate computers remain unverified.
+- **Codex** Review `system-multiplayer` and `rm-17-multiplayer` for the playable LAN build and its limits.
+
+## 2026-12-13 · Squad movement and combat feedback
+
+- **Added** Teammates appear as animated City Soldiers with distance markers, visible equipment, directional movement, climbing and reload gestures.
+- **Fixed** Other players can see firing effects and hear shots from the shooter's position.
+- **Limits** Some hand poses are approximate. Legacy first-person items use similar third-person props.
+- **Files** [Soldier rig](src/player/remoteBody.js), [equipment](src/player/remoteGear.js), [credits](public/models/characters/city_soldier.txt), [screenshot](docs/multiplayer/teammate.jpg)
+- **Checks** Verified remote movement, shot events and audio playback in Chrome. The optimized soldier uses one shared mesh and texture with separate rigs.
+- **Codex** Update `system-multiplayer` and add the City Soldier model and attribution to Assets & credits.
+
+## 2026-12-13 · Seven routes from the clearing
+
+- **Added** Press J to view the seven trails and squad positions. Use the arrow keys to inspect a route. Each route has a radio stop, a patrol leader and an end defense. Crossovers connect A1 to B2 and C2 to D2.
+- **Added** Defend the shoreline at Lakeside, the barricades at Bridge Camp and the windows and door at Hunting Lodge. The watchtower is now route G.
+- **Changed** The Codex world and spider maps share the game's route data. The maps retain their own editable layouts.
+- **Files** [Route data](src/world/routes.js), [stops](src/game/expedition.js), [defenses](src/game/camps/outer.js), [Codex maps](codex/seed/maps.js), [field map](docs/multiplayer/trails.jpg)
+- **Checks** Verified all 14 stops, both crossovers, campaign transitions and three new defenses in simulations. Checked both Codex maps in Chrome.
+- **Codex** Maps already updated. Review `system-spider-map`, `system-branching-trails` and `rm-7-route-choice-map-graph` against the playable routes.
+
+## 2026-12-13 · Personal inventory and trail supplies
+
+- **Added** Collect equipment, ammo and bandages with E. Press I for inventory and H to use a bandage. Each restores up to 35 health and players can carry five.
+- **Changed** Everyone has their own pickups. Equipment stays unlocked through individual deaths and resets for a new run. The full loadout remains available with `?arsenal=full`.
+- **Files** [Inventory](src/game/inventory.js), [inventory HUD](src/ui/inventoryHud.js), [equipment ownership](src/weapons/index.js)
+- **Checks** Verified all eight unlocks, healing, capacity, ammo, respawn persistence and new-run reset in Chrome.
+- **Codex** Review `rm-8-weapon-pickups-unlocks` and `q-weapon-unlocks`. Add a personal inventory and healing entry.
+
+## 2026-12-13 · Checkpoint Echo runner waves
+
+- **Changed** Runners now enter from the forward field. Solo waves contain 52, 76, 92 and 128 runners. Squads get a flat 50% increase to 78, 114, 138 and 192. The live cap is 36.
+- **Fixed** Runners can route around props. Stalled runners return to an open lane with their remaining health. A marker identifies the last runner.
+- **Changed** The checkpoint seat has a wider view. Squad members share the seat and belt crates.
+- **Files** [Encounter](src/game/camps/military.js), [field routing](src/game/camps/field.js), [wave settings](src/game/config.js)
+- **Checks** Checkpoint simulations covered arrival lanes, blocked spawns, party counts and seat ownership. A guest claimed and released the seat in Chrome.
+- **Codex** Review `camp-military` and `zombie-runner` for wave totals, approach and recovery behavior.
+
+## 2026-12-13 · Shared defenses and squad respawns
+
+- **Fixed** Host deaths no longer restart a squad's active defense. A three-second countdown shows the number of survivors still alive. Solo retains three lives and checkpoint retries.
+- **Fixed** Guests can start and restart the generator, build the tower, climb independently and repair the supports once per wave. The first player reaching the deck starts the defense.
+- **Files** [Campaign](src/game/index.js), [generator](src/game/camps/generator.js), [tower](src/game/camps/watchtower.js), [respawn](src/player/index.js)
+- **Checks** Two Chrome clients verified guest controls, host respawn during a defense and a guest climbing first while the host stayed below.
+- **Codex** Review `system-multiplayer`, `camp-generator` and `camp-watchtower`.
+
+## 2026-12-13 · Enemy voices and emergence
+
+- **Changed** Removed the brains and hungry chase calls from playback and spaced out repeated speech. First generator ignition plays a layered voice asking “Why have you awakened us?”
+- **Added** Upright enemies reach forward as they rise from the ground.
+- **Files** [Voice selection](src/audio/zombieVoices.js), [ignition cue](public/audio/awakened.mp3), [generator audio](src/game/camps/generatorAudio.js), [enemy poses](src/enemies/zombie.js)
+- **Checks** Verified the audio file and ran the generator simulations. The mix and pose still need player feedback.
+- **Codex** Review `system-voices-in-game`, `voice-shambler`, `voice-boss` and `camp-generator`.
+
+## 2026-12-13 · Forest landmarks and return bunkers
+
+- **Added** Ash Hollow has a ruined townhouse, Relay Shack has a gas station and abandoned Hudson, and Motor Pool has a graffiti-covered hangar. These are exterior landmarks.
+- **Changed** Each end camp now unlocks a cliffside bunker instead of automatically returning the squad. Press E to open the sliding doors, then click the white light or press E again. From the tower deck, press E to descend first.
+- **Fixed** A guest can return the whole squad without firing. The last bunker brings everyone back to the clearing and completes the expedition.
+- **Files** [Landmarks](src/world/landmarks.js), [return interaction](src/game/returnGate.js), [credits](public/models/landmarks/CREDITS.md), [screenshots](docs/landmarks/index.html)
+- **Checks** Checked paths to all seven exits, the door sequence and final return in Chrome. Verified a guest-triggered return with two clients.
+- **Codex** Review `place-spider-a2`, `place-spider-b1`, `place-spider-c2`, `place-spawn` and `system-spider-map`. Add the bunker interaction and landmark credits.
+
+## 2026-12-13 · Shared patch notes and public project setup
+
+- **Added** A [README](README.md) with our family project's story, [main menu](docs/screenshots/menu.jpg), [gameplay](docs/screenshots/gameplay.jpg), controls and local co-op setup.
+- **Added** A shared patch log and read-only JSON reader for future Codex reviews. The project instructions ask coding assistants to log completed changes, include screenshots for visual work and push reviewed commits.
+- **Changed** Private map credits, Codex data, raw recordings and source art stay local. Public copies use anonymous map text. Simulation tools resolve project paths from the checkout.
+- **Files** [Project instructions](AGENTS.md), [Claude instructions](CLAUDE.md), [Copilot instructions](.github/copilot-instructions.md), [patch reader](tools/patch-notes.mjs), [Codex workflow](codex/README.md#project-patch-notes)
+- **Checks** Validated the log, checked staged files and Git identity, and ran the tools and Codex tests in an isolated copy without local data.
+- **Codex** Review `system-codex` for the patch reader and private backup workflow. No nightly schedule has been enabled.
+
+## 2026-12-13 · Game-only build
+
+- **Changed** The browser build in `dist/` excludes development previews and unused character assets. The developer Codex, Creature Lab and test tools stay in the workspace. The in-game field guide is still available.
+- **Files** [Build configuration](vite.config.js), [build instructions](README.md#build-the-game)
+- **Checks** Installed dependencies and built from the public file set. Compared its output to the workspace build and launched the result in Chrome.
+- **Limits** LAN co-op still needs the lobby server. A static host alone can serve single player.
+- **Codex** none

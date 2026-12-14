@@ -1,0 +1,34 @@
+{
+  "values": {
+    "exposure": 0.83,
+    "moon": 2.08,
+    "ambient": 0.66,
+    "fog": 0.054,
+    "flBright": 83,
+    "flWidth": 0.65,
+    "flFeather": 1,
+    "flRange": 68,
+    "flFalloff": 0.49,
+    "bloom": 1.14,
+    "vignette": 1,
+    "saturation": 1.02,
+    "contrast": 1.05,
+    "grain": 0.01
+  },
+  "defaults": {
+    "exposure": 1.6,
+    "moon": 1.35,
+    "ambient": 0.7,
+    "fog": 0.026,
+    "flBright": 30,
+    "flWidth": 0.42,
+    "flFeather": 0.55,
+    "flRange": 35,
+    "flFalloff": 1.5,
+    "bloom": 0.9,
+    "vignette": 0.62,
+    "saturation": 0.78,
+    "contrast": 1.06,
+    "grain": 0.012
+  }
+}

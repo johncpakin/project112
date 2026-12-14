@@ -1,0 +1,328 @@
+{
+  "version": 1,
+  "id": "crawler",
+  "name": "Crawler",
+  "gameType": "crawler",
+  "color": "#b5c46a",
+  "notes": "Wet, twitchy and insect-like: the voice chopped into grains, fluttering and clicking.",
+  "macros": {
+    "size": 0,
+    "humanity": 1,
+    "aggression": 0,
+    "demonic": 0,
+    "decay": 0,
+    "instability": 0,
+    "wetness": 0,
+    "multiplicity": 0
+  },
+  "layers": [
+    {
+      "id": "le13m0iks",
+      "name": "Wet Body",
+      "color": "#d9a45b",
+      "source": "take",
+      "follow": 0,
+      "loop": false,
+      "gainDb": 0,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "delayMs": 0,
+      "chain": [
+        {
+          "id": "se13m0jzv",
+          "type": "pitch",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "semitones": -3,
+            "lock": true
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "se13m0kwt",
+          "type": "granular",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "grainMs": 55,
+            "density": 2.5,
+            "jitter": 0.35,
+            "pitchSpread": 1,
+            "stretch": 1,
+            "reverseProb": 0.1
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "se13m0lwz",
+          "type": "tremolo",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "rate": 12,
+            "depth": 0.6,
+            "shape": "sine"
+          },
+          "sidechain": null,
+          "mods": [
+            {
+              "param": "rate",
+              "source": "rand",
+              "rate": 1.5,
+              "depth": 0.08
+            }
+          ]
+        },
+        {
+          "id": "se13m0mkw",
+          "type": "resonator",
+          "on": true,
+          "mix": 0.45,
+          "params": {
+            "freq": 310,
+            "decay": 0.45,
+            "mode": "throat",
+            "count": 5
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "se13m0nkj",
+          "type": "saturation",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "drive": 12,
+            "warmth": 0.4
+          },
+          "sidechain": null,
+          "mods": []
+        }
+      ]
+    },
+    {
+      "id": "le13m0oe6",
+      "name": "Chitter",
+      "color": "#6fc7b8",
+      "source": "take",
+      "follow": 0,
+      "loop": false,
+      "gainDb": 1,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "delayMs": 5,
+      "chain": [
+        {
+          "id": "se13m0pck",
+          "type": "filter",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "type": "highpass",
+            "freq": 1300,
+            "q": 0.9,
+            "slope": "24"
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "se13m0qzv",
+          "type": "compressor",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "threshold": -40,
+            "ratio": 4,
+            "attack": 5,
+            "release": 120,
+            "makeup": 16
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "se13m0rr7",
+          "type": "granular",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "grainMs": 30,
+            "density": 3,
+            "jitter": 0.7,
+            "pitchSpread": 5,
+            "stretch": 1,
+            "reverseProb": 0.3
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "se13n0sy2",
+          "type": "tremolo",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "rate": 28,
+            "depth": 1,
+            "shape": "square"
+          },
+          "sidechain": null,
+          "mods": [
+            {
+              "param": "rate",
+              "source": "rand",
+              "rate": 3,
+              "depth": 0.12
+            }
+          ]
+        },
+        {
+          "id": "se13n0tu3",
+          "type": "bitcrush",
+          "on": true,
+          "mix": 0.5,
+          "params": {
+            "bits": 6,
+            "rate": 9000,
+            "jitter": 0.3
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "se13n0uz5",
+          "type": "transient",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "attack": 0.4,
+            "sustain": -0.6
+          },
+          "sidechain": null,
+          "mods": []
+        }
+      ]
+    },
+    {
+      "id": "le13n0vl9",
+      "name": "Gullet",
+      "color": "#9d8cf0",
+      "source": "take",
+      "follow": 0,
+      "loop": false,
+      "gainDb": -7,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "delayMs": 0,
+      "chain": [
+        {
+          "id": "se13n0wq5",
+          "type": "pitch",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "semitones": -9,
+            "lock": false
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "se13n0xgr",
+          "type": "convolution",
+          "on": true,
+          "mix": 0.7,
+          "params": {
+            "ir": "flesh",
+            "length": 0.3,
+            "brightness": 0.35
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "se13n0ya2",
+          "type": "filter",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "type": "lowpass",
+            "freq": 900,
+            "q": 1.2,
+            "slope": "12"
+          },
+          "sidechain": null,
+          "mods": [
+            {
+              "param": "freq",
+              "source": "lfo",
+              "shape": "sh",
+              "rate": 9,
+              "depth": 0.07
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "master": {
+    "chain": [
+      {
+        "id": "se13n0zv4",
+        "type": "compressor",
+        "on": true,
+        "mix": 1,
+        "params": {
+          "threshold": -20,
+          "ratio": 3.5,
+          "attack": 1,
+          "release": 100,
+          "makeup": 4
+        },
+        "sidechain": null,
+        "mods": []
+      },
+      {
+        "id": "se13n1063",
+        "type": "saturation",
+        "on": true,
+        "mix": 1,
+        "params": {
+          "drive": 8,
+          "warmth": 0.4
+        },
+        "sidechain": null,
+        "mods": []
+      }
+    ],
+    "gainDb": -8.9,
+    "trim": true,
+    "trimDb": -55,
+    "fadeInMs": 2,
+    "fadeOutMs": 40,
+    "normalize": "peak",
+    "targetDb": -1,
+    "mono": true,
+    "clean": true,
+    "cleanDb": -42
+  },
+  "takes": [
+    {
+      "id": "11w9mmu1jn",
+      "name": "mid fight angry scream",
+      "category": "idle",
+      "kind": "voice",
+      "file": "take_1.wav",
+      "dur": 3.84
+    }
+  ],
+  "activeTakeId": "11w9mmu1jn"
+}

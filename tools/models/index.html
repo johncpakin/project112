@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 50'%3E%3Cpath fill='%23edb364' d='M22 0 11 17h6L7 31h7L2 44h17v6h6v-6h17L30 31h7L27 17h6Z'/%3E%3C/svg%3E" />
+    <title>zombieForest · Models</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #111516;
+        color: #efeada;
+        font:
+          14px system-ui,
+          sans-serif;
+        --ochre: #edb364;
+        --line: #343939;
+      }
+      main {
+        height: 100dvh;
+        display: grid;
+        grid-template-columns: 290px 1fr;
+      }
+      aside {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        border-right: 1px solid var(--line);
+        padding: 30px 22px 22px;
+        min-height: 0;
+        overflow: auto;
+      }
+      small,
+      label,
+      .tag,
+      #readout {
+        font:
+          11px ui-monospace,
+          monospace;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        color: #a7adab;
+      }
+      header {
+        font:
+          600 26px Georgia,
+          serif;
+        display: flex;
+        gap: 11px;
+        align-items: center;
+      }
+      header svg {
+        width: 34px;
+        fill: var(--ochre);
+      }
+      header small {
+        display: block;
+        margin-top: 5px;
+        color: var(--ochre);
+      }
+      nav,
+      .tools {
+        display: flex;
+        gap: 6px;
+      }
+      button,
+      select,
+      a {
+        font: inherit;
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        background: #191e1f;
+        color: inherit;
+        padding: 10px 12px;
+        cursor: pointer;
+        display: block;
+        text-decoration: none;
+      }
+      button:hover,
+      a:hover,
+      select:hover {
+        border-color: #a49575;
+      }
+      button[aria-pressed='true'] {
+        color: var(--ochre);
+        background: #302a22;
+        border-color: #745733;
+      }
+      nav button {
+        flex: 1;
+      }
+      #list {
+        flex: 1;
+        overflow: auto;
+        min-height: 86px;
+        scrollbar-width: thin;
+        scrollbar-color: var(--line) transparent;
+      }
+      #list button {
+        width: 100%;
+        border: 0;
+        text-align: left;
+        background: transparent;
+        display: flex;
+        gap: 13px;
+        align-items: center;
+        padding: 7px 9px;
+        font-size: 14px;
+      }
+      #list button span {
+        color: #9aa2a2;
+        font: 11px monospace;
+      }
+      #list button:hover {
+        background: #202626;
+      }
+      #list button[aria-pressed='true'] {
+        background: #302a22;
+        color: #ffcb82;
+      }
+      #list button[aria-pressed='true'] span {
+        color: inherit;
+      }
+      .tag {
+        margin: 16px 0 6px 9px;
+      }
+      .tag:first-child {
+        margin-top: 0;
+      }
+      select {
+        margin-top: 7px;
+        width: 100%;
+        text-transform: none;
+        letter-spacing: normal;
+        font: 14px system-ui;
+      }
+      #hollowPanel, #jawPanel, #jawSliders {
+        display: grid;
+        gap: 11px;
+      }
+      #hollowOutfit, #hollowTabs, #jawActions {
+        display: flex;
+        gap: 5px;
+      }
+      #hollowOutfit button, #hollowTabs button, #jawActions button {
+        flex: 1;
+        font-size: 13px;
+        padding: 8px 3px;
+      }
+      #jawSliders label {
+        display: block;
+        font-size: 10px;
+        letter-spacing: .08em;
+      }
+      #jawSliders output {
+        color: var(--ochre);
+        float: right;
+        font-size: 12px;
+      }
+      #jawSliders input {
+        width: 100%;
+        accent-color: var(--ochre);
+        margin: 5px 0 0;
+        display: block;
+      }
+      #jawEnabled { accent-color: var(--ochre); vertical-align: middle; }
+      #jawPanel:has(#jawEnabled:not(:checked)) #jawSliders { opacity: .5; }
+      #jawPanel p { font-size: 12px; line-height: 1.4; margin: 0; color: #b6bfbd; }
+      #hollowOptions {
+        display: grid;
+        gap: 9px;
+        margin-bottom: 5px;
+      }
+      #hollowOptions .choices {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 4px;
+        margin-top: 7px;
+      }
+      #hollowOptions button {
+        padding: 7px 2px;
+        font-size: 13px;
+      }
+      #build { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      #hollowOptions #build button { font-size: 12px; }
+      #garmentLayers { display: flex; gap: 7px; }
+      #garmentLayers label { flex: 1; min-width: 0; }
+      #garmentLayers select { font-size: 13px; margin-top: 3px; padding: 6px 3px; }
+      @media (max-width: 825px) { #garmentLayers { flex-direction: column; } }
+      #hollowOutfit select {
+        flex: 1 1 auto;
+        min-width: 0;
+        margin: 0;
+        padding: 8px;
+        color: #ffcb82;
+        border-color: #745733;
+        background: #302a22;
+      }
+      #hollowOutfit button {
+        flex: 0 0 32px;
+        font-size: 19px;
+        line-height: 1;
+        color: var(--ochre);
+      }
+      #outfitLabel { display: block; margin-bottom: 5px; }
+      @media (max-width: 825px) {
+        #hollowOutfit { flex-wrap: wrap; }
+        #garmentLayers { display: flex; gap: 7px; }
+      #garmentLayers label { flex: 1; min-width: 0; }
+      #garmentLayers select { font-size: 13px; margin-top: 3px; padding: 6px 3px; }
+      @media (max-width: 825px) { #garmentLayers { flex-direction: column; } }
+      #hollowOutfit select { flex-basis: 100%; order: -1; }
+        #hollowOutfit button { flex: 1; }
+      }
+      #finish button::before {
+        content: '';
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        margin-right: 5px;
+        border-radius: 50%;
+        background: var(--skin);
+      }
+      #controls {
+        display: grid;
+        gap: 10px;
+      }
+      #preview input {
+        width: 100%;
+        accent-color: var(--ochre);
+        cursor: ew-resize;
+      }
+      #preview output {
+        float: right;
+        color: var(--ochre);
+      }
+      #preview {
+        display: grid;
+        gap: 12px;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 8px;
+      }
+      .pair select {
+        padding-left: 7px;
+        padding-right: 3px;
+      }
+      a {
+        background: var(--ochre);
+        color: #161615;
+        text-align: center;
+        font-weight: 600;
+      }
+      a:hover {
+        background: #ffc679;
+      }
+      section {
+        position: relative;
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+        background: radial-gradient(ellipse at 52% 42%, #475255 0%, #232c30 45%, #111618 88%);
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+        cursor: grab;
+      }
+      canvas:active {
+        cursor: grabbing;
+      }
+      .heading {
+        position: absolute;
+        top: 30px;
+        left: 30px;
+        pointer-events: none;
+      }
+      h1 {
+        font:
+          34px Georgia,
+          serif;
+        margin: 7px 0;
+      }
+      #readout {
+        position: absolute;
+        right: 23px;
+        top: 32px;
+        letter-spacing: 0.06em;
+        color: #c6cecb;
+      }
+      .tools {
+        position: absolute;
+        bottom: 22px;
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: nowrap;
+      }
+      .tools button {
+        background: #161c1dde;
+        font-size: 13px;
+      }
+      .tools button[aria-pressed='true'] {
+        border-color: var(--ochre);
+      }
+      #message {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        color: #ffce86;
+        pointer-events: none;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (min-width: 826px) and (max-height: 890px) {
+        aside:has(#hollowPanel:not([hidden])) { padding-block: 14px; gap: 9px; }
+        #hollowPanel, #jawPanel, #jawSliders { gap: 7px; }
+        #hollowOptions { gap: 5px; }
+        #hollowOptions .choices { margin-top: 3px; }
+        aside:has(#hollowPanel:not([hidden])) #list button { padding-block: 5px; }
+      }
+      @media (min-width: 826px) {
+        #hollowOptions #build { grid-template-columns: repeat(5, 1fr); }
+        #hollowOptions #build button { font-size: 11px; padding-inline: 0; }
+        aside:has(#hollowPanel:not([hidden])) { padding: 15px 16px; gap: 10px; }
+        #hollowPanel { gap: 8px; }
+      }
+      @media (max-width: 825px) {
+        main {
+          grid-template-columns: 1fr;
+          grid-template-rows: 60dvh 40dvh;
+        }
+        aside {
+          grid-row: 2;
+          padding: 10px 14px;
+          gap: 10px;
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          grid-template-rows: auto 1fr;
+        }
+        header,
+        #readout {
+          display: none;
+        }
+        nav {
+          grid-column: 1;
+        }
+        #list {
+          grid-column: 1;
+          grid-row: 2;
+          min-height: 80px;
+        }
+        #hollowOptions .choices { grid-template-columns: 1fr; }
+        #controls {
+          grid-row: 2;
+          grid-column: 2;
+          align-content: start;
+          overflow: auto;
+        }
+        a {
+          grid-column: 2;
+          grid-row: 1;
+        }
+        h1 {
+          font-size: 22px;
+        }
+        .heading {
+          top: 14px;
+          left: 16px;
+        }
+        .tools {
+          bottom: 9px;
+          max-width: 99%;
+          gap: 3px;
+        }
+        .tools button {
+          padding: 8px 5px;
+          font-size: 11px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <aside>
+        <header>
+          <svg viewBox="0 0 44 50" aria-hidden="true">
+            <path d="M22 0 11 17h6L7 31h7L2 44h17v6h6v-6h17L30 31h7L27 17h6Z" />
+          </svg>
+          <div>zombieForest<small>Character & prop studio</small></div>
+        </header>
+        <nav><button id="cast">Infected</button><button id="props">Armory</button></nav>
+        <div id="list"></div>
+        <div id="controls">
+          <div id="hollowPanel" hidden>
+            <div>
+              <label id="outfitLabel" for="outfit">Outfit</label>
+              <div id="hollowOutfit">
+                <button id="prevOutfit" aria-label="Previous outfit">‹</button>
+                <select id="outfit"></select>
+                <button id="nextOutfit" aria-label="Next outfit">›</button>
+              </div>
+            </div>
+            <div id="garmentLayers" hidden>
+              <label id="shirtRow">Shirt<select id="shirt"></select></label>
+              <label id="capRow">Headwear<select id="cap">
+                <option value="on">On</option><option value="off">None</option>
+              </select></label>
+            </div>
+            <div id="hollowTabs">
+              <button id="looksTab" aria-controls="hollowOptions">Appearance</button>
+              <button id="motionTab" aria-controls="jawPanel">Jaw motion</button>
+            </div>
+            <div id="jawPanel" hidden>
+              <label><input type="checkbox" id="jawEnabled" checked /> Animate jaw</label>
+              <div id="jawSliders"></div>
+              <div id="jawActions">
+                <button id="roar">Try scream</button>
+                <button id="jawReset">Reset jaw</button>
+              </div>
+              <p id="jawHint"></p>
+            </div>
+            <div id="hollowOptions">
+              <div><small>Build</small><div id="build" class="choices" role="group" aria-label="Build"></div></div>
+              <div><small>Skin</small><div id="finish" class="choices" role="group" aria-label="Skin"></div></div>
+              <div><small>Mouth</small><div id="mouth" class="choices" role="group" aria-label="Mouth"></div></div>
+              <div><small>Eyes</small><div id="eyes" class="choices" role="group" aria-label="Eyes"></div></div>
+              <div><small>Head injury</small><div id="injury" class="choices" role="group" aria-label="Head injury"></div></div>
+            </div>
+          </div>
+          <div class="pair" id="actorRow">
+            <label id="baseRow">Body<select id="base"></select></label>
+            <label id="clipRow">Movement<select id="clip"></select></label>
+          </div>
+          <div class="pair" id="layers">
+            <label>Headwear<select id="hat"></select></label> <label>Pack<select id="bag"></select></label>
+          </div>
+          <div id="preview" hidden>
+            <label>Camera & motion<select id="take">
+              <option value="orbit">Orbit model</option>
+              <option id="studyOption" value="study">First person · Materials</option>
+              <option value="fire">First person · Fire</option>
+              <option value="reload">First person · Reload</option>
+              <option value="short">First person · Partial reload</option>
+              <option id="inspectOption" value="inspect">First person · Inspect</option>
+              <option value="orbit-reload">Orbit · Reload</option>
+              <option value="orbit-short">Orbit · Partial reload</option>
+              <option data-authored value="reload_alt">Partial reload · Take 2</option>
+              <option data-authored value="draw">Draw</option>
+              <option data-authored value="idle">Idle</option>
+              <option data-authored value="walk">Walk</option>
+              <option data-authored value="run">Run</option>
+            </select></label>
+            <label id="artRow" hidden>Model comparison<select id="art">
+              <option value="custom">Custom · zombieForest</option>
+              <option value="download">Download · drcrazzie</option>
+            </select></label>
+            <label id="rigRow" hidden>Animation set<select id="rig">
+              <option value="shared">Shared gloves</option>
+              <option value="original">Original animated model</option>
+            </select></label>
+            <label id="timeline">Time <output id="clock" for="cursor"></output>
+              <input id="cursor" type="range" min="0" max="1000" step="1" value="0" aria-label="Animation time" />
+            </label>
+          </div>
+          <label id="glovesRow" hidden>Hands<select id="gloves">
+            <option value="arms">Field gloves</option>
+            <option value="fingerless">Fingerless gloves</option>
+          </select></label>
+          <button id="shuffle">Shuffle look</button>
+        </div>
+        <a id="play" href="/">Playtest in forest ↗</a>
+      </aside>
+      <section>
+        <canvas aria-label="3D preview. Drag to orbit and scroll to zoom."></canvas>
+        <div class="heading">
+          <small id="category"></small>
+          <h1></h1>
+        </div>
+        <span id="readout"></span>
+        <div class="tools">
+          <button id="pause">Pause</button><button id="spin" aria-pressed="false">Turntable</button
+          ><button id="reset">Reset view</button><button id="save">Save look</button
+          ><button id="export">Export GLB</button>
+        </div>
+        <div id="message" role="status">Loading…</div>
+      </section>
+    </main>
+    <script type="module" src="./studio.js"></script>
+  </body>
+</html>

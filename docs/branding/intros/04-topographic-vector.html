@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PROJECT 112 — Intro 04: Topographic Vector</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0e1514;
+      --bone: #f4f1e8;
+      --orange: #ff5a1f;
+      --sage: #7e9482;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--bone);
+      font-family: 'Chakra Petch', sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 50% 46%, #14201d 0%, #0e1514 62%, #080d0c 100%);
+    }
+
+    /* Animated radiating topographic contours */
+    .topo-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.42;
+    }
+
+    .topo-ring {
+      fill: none;
+      stroke: var(--sage);
+      stroke-width: 1;
+      stroke-dasharray: 2200;
+      stroke-dashoffset: 2200;
+      animation: drawTopo 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .topo-ring:nth-child(1) { animation-delay: 0.05s; opacity: 0.45; }
+    .topo-ring:nth-child(2) { animation-delay: 0.16s; opacity: 0.38; }
+    .topo-ring:nth-child(3) { animation-delay: 0.28s; opacity: 0.30; }
+    .topo-ring:nth-child(4) { animation-delay: 0.40s; opacity: 0.22; }
+    .topo-ring:nth-child(5) { animation-delay: 0.52s; opacity: 0.15; }
+
+    /* Map grid corner markers */
+    .map-frame {
+      position: absolute;
+      inset: 24px;
+      pointer-events: none;
+      opacity: 0;
+      animation: fadeIn 0.6s ease forwards 0.3s;
+    }
+    .mf-corner {
+      position: absolute;
+      width: 14px; height: 14px;
+      border: 1px solid rgba(126, 148, 130, 0.45);
+    }
+    .mc-tl { top: 0; left: 0; border-right: 0; border-bottom: 0; }
+    .mc-tr { top: 0; right: 0; border-left: 0; border-bottom: 0; }
+    .mc-bl { bottom: 0; left: 0; border-right: 0; border-top: 0; }
+    .mc-br { bottom: 0; right: 0; border-left: 0; border-top: 0; }
+
+    .lockup {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(16px, 2.2vw, 26px);
+    }
+
+    /* Hexagonal watchtower emblem */
+    .emblem-svg {
+      width: clamp(130px, 18vw, 220px);
+      height: auto;
+    }
+
+    .hex-outer {
+      fill: rgba(14, 21, 20, 0.85);
+      stroke: var(--bone);
+      stroke-width: 4;
+      stroke-dasharray: 640;
+      stroke-dashoffset: 640;
+      animation: drawStroke 1.0s cubic-bezier(0.22, 1, 0.36, 1) forwards 0.35s;
+    }
+
+    .hex-orange {
+      fill: none;
+      stroke: var(--orange);
+      stroke-width: 5;
+      stroke-linecap: square;
+      opacity: 0;
+      animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards 0.95s;
+    }
+
+    .emblem-inner {
+      opacity: 0;
+      transform: translateY(10px);
+      animation: riseIn 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards 0.72s;
+    }
+
+    .beacon-dot {
+      fill: var(--orange);
+      opacity: 0;
+      animation: fadeIn 0.3s ease forwards 1.15s, orangePulse 2s ease-in-out infinite 1.4s;
+    }
+
+    /* Bracketed title */
+    .title-box {
+      position: relative;
+      padding: 6px 26px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .title-text {
+      font-size: clamp(28px, 4.6vw, 62px);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      padding-left: 0.14em;
+      color: var(--bone);
+      opacity: 0;
+      transform: scale(0.94);
+      animation: titleSnap 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards 1.1s;
+    }
+
+    .tb-corner {
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      border-color: rgba(244, 241, 232, 0.5);
+      border-style: solid;
+      opacity: 0;
+      animation: fadeIn 0.4s ease forwards 1.25s;
+    }
+    .tbc-1 { top: 0; left: 0; border-width: 1.5px 0 0 1.5px; }
+    .tbc-2 { top: 0; right: 0; border-width: 1.5px 1.5px 0 0; }
+    .tbc-3 { bottom: 0; left: 0; border-width: 0 0 1.5px 1.5px; }
+    .tbc-4 { bottom: 0; right: 0; border-width: 0 1.5px 1.5px 0; }
+
+    /* Bottom tactical sector bar */
+    .sector-boot {
+      position: absolute;
+      bottom: 34px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(520px, 78vw);
+      opacity: 0;
+      animation: fadeIn 0.5s ease forwards 1.3s;
+    }
+
+    .sector-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(9px, 0.85vw, 11px);
+      letter-spacing: 0.12em;
+      color: var(--sage);
+      margin-bottom: 8px;
+    }
+
+    .sector-row strong { color: var(--bone); font-weight: 600; }
+
+    .tactical-track {
+      height: 6px;
+      background: rgba(126, 148, 130, 0.16);
+      border: 1px solid rgba(126, 148, 130, 0.32);
+      padding: 1px;
+    }
+
+    .tactical-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff5a1f 0%, #ff824f 100%);
+      box-shadow: 0 0 12px rgba(255, 90, 31, 0.55);
+      transition: width 0.12s linear;
+    }
+
+    @keyframes drawTopo { to { stroke-dashoffset: 0; } }
+    @keyframes drawStroke { to { stroke-dashoffset: 0; } }
+    @keyframes fadeIn { to { opacity: 1; } }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.95); transform-origin: center; }
+      100% { opacity: 1; transform: scale(1); transform-origin: center; }
+    }
+    @keyframes riseIn { to { opacity: 1; transform: translateY(0); } }
+    @keyframes titleSnap { to { opacity: 1; transform: scale(1); } }
+    @keyframes orangePulse {
+      0%, 100% { filter: drop-shadow(0 0 4px rgba(255, 90, 31, 0.8)); }
+      50% { filter: drop-shadow(0 0 12px rgba(255, 90, 31, 1)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <!-- Topographic contour backdrop -->
+    <svg class="topo-bg" viewBox="0 0 1200 675" preserveAspectRatio="xMidYMid slice">
+      <path class="topo-ring" d="M440,335 C445,235 515,175 605,180 C695,185 770,255 758,345 C746,435 670,485 582,478 C494,471 435,425 440,335 Z" />
+      <path class="topo-ring" d="M365,340 C372,190 485,112 612,118 C742,124 845,220 830,352 C815,484 705,552 574,544 C443,536 358,470 365,340 Z" />
+      <path class="topo-ring" d="M275,355 C285,152 440,48 618,58 C798,68 935,190 916,368 C897,546 752,626 565,615 C378,604 265,520 275,355 Z" />
+      <path class="topo-ring" d="M175,365 C190,110 385,-12 628,2 C868,16 1045,165 1020,382 C995,599 815,695 560,680 C305,665 160,575 175,365 Z" />
+      <path class="topo-ring" d="M70,385 C92,65 335,-78 638,-60 C940,-42 1152,135 1122,402 C1092,668 875,770 555,750 C235,730 48,635 70,385 Z" />
+    </svg>
+
+    <div class="map-frame">
+      <div class="mf-corner mc-tl"></div>
+      <div class="mf-corner mc-tr"></div>
+      <div class="mf-corner mc-bl"></div>
+      <div class="mf-corner mc-br"></div>
+    </div>
+
+    <div class="lockup">
+      <svg class="emblem-svg" viewBox="0 0 200 220">
+        <!-- Outer Hexagon -->
+        <polygon class="hex-outer" points="100,10 185,58 185,162 100,210 15,162 15,58" />
+        <!-- Safety Orange Accent Trim -->
+        <polyline class="hex-orange" points="78,30 100,18 122,30" />
+        <polyline class="hex-orange" points="164,54 176,62 176,84" />
+        <polyline class="hex-orange" points="176,136 176,158 158,168" />
+        <polyline class="hex-orange" points="122,190 100,202 78,190" />
+        <polyline class="hex-orange" points="42,168 24,158 24,136" />
+        <polyline class="hex-orange" points="24,84 24,62 36,54" />
+
+        <!-- Inner Watchtower & Pines -->
+        <g class="emblem-inner" fill="#f4f1e8">
+          <!-- Roof & Cabin -->
+          <polygon points="100,52 68,72 132,72" />
+          <rect x="74" y="75" width="52" height="22" fill="none" stroke="#f4f1e8" stroke-width="4" />
+          <line x1="90" y1="75" x2="90" y2="97" stroke="#f4f1e8" stroke-width="3" />
+          <line x1="110" y1="75" x2="110" y2="97" stroke="#f4f1e8" stroke-width="3" />
+          <rect x="68" y="97" width="64" height="5" />
+          <!-- Legs & Cross-bracing -->
+          <path d="M80 102 L68 176 M120 102 L132 176 M76 126 L124 126 M72 152 L128 152 M80 102 L124 126 M120 102 L76 126 M76 126 L128 152 M124 126 L72 152 M72 152 L131 175 M128 152 L69 175" stroke="#f4f1e8" stroke-width="3.6" fill="none" />
+          <!-- Side Pines -->
+          <polygon points="52,122 41,148 48,148 39,169 63,169 57,148 62,148" />
+          <polygon points="148,122 138,148 143,148 137,169 161,169 152,148 159,148" />
+        </g>
+
+        <!-- Mast beacon -->
+        <rect class="beacon-dot" x="97" y="40" width="6" height="12" rx="1" />
+      </svg>
+
+      <div class="title-box">
+        <span class="tb-corner tbc-1"></span>
+        <span class="tb-corner tbc-2"></span>
+        <span class="tb-corner tbc-3"></span>
+        <span class="tb-corner tbc-4"></span>
+        <div class="title-text">PROJECT 112</div>
+      </div>
+    </div>
+
+    <div class="sector-boot">
+      <div class="sector-row">
+        <span>CAMP 01 — <strong>BLACKWOOD RIDGE</strong></span>
+        <span id="elev-readout">ELEV 1,420M // SEED #112-884</span>
+      </div>
+      <div class="tactical-track">
+        <div class="tactical-fill" id="tactical-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const fill = document.getElementById('tactical-fill');
+    const readout = document.getElementById('elev-readout');
+    let start = null;
+    const delay = 1350;
+    const duration = 2650;
+
+    function tick(ts) {
+      if (!start) start = ts;
+      const elapsed = ts - start;
+      if (elapsed < delay) {
+        requestAnimationFrame(tick);
+        return;
+      }
+      const p = Math.min(1, (elapsed - delay) / duration);
+      const ease = 1 - Math.pow(1 - p, 2.5);
+      const pct = Math.round(ease * 100);
+      fill.style.width = pct + '%';
+
+      if (pct < 40) readout.textContent = 'SURVEYING TRAIL WAYPOINTS // ' + pct + '%';
+      else if (pct < 80) readout.textContent = 'ELEV 1,420M // SEED #112-884 // ' + pct + '%';
+      else if (pct < 100) readout.textContent = 'SQUAD RELAY ONLINE // ' + pct + '%';
+      else readout.textContent = 'EXPEDITION READY // 100%';
+
+      if (p < 1) {
+        requestAnimationFrame(tick);
+      } else {
+        window.parent?.postMessage({ type: 'intro-complete', id: 4 }, '*');
+      }
+    }
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

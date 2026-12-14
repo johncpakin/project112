@@ -1,0 +1,300 @@
+{
+  "version": 1,
+  "id": "the-undead",
+  "name": "The Undead",
+  "gameType": "shambler",
+  "color": "#8fa58c",
+  "notes": "The classic film zombie: a slack, groaning corpse with a rattle in the throat and stale air leaking out.",
+  "macros": {
+    "size": 0,
+    "humanity": 1,
+    "aggression": 0,
+    "demonic": 0,
+    "decay": 0,
+    "instability": 0,
+    "wetness": 0,
+    "multiplicity": 0
+  },
+  "layers": [
+    {
+      "id": "lavbg107w",
+      "name": "Corpse",
+      "color": "#d9a45b",
+      "source": "take",
+      "follow": 0,
+      "loop": false,
+      "gainDb": 0,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "delayMs": 0,
+      "chain": [
+        {
+          "id": "savbg11sp",
+          "type": "pitch",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "semitones": -4,
+            "lock": true
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "savbg12pv",
+          "type": "formant",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "shift": -2.5
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "savbg13k6",
+          "type": "overdrive",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "drive": 10,
+            "tone": 0.4,
+            "asym": 0.3
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "savbg1471",
+          "type": "vowel",
+          "on": true,
+          "mix": 0.5,
+          "params": {
+            "vowel": 3,
+            "size": 1.25,
+            "resonance": 0.5
+          },
+          "sidechain": null,
+          "mods": [
+            {
+              "param": "vowel",
+              "source": "rand",
+              "rate": 1.2,
+              "depth": 0.2
+            }
+          ]
+        },
+        {
+          "id": "savbg1541",
+          "type": "filter",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "type": "lowpass",
+            "freq": 4200,
+            "q": 0.8,
+            "slope": "12"
+          },
+          "sidechain": null,
+          "mods": []
+        }
+      ]
+    },
+    {
+      "id": "lavbg162o",
+      "name": "Rattle",
+      "color": "#6fc7b8",
+      "source": "take",
+      "follow": 0,
+      "loop": false,
+      "gainDb": -4,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "delayMs": 0,
+      "chain": [
+        {
+          "id": "savbg174w",
+          "type": "filter",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "type": "bandpass",
+            "freq": 900,
+            "q": 1.2,
+            "slope": "12"
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "savbg185g",
+          "type": "tremolo",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "rate": 22,
+            "depth": 0.85,
+            "shape": "saw"
+          },
+          "sidechain": null,
+          "mods": [
+            {
+              "param": "rate",
+              "source": "env",
+              "depth": -0.1,
+              "attack": 20,
+              "release": 250
+            },
+            {
+              "param": "rate",
+              "source": "rand",
+              "rate": 2,
+              "depth": 0.06
+            }
+          ]
+        },
+        {
+          "id": "savbg19jd",
+          "type": "noise",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "level": 0.35,
+            "color": "rasp",
+            "follow": 1,
+            "tone": 1800
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "savbg1atu",
+          "type": "saturation",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "drive": 10,
+            "warmth": 0.5
+          },
+          "sidechain": null,
+          "mods": []
+        }
+      ]
+    },
+    {
+      "id": "lavbg1bsc",
+      "name": "Stale Air",
+      "color": "#9d8cf0",
+      "source": "take",
+      "follow": 0,
+      "loop": false,
+      "gainDb": 0,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "delayMs": 20,
+      "chain": [
+        {
+          "id": "savbg1ca9",
+          "type": "filter",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "type": "highpass",
+            "freq": 1500,
+            "q": 0.7,
+            "slope": "12"
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "savbg1dud",
+          "type": "spectral",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "smear": 0.4,
+            "scale": 1,
+            "gate": 0,
+            "whisper": 0.85
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "savbg1ery",
+          "type": "compressor",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "threshold": -40,
+            "ratio": 4,
+            "attack": 5,
+            "release": 120,
+            "makeup": 16
+          },
+          "sidechain": null,
+          "mods": []
+        }
+      ]
+    }
+  ],
+  "master": {
+    "chain": [
+      {
+        "id": "savbg1fek",
+        "type": "compressor",
+        "on": true,
+        "mix": 1,
+        "params": {
+          "threshold": -22,
+          "ratio": 3.5,
+          "attack": 8,
+          "release": 150,
+          "makeup": 4
+        },
+        "sidechain": null,
+        "mods": []
+      },
+      {
+        "id": "savbg1gh5",
+        "type": "reverb",
+        "on": true,
+        "mix": 0.08,
+        "params": {
+          "character": "room",
+          "size": 0.35,
+          "decay": 0.6,
+          "damping": 0.6,
+          "predelay": 5
+        },
+        "sidechain": null,
+        "mods": []
+      }
+    ],
+    "gainDb": 0,
+    "trim": true,
+    "trimDb": -55,
+    "fadeInMs": 2,
+    "fadeOutMs": 40,
+    "normalize": "peak",
+    "targetDb": -1,
+    "mono": true,
+    "clean": true,
+    "cleanDb": -42
+  },
+  "takes": [
+    {
+      "id": "1ssokx16aw",
+      "name": "Take 1",
+      "category": "idle",
+      "kind": "voice",
+      "file": "take_1.wav",
+      "dur": 4.096
+    }
+  ],
+  "activeTakeId": "1ssokx16aw"
+}

@@ -1,0 +1,1777 @@
+{
+  "default": "ch10",
+  "file": "models/zombie.glb",
+  "height": 1.773,
+  "forwardAxis": "+Z",
+  "triangleCount": 24795,
+  "boneCount": 65,
+  "units": "metres, Y up, feet at y=0",
+  "clipTimeUnit": "seconds",
+  "clips": [
+    {
+      "name": "idle",
+      "duration": 4.1,
+      "loop": true,
+      "inPlace": false,
+      "rootDisplacement": [
+        0.002,
+        0,
+        0.001
+      ],
+      "loopSeamDeg": 1.1,
+      "notes": "Standing idle sway. Use when unaware / waiting."
+    },
+    {
+      "name": "walk",
+      "duration": 4.0333,
+      "loop": true,
+      "inPlace": true,
+      "rootDisplacement": [
+        0,
+        0,
+        1.411
+      ],
+      "speed": 0.35,
+      "loopSeamDeg": 0,
+      "notes": "Shambling walk. Wander and slow chase. Drive position at `speed` m/s to avoid foot sliding. In place: 1.41 m of travel removed (0.35 m/s); sway up to 0.22 m kept."
+    },
+    {
+      "name": "run",
+      "duration": 0.8,
+      "loop": true,
+      "inPlace": true,
+      "rootDisplacement": [
+        0,
+        0,
+        2.535
+      ],
+      "speed": 3.169,
+      "loopSeamDeg": 0.2,
+      "notes": "Fast sprint. Runner variant / late waves. In place: 2.54 m of travel removed (3.17 m/s); sway up to 0.04 m kept."
+    },
+    {
+      "name": "attack",
+      "duration": 2.5,
+      "loop": false,
+      "inPlace": false,
+      "rootDisplacement": [
+        0.006,
+        -0.013,
+        0.007
+      ],
+      "hitTime": 1.067,
+      "hitFrame": 32,
+      "hitReach": 0.805,
+      "loopSeamDeg": 6.1,
+      "notes": "Two-handed swipe/lunge. Apply damage at hitTime if the player is still in reach. Hit estimate: RightHand hand furthest forward (0.81 m ahead of start hips, 1.19 m high)."
+    },
+    {
+      "name": "scream",
+      "duration": 2.8,
+      "loop": false,
+      "inPlace": false,
+      "rootDisplacement": [
+        0,
+        0,
+        0
+      ],
+      "loopSeamDeg": 0.1,
+      "notes": "Roar. Play once when the zombie first spots the player (aggro)."
+    },
+    {
+      "name": "bite",
+      "duration": 6.6,
+      "loop": false,
+      "inPlace": false,
+      "rootDisplacement": [
+        0.012,
+        -0.005,
+        -0.001
+      ],
+      "hitTime": 1.3,
+      "hitFrame": 39,
+      "loopSeamDeg": 40.6,
+      "notes": "Starts standing, crouches down to bite something low, comes back up. Feeding-on-corpse set piece or a grab-and-bite on a downed player. Hit estimate: head furthest forward (0.96 m, head at 0.33 m high)."
+    },
+    {
+      "name": "bite_2",
+      "duration": 2.3,
+      "loop": true,
+      "inPlace": false,
+      "rootDisplacement": [
+        0,
+        0.003,
+        -0.001
+      ],
+      "loopSeamDeg": 6.3,
+      "notes": "Kneeling, feeding on the ground (hips stay low the whole clip). Loopable ambient 'eating a corpse' state."
+    },
+    {
+      "name": "neck_bite",
+      "duration": 4.0667,
+      "loop": false,
+      "inPlace": false,
+      "rootDisplacement": [
+        0.012,
+        -0.007,
+        0
+      ],
+      "hitTime": 2.4,
+      "hitFrame": 72,
+      "loopSeamDeg": 6.4,
+      "notes": "Steps in, grabs and bites at neck height, steps back. Close-range grab attack. Hit estimate: head furthest forward (0.83 m, head at 1.39 m high)."
+    },
+    {
+      "name": "crawl",
+      "duration": 5.1333,
+      "loop": true,
+      "inPlace": true,
+      "rootDisplacement": [
+        0,
+        0,
+        2.293
+      ],
+      "speed": 0.447,
+      "loopSeamDeg": 2.7,
+      "notes": "Slow belly crawl. Crawler variant or after leg damage. In place: 2.29 m of travel removed (0.45 m/s); sway up to 0.15 m kept."
+    },
+    {
+      "name": "crawl_run",
+      "duration": 0.6667,
+      "loop": true,
+      "inPlace": true,
+      "rootDisplacement": [
+        0,
+        0,
+        1.541
+      ],
+      "speed": 2.312,
+      "loopSeamDeg": 0,
+      "notes": "Fast scrambling crawl. Fast crawler variant. In place: 1.54 m of travel removed (2.31 m/s); sway up to 0.09 m kept."
+    },
+    {
+      "name": "death",
+      "duration": 2.8,
+      "loop": false,
+      "inPlace": false,
+      "rootDisplacement": [
+        -0.152,
+        -0.788,
+        -1.059
+      ],
+      "loopSeamDeg": 100.2,
+      "notes": "Falls backwards (hips travel ~1 m to -Z, i.e. away from facing). One-shot, clamp last frame. Has root motion: hips travel 1.07 m horizontally."
+    },
+    {
+      "name": "dying",
+      "duration": 3.3,
+      "loop": false,
+      "inPlace": false,
+      "rootDisplacement": [
+        -0.185,
+        -0.86,
+        1.266
+      ],
+      "loopSeamDeg": 82.8,
+      "notes": "Collapses forwards (hips travel ~1.3 m to +Z). One-shot, clamp last frame. Has root motion: hips travel 1.28 m horizontally."
+    },
+    {
+      "name": "agonize",
+      "duration": 11.6333,
+      "loop": true,
+      "inPlace": false,
+      "rootDisplacement": [
+        0.0,
+        -0.0,
+        -0.0
+      ],
+      "loopSeamDeg": 0.0,
+      "notes": "Standing, clutches its head with both hands, doubles over and twists in pain, straightens back into the idle stance (11.6 s, starts/ends in the idle stance, loops). Fidget / hesitation pause, or the beat before a collapse. Play a 1-4 s window and cross-fade out."
+    },
+    {
+      "name": "attack_2",
+      "duration": 4.6333,
+      "loop": false,
+      "inPlace": false,
+      "rootDisplacement": [
+        -0.0,
+        -0.0,
+        0.0
+      ],
+      "hitTime": 1.467,
+      "hitFrame": 44,
+      "hitReach": 0.579,
+      "endTime": 2.9,
+      "loopSeamDeg": 0.0,
+      "notes": "Overhead two-handed hammer smash: rears up with both arms high (0.8-1.2 s), brings them down in front (hit), ends doubled over, recovers to the stance by ~2.5 s; the rest is a standing idle tail (cut it with endTime). Hit estimate: LeftHand hand furthest forward (0.58 m ahead of start hips, 0.95 m high)."
+    },
+    {
+      "name": "stand_up",
+      "duration": 6.0,
+      "loop": false,
+      "inPlace": false,
+      "rootDisplacement": [
+        0.209,
+        0.752,
+        -1.249
+      ],
+      "stirTime": 0.667,
+      "uprightTime": 2.633,
+      "startFaceDown": true,
+      "startHipsHeight": 0.127,
+      "startPoseMatch": {
+        "meanJointDist": {
+          "dying": 0.32,
+          "death": 2.335
+        },
+        "hipsDist": {
+          "dying": 0.035,
+          "death": 2.308
+        },
+        "best": "dying"
+      },
+      "loopSeamDeg": 81.4,
+      "notes": "Gets up from lying FACE DOWN: lies still, pushes up on its hands, gets its feet under it, rises into the hunched stance. Starts with the hips ~1.23 m ahead (+Z) of where it ends, i.e. exactly where `dying` leaves them: dying -> stand_up keeps the collider in place. The rest after uprightTime is the stance settling (cut it). Has root motion: hips travel 1.27 m horizontally."
+    },
+    {
+      "name": "transition",
+      "duration": 1.1667,
+      "loop": false,
+      "inPlace": false,
+      "rootDisplacement": [
+        -0.063,
+        -0.152,
+        -0.278
+      ],
+      "turnStart": 0.433,
+      "turnEnd": 0.767,
+      "loopSeamDeg": 71.1,
+      "notes": "A person turning: stands upright like a human (first ~0.35 s), then hunches into the zombie stance (turnStart..turnEnd) and holds it. Spawn intro / reveal; hold frame 0 for a 'survivor' silhouette, then play. Has root motion: hips travel 0.28 m horizontally."
+    }
+  ],
+  "characters": {
+    "ch10": {
+      "file": "models/zombie.glb",
+      "height": 1.773,
+      "feetY": -0.002,
+      "forwardAxis": "+Z",
+      "triangleCount": 24795,
+      "boneCount": 65,
+      "materials": [
+        {
+          "material": "Ch10_body",
+          "alpha": "OPAQUE",
+          "baseColor": "file1",
+          "normal": "file3",
+          "metallic": 0,
+          "roughness": 0.9
+        },
+        {
+          "material": "Ch10_body1",
+          "alpha": "OPAQUE",
+          "baseColor": "file9",
+          "normal": "file10",
+          "metallic": 0,
+          "roughness": 0.9
+        }
+      ],
+      "fps": 30,
+      "sourceFile": "assets/raw/zombie/scary-zombie-pack/Ch10_nonPBR.fbx",
+      "clips": [
+        {
+          "name": "idle",
+          "duration": 4.1,
+          "loop": true,
+          "inPlace": false,
+          "rootDisplacement": [
+            0.002,
+            0,
+            0.001
+          ],
+          "loopSeamDeg": 1.1,
+          "notes": "Standing idle sway. Use when unaware / waiting."
+        },
+        {
+          "name": "walk",
+          "duration": 4.0333,
+          "loop": true,
+          "inPlace": true,
+          "rootDisplacement": [
+            0,
+            0,
+            1.411
+          ],
+          "speed": 0.35,
+          "loopSeamDeg": 0,
+          "notes": "Shambling walk. Wander and slow chase. Drive position at `speed` m/s to avoid foot sliding. In place: 1.41 m of travel removed (0.35 m/s); sway up to 0.22 m kept."
+        },
+        {
+          "name": "run",
+          "duration": 0.8,
+          "loop": true,
+          "inPlace": true,
+          "rootDisplacement": [
+            0,
+            0,
+            2.535
+          ],
+          "speed": 3.169,
+          "loopSeamDeg": 0.2,
+          "notes": "Fast sprint. Runner variant / late waves. In place: 2.54 m of travel removed (3.17 m/s); sway up to 0.04 m kept."
+        },
+        {
+          "name": "attack",
+          "duration": 2.5,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            0.006,
+            -0.013,
+            0.007
+          ],
+          "hitTime": 1.067,
+          "hitFrame": 32,
+          "hitReach": 0.805,
+          "loopSeamDeg": 6.1,
+          "notes": "Two-handed swipe/lunge. Apply damage at hitTime if the player is still in reach. Hit estimate: RightHand hand furthest forward (0.81 m ahead of start hips, 1.19 m high)."
+        },
+        {
+          "name": "scream",
+          "duration": 2.8,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            0,
+            0,
+            0
+          ],
+          "loopSeamDeg": 0.1,
+          "notes": "Roar. Play once when the zombie first spots the player (aggro)."
+        },
+        {
+          "name": "bite",
+          "duration": 6.6,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            0.012,
+            -0.005,
+            -0.001
+          ],
+          "hitTime": 1.3,
+          "hitFrame": 39,
+          "loopSeamDeg": 40.6,
+          "notes": "Starts standing, crouches down to bite something low, comes back up. Feeding-on-corpse set piece or a grab-and-bite on a downed player. Hit estimate: head furthest forward (0.96 m, head at 0.33 m high)."
+        },
+        {
+          "name": "bite_2",
+          "duration": 2.3,
+          "loop": true,
+          "inPlace": false,
+          "rootDisplacement": [
+            0,
+            0.003,
+            -0.001
+          ],
+          "loopSeamDeg": 6.3,
+          "notes": "Kneeling, feeding on the ground (hips stay low the whole clip). Loopable ambient 'eating a corpse' state."
+        },
+        {
+          "name": "neck_bite",
+          "duration": 4.0667,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            0.012,
+            -0.007,
+            0
+          ],
+          "hitTime": 2.4,
+          "hitFrame": 72,
+          "loopSeamDeg": 6.4,
+          "notes": "Steps in, grabs and bites at neck height, steps back. Close-range grab attack. Hit estimate: head furthest forward (0.83 m, head at 1.39 m high)."
+        },
+        {
+          "name": "crawl",
+          "duration": 5.1333,
+          "loop": true,
+          "inPlace": true,
+          "rootDisplacement": [
+            0,
+            0,
+            2.293
+          ],
+          "speed": 0.447,
+          "loopSeamDeg": 2.7,
+          "notes": "Slow belly crawl. Crawler variant or after leg damage. In place: 2.29 m of travel removed (0.45 m/s); sway up to 0.15 m kept."
+        },
+        {
+          "name": "crawl_run",
+          "duration": 0.6667,
+          "loop": true,
+          "inPlace": true,
+          "rootDisplacement": [
+            0,
+            0,
+            1.541
+          ],
+          "speed": 2.312,
+          "loopSeamDeg": 0,
+          "notes": "Fast scrambling crawl. Fast crawler variant. In place: 1.54 m of travel removed (2.31 m/s); sway up to 0.09 m kept."
+        },
+        {
+          "name": "death",
+          "duration": 2.8,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            -0.152,
+            -0.788,
+            -1.059
+          ],
+          "loopSeamDeg": 100.2,
+          "notes": "Falls backwards (hips travel ~1 m to -Z, i.e. away from facing). One-shot, clamp last frame. Has root motion: hips travel 1.07 m horizontally."
+        },
+        {
+          "name": "dying",
+          "duration": 3.3,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            -0.185,
+            -0.86,
+            1.266
+          ],
+          "loopSeamDeg": 82.8,
+          "notes": "Collapses forwards (hips travel ~1.3 m to +Z). One-shot, clamp last frame. Has root motion: hips travel 1.28 m horizontally."
+        },
+        {
+          "name": "agonize",
+          "duration": 11.6333,
+          "loop": true,
+          "inPlace": false,
+          "rootDisplacement": [
+            0.0,
+            -0.0,
+            -0.0
+          ],
+          "loopSeamDeg": 0.0,
+          "notes": "Standing, clutches its head with both hands, doubles over and twists in pain, straightens back into the idle stance (11.6 s, starts/ends in the idle stance, loops). Fidget / hesitation pause, or the beat before a collapse. Play a 1-4 s window and cross-fade out."
+        },
+        {
+          "name": "attack_2",
+          "duration": 4.6333,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            -0.0,
+            -0.0,
+            0.0
+          ],
+          "hitTime": 1.467,
+          "hitFrame": 44,
+          "hitReach": 0.579,
+          "endTime": 2.9,
+          "loopSeamDeg": 0.0,
+          "notes": "Overhead two-handed hammer smash: rears up with both arms high (0.8-1.2 s), brings them down in front (hit), ends doubled over, recovers to the stance by ~2.5 s; the rest is a standing idle tail (cut it with endTime). Hit estimate: LeftHand hand furthest forward (0.58 m ahead of start hips, 0.95 m high)."
+        },
+        {
+          "name": "stand_up",
+          "duration": 6.0,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            0.209,
+            0.752,
+            -1.249
+          ],
+          "stirTime": 0.667,
+          "uprightTime": 2.633,
+          "startFaceDown": true,
+          "startHipsHeight": 0.127,
+          "startPoseMatch": {
+            "meanJointDist": {
+              "dying": 0.32,
+              "death": 2.335
+            },
+            "hipsDist": {
+              "dying": 0.035,
+              "death": 2.308
+            },
+            "best": "dying"
+          },
+          "loopSeamDeg": 81.4,
+          "notes": "Gets up from lying FACE DOWN: lies still, pushes up on its hands, gets its feet under it, rises into the hunched stance. Starts with the hips ~1.23 m ahead (+Z) of where it ends, i.e. exactly where `dying` leaves them: dying -> stand_up keeps the collider in place. The rest after uprightTime is the stance settling (cut it). Has root motion: hips travel 1.27 m horizontally."
+        },
+        {
+          "name": "transition",
+          "duration": 1.1667,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            -0.063,
+            -0.152,
+            -0.278
+          ],
+          "turnStart": 0.433,
+          "turnEnd": 0.767,
+          "loopSeamDeg": 71.1,
+          "notes": "A person turning: stands upright like a human (first ~0.35 s), then hunches into the zombie stance (turnStart..turnEnd) and holds it. Spawn intro / reveal; hold frame 0 for a 'survivor' silhouette, then play. Has root motion: hips travel 0.28 m horizontally."
+        }
+      ],
+      "trianglesBeforeDecimate": 49593,
+      "postProcess": "npx @gltf-transform/cli@4 simplify zombie.glb zombie.glb --ratio 0.5 --error 0.002 (after convert_zombie.py)"
+    },
+    "deadman": {
+      "file": "models/zombie_deadman.glb",
+      "height": 1.8,
+      "feetY": 0,
+      "forwardAxis": "+Z",
+      "triangleCount": 26235,
+      "boneCount": 66,
+      "materials": [
+        {
+          "material": "deadman",
+          "alpha": "OPAQUE",
+          "baseColor": "Image_0",
+          "normal": "Image_3",
+          "metallic": 0,
+          "roughness": 0.9
+        }
+      ],
+      "fps": 30,
+      "trianglesBeforeDecimate": 109396,
+      "nativeHeight": 4.132,
+      "scaleApplied": 0.43563,
+      "restPoseCorrectionDeg": {
+        "RightHandPinky3": 81.8,
+        "RightHandIndex3": 81.4,
+        "RightHandRing3": 80.4,
+        "LeftHandIndex2": 79.9,
+        "LeftHandRing2": 79.8,
+        "RightHandIndex2": 79.1,
+        "LeftHandMiddle2": 78.4,
+        "RightHandPinky2": 78.2
+      },
+      "hipHeightRatio": 0.9452,
+      "sourceFile": "assets/raw/zombie/sketchfab/zombie.glb",
+      "clips": [
+        {
+          "name": "idle",
+          "duration": 4.1,
+          "loop": true,
+          "inPlace": false,
+          "rootDisplacement": [
+            0.002,
+            0,
+            0.001
+          ],
+          "loopSeamDeg": 1.1,
+          "notes": "Standing idle sway. Use when unaware / waiting."
+        },
+        {
+          "name": "walk",
+          "duration": 4.0333,
+          "loop": true,
+          "inPlace": true,
+          "rootDisplacement": [
+            0,
+            0,
+            1.334
+          ],
+          "speed": 0.331,
+          "loopSeamDeg": 0,
+          "notes": "Shambling walk. Wander and slow chase. Drive position at `speed` m/s to avoid foot sliding. In place: 1.33 m of travel removed (0.33 m/s); sway up to 0.19 m kept."
+        },
+        {
+          "name": "run",
+          "duration": 0.8,
+          "loop": true,
+          "inPlace": true,
+          "rootDisplacement": [
+            0,
+            0,
+            2.396
+          ],
+          "speed": 2.995,
+          "loopSeamDeg": 0.2,
+          "notes": "Fast sprint. Runner variant / late waves. In place: 2.40 m of travel removed (3.00 m/s); sway up to 0.05 m kept."
+        },
+        {
+          "name": "attack",
+          "duration": 2.5,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            0.006,
+            -0.012,
+            0.006
+          ],
+          "hitTime": 1.067,
+          "hitFrame": 32,
+          "hitReach": 0.761,
+          "loopSeamDeg": 6.1,
+          "notes": "Two-handed swipe/lunge. Apply damage at hitTime if the player is still in reach. Hit estimate: RightHand hand furthest forward (0.76 m ahead of start hips, 1.13 m high)."
+        },
+        {
+          "name": "scream",
+          "duration": 2.8,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            0,
+            0,
+            0
+          ],
+          "loopSeamDeg": 0.1,
+          "notes": "Roar. Play once when the zombie first spots the player (aggro)."
+        },
+        {
+          "name": "bite",
+          "duration": 6.6,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            0.011,
+            -0.005,
+            -0.001
+          ],
+          "hitTime": 1.3,
+          "hitFrame": 39,
+          "loopSeamDeg": 40.6,
+          "notes": "Starts standing, crouches down to bite something low, comes back up. Feeding-on-corpse set piece or a grab-and-bite on a downed player. Hit estimate: head furthest forward (0.91 m, head at 0.31 m high)."
+        },
+        {
+          "name": "bite_2",
+          "duration": 2.3,
+          "loop": true,
+          "inPlace": false,
+          "rootDisplacement": [
+            0,
+            0.003,
+            0
+          ],
+          "loopSeamDeg": 6.3,
+          "notes": "Kneeling, feeding on the ground (hips stay low the whole clip). Loopable ambient 'eating a corpse' state."
+        },
+        {
+          "name": "neck_bite",
+          "duration": 4.0667,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            0.012,
+            -0.007,
+            0
+          ],
+          "hitTime": 2.4,
+          "hitFrame": 72,
+          "loopSeamDeg": 6.4,
+          "notes": "Steps in, grabs and bites at neck height, steps back. Close-range grab attack. Hit estimate: head furthest forward (0.79 m, head at 1.31 m high)."
+        },
+        {
+          "name": "crawl",
+          "duration": 5.1333,
+          "loop": true,
+          "inPlace": true,
+          "rootDisplacement": [
+            0,
+            0,
+            2.167
+          ],
+          "speed": 0.422,
+          "loopSeamDeg": 2.7,
+          "notes": "Slow belly crawl. Crawler variant or after leg damage. In place: 2.17 m of travel removed (0.42 m/s); sway up to 0.14 m kept."
+        },
+        {
+          "name": "crawl_run",
+          "duration": 0.6667,
+          "loop": true,
+          "inPlace": true,
+          "rootDisplacement": [
+            0,
+            0,
+            1.457
+          ],
+          "speed": 2.185,
+          "loopSeamDeg": 0,
+          "notes": "Fast scrambling crawl. Fast crawler variant. In place: 1.46 m of travel removed (2.19 m/s); sway up to 0.09 m kept."
+        },
+        {
+          "name": "death",
+          "duration": 2.8,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            -0.144,
+            -0.744,
+            -1.001
+          ],
+          "loopSeamDeg": 100.2,
+          "notes": "Falls backwards (hips travel ~1 m to -Z, i.e. away from facing). One-shot, clamp last frame. Has root motion: hips travel 1.01 m horizontally."
+        },
+        {
+          "name": "dying",
+          "duration": 3.3,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            -0.175,
+            -0.813,
+            1.197
+          ],
+          "loopSeamDeg": 82.8,
+          "notes": "Collapses forwards (hips travel ~1.3 m to +Z). One-shot, clamp last frame. Has root motion: hips travel 1.21 m horizontally."
+        },
+        {
+          "name": "original",
+          "duration": 11.6333,
+          "loop": true,
+          "inPlace": false,
+          "rootDisplacement": [
+            0,
+            0,
+            0
+          ],
+          "loopSeamDeg": 0,
+          "notes": "deadman only: the model's own Sketchfab clip. A standing idle variant: hunched, twitches, claws at its head/face, flexes its arms. In place, loops seamlessly. Good as a second idle to break up repetition."
+        },
+        {
+          "name": "agonize",
+          "duration": 11.6333,
+          "loop": true,
+          "inPlace": false,
+          "rootDisplacement": [
+            0.0,
+            -0.0,
+            -0.0
+          ],
+          "loopSeamDeg": 0.0,
+          "notes": "Standing, clutches its head with both hands, doubles over and twists in pain, straightens back into the idle stance (11.6 s, starts/ends in the idle stance, loops). Fidget / hesitation pause, or the beat before a collapse. Play a 1-4 s window and cross-fade out."
+        },
+        {
+          "name": "attack_2",
+          "duration": 4.6333,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            -0.0,
+            -0.0,
+            0.0
+          ],
+          "hitTime": 1.467,
+          "hitFrame": 44,
+          "hitReach": 0.547,
+          "endTime": 2.833,
+          "loopSeamDeg": 0.0,
+          "notes": "Overhead two-handed hammer smash: rears up with both arms high (0.8-1.2 s), brings them down in front (hit), ends doubled over, recovers to the stance by ~2.5 s; the rest is a standing idle tail (cut it with endTime). Hit estimate: LeftHand hand furthest forward (0.55 m ahead of start hips, 0.90 m high)."
+        },
+        {
+          "name": "stand_up",
+          "duration": 6.0,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            0.197,
+            0.71,
+            -1.18
+          ],
+          "stirTime": 0.7,
+          "uprightTime": 2.633,
+          "startFaceDown": true,
+          "startHipsHeight": 0.12,
+          "startPoseMatch": {
+            "meanJointDist": {
+              "dying": 0.302,
+              "death": 2.207
+            },
+            "hipsDist": {
+              "dying": 0.033,
+              "death": 2.181
+            },
+            "best": "dying"
+          },
+          "loopSeamDeg": 81.4,
+          "notes": "Gets up from lying FACE DOWN: lies still, pushes up on its hands, gets its feet under it, rises into the hunched stance. Starts with the hips ~1.23 m ahead (+Z) of where it ends, i.e. exactly where `dying` leaves them: dying -> stand_up keeps the collider in place. The rest after uprightTime is the stance settling (cut it). Has root motion: hips travel 1.20 m horizontally."
+        },
+        {
+          "name": "transition",
+          "duration": 1.1667,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            -0.06,
+            -0.144,
+            -0.263
+          ],
+          "turnStart": 0.433,
+          "turnEnd": 0.767,
+          "loopSeamDeg": 71.1,
+          "notes": "A person turning: stands upright like a human (first ~0.35 s), then hunches into the zombie stance (turnStart..turnEnd) and holds it. Spawn intro / reveal; hold frame 0 for a 'survivor' silhouette, then play. Has root motion: hips travel 0.27 m horizontally."
+        }
+      ]
+    },
+    "boss": {
+      "file": "models/zombie_boss.glb",
+      "height": 2.6,
+      "heightNote": "height of the idle pose (what the player sees). The un-animated bind pose is the sculpted lunge, 2.39 m tall.",
+      "restPoseHeight": 2.395,
+      "feetY": 0.0,
+      "forwardAxis": "+Z",
+      "triangleCount": 37683,
+      "boneCount": 65,
+      "materials": [
+        {
+          "material": "boss",
+          "alpha": "OPAQUE",
+          "metallic": 0.0,
+          "roughness": 0.85,
+          "doubleSided": true
+        }
+      ],
+      "fps": 30,
+      "restPoseRotationDeg": {
+        "Hips": 9.7,
+        "Spine1": 33.5,
+        "Neck": 36.7,
+        "Head": 0.1,
+        "LeftArm": 49.9,
+        "RightArm": 72.1,
+        "LeftUpLeg": 61.6,
+        "LeftLeg": 5.5,
+        "RightUpLeg": 7.3,
+        "RightLeg": 55.2
+      },
+      "skinSource": "auto: bone heat on a voxel proxy (0.010) + data transfer",
+      "rig": "mixamorig skeleton fitted to the sculpted pose (boss_joints.json); rest = sculpted lunge; pack clips retargeted with exact per-bone rest rotations",
+      "hipHeightRatio": 1.1543,
+      "groundOffset": 0.041,
+      "nativeIdleHeight": 2.065,
+      "scaleApplied": 1.25893,
+      "hitbox": {
+        "headBone": "mixamorig:Head",
+        "headRadius": 0.2,
+        "headCenterInHeadBoneSpace": [
+          -0.0423,
+          -0.0111,
+          0.096
+        ],
+        "headCenterRest": [
+          -0.053,
+          2.013,
+          0.713
+        ],
+        "torsoRadius": 0.262,
+        "torsoBones": [
+          "Spine",
+          "Spine1",
+          "Spine2"
+        ],
+        "notes": "headRadius = 80th percentile distance of head-weighted vertices from their centroid (includes jaw, ears). headCenterInHeadBoneSpace: sphere centre in the Head joint's local frame (glTF units of that node, so headBone.localToWorld(v) gives the world centre in any pose). torsoRadius = 70th percentile distance of spine-weighted vertices from the Spine->Neck axis (spikes and the shoulder hump make the upper back bulkier). Rest = sculpted lunge."
+      },
+      "licence": {
+        "title": "Bloodthirsty Zombie Monster",
+        "author": "ItsKrish7",
+        "url": "https://sketchfab.com/3d-models/bloodthirsty-zombie-monster-313d82df029e49afb6d4ebc6ac00bc16",
+        "license": "CC-BY-4.0",
+        "credit": "\"Bloodthirsty Zombie Monster\" by ItsKrish7 (Sketchfab), CC BY 4.0, rigged/decimated/animated for this game"
+      },
+      "sourceFile": "assets/raw/zombie/boss/bloodthirsty_zombie_monster.glb",
+      "droppedClips": [],
+      "clips": [
+        {
+          "name": "idle",
+          "duration": 4.1,
+          "loop": true,
+          "inPlace": false,
+          "rootDisplacement": [
+            0.003,
+            -0.0,
+            0.001
+          ],
+          "loopSeamDeg": 1.1,
+          "notes": "Standing idle sway. The boss's hunch and long arms make it read as a crouching brute."
+        },
+        {
+          "name": "walk",
+          "duration": 4.0333,
+          "loop": true,
+          "inPlace": true,
+          "rootDisplacement": [
+            0.0,
+            0.0,
+            2.051
+          ],
+          "speed": 0.509,
+          "loopSeamDeg": 0.0,
+          "notes": "Shambling walk. Wander and slow chase. Drive position at `speed` m/s to avoid foot sliding. In place: 2.05 m of travel removed (0.51 m/s); sway up to 0.30 m kept."
+        },
+        {
+          "name": "run",
+          "duration": 0.8,
+          "loop": true,
+          "inPlace": true,
+          "rootDisplacement": [
+            0.0,
+            -0.0,
+            3.684
+          ],
+          "speed": 4.605,
+          "loopSeamDeg": 0.2,
+          "notes": "Fast sprint. Runner variant / late waves. In place: 3.68 m of travel removed (4.61 m/s); sway up to 0.08 m kept."
+        },
+        {
+          "name": "attack",
+          "duration": 2.5,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            0.009,
+            -0.019,
+            0.01
+          ],
+          "hitTime": 1.067,
+          "hitFrame": 32,
+          "hitReach": 1.97,
+          "loopSeamDeg": 6.1,
+          "notes": "Two-handed swipe/lunge with long claws. Apply damage at hitTime if the player is within hitReach. Hit estimate: Right claw tip furthest forward (1.97 m ahead of start hips, 1.78 m high)."
+        },
+        {
+          "name": "scream",
+          "duration": 2.8,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "loopSeamDeg": 0.1,
+          "notes": "Roar. Play once when the zombie first spots the player (aggro)."
+        },
+        {
+          "name": "bite",
+          "duration": 6.6,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            0.016,
+            -0.008,
+            -0.001
+          ],
+          "hitTime": 2.133,
+          "hitFrame": 64,
+          "loopSeamDeg": 40.6,
+          "notes": "Starts standing, crouches down to bite something low, comes back up. Feeding-on-corpse set piece or a grab-and-bite on a downed player. Hit estimate: head furthest forward (1.57 m, head at 0.56 m high)."
+        },
+        {
+          "name": "bite_2",
+          "duration": 2.3,
+          "loop": true,
+          "inPlace": false,
+          "rootDisplacement": [
+            -0.0,
+            0.005,
+            -0.001
+          ],
+          "loopSeamDeg": 6.3,
+          "notes": "Kneeling, feeding on the ground (hips stay low the whole clip). Loopable ambient 'eating a corpse' state."
+        },
+        {
+          "name": "neck_bite",
+          "duration": 4.0667,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            0.018,
+            -0.01,
+            -0.0
+          ],
+          "hitTime": 2.4,
+          "hitFrame": 72,
+          "loopSeamDeg": 6.4,
+          "notes": "Steps in, grabs and bites at neck height, steps back. Close-range grab attack. Hit estimate: head furthest forward (1.44 m, head at 2.25 m high)."
+        },
+        {
+          "name": "crawl",
+          "duration": 5.1333,
+          "loop": true,
+          "inPlace": true,
+          "rootDisplacement": [
+            -0.0,
+            0.0,
+            3.332
+          ],
+          "speed": 0.65,
+          "loopSeamDeg": 2.7,
+          "notes": "Slow belly crawl. Crawler variant or after leg damage. In place: 3.33 m of travel removed (0.65 m/s); sway up to 0.22 m kept."
+        },
+        {
+          "name": "crawl_run",
+          "duration": 0.6667,
+          "loop": true,
+          "inPlace": true,
+          "rootDisplacement": [
+            0.0,
+            0.0,
+            2.24
+          ],
+          "speed": 3.359,
+          "loopSeamDeg": 0.0,
+          "notes": "Fast scrambling crawl. Fast crawler variant. In place: 2.24 m of travel removed (3.36 m/s); sway up to 0.14 m kept."
+        },
+        {
+          "name": "death",
+          "duration": 2.8,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            -0.222,
+            -1.144,
+            -1.538
+          ],
+          "loopSeamDeg": 100.2,
+          "notes": "Falls backwards (hips travel ~1 m to -Z, i.e. away from facing). One-shot, clamp last frame. Has root motion: hips travel 1.55 m horizontally."
+        },
+        {
+          "name": "dying",
+          "duration": 3.3,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            -0.269,
+            -1.25,
+            1.841
+          ],
+          "loopSeamDeg": 82.8,
+          "notes": "Collapses forwards (hips travel ~1.3 m to +Z). One-shot, clamp last frame. Has root motion: hips travel 1.86 m horizontally."
+        },
+        {
+          "name": "agonize",
+          "duration": 11.6333,
+          "loop": true,
+          "inPlace": false,
+          "rootDisplacement": [
+            0.0,
+            -0.0,
+            -0.0
+          ],
+          "loopSeamDeg": 0.0,
+          "notes": "Standing, clutches its head with both hands, doubles over and twists in pain, straightens back into the idle stance (11.6 s, starts/ends in the idle stance, loops). Fidget / hesitation pause, or the beat before a collapse. Play a 1-4 s window and cross-fade out."
+        },
+        {
+          "name": "attack_2",
+          "duration": 4.6333,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            -0.0,
+            -0.0,
+            0.0
+          ],
+          "hitTime": 1.433,
+          "hitFrame": 43,
+          "hitReach": 1.162,
+          "endTime": 3.2,
+          "loopSeamDeg": 0.0,
+          "notes": "Overhead two-handed claw smash (rears up, slams down in front). Apply damage at hitTime if the player is within hitReach; the clip is back in the stance at endTime. Hit estimate: Left claw tip furthest forward (1.16 m ahead of start hips, 1.66 m high)."
+        },
+        {
+          "name": "stand_up",
+          "duration": 6.0,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            0.303,
+            1.093,
+            -1.814
+          ],
+          "stirTime": 0.667,
+          "uprightTime": 2.633,
+          "startFaceDown": true,
+          "startHipsHeight": 0.185,
+          "loopSeamDeg": 81.4,
+          "notes": "Gets up from lying FACE DOWN: lies still, pushes up on its hands, gets its feet under it, rises into the hunched stance. Starts with the hips ~1.23 m ahead (+Z) of where it ends, i.e. exactly where `dying` leaves them: dying -> stand_up keeps the collider in place. The rest after uprightTime is the stance settling (cut it). Has root motion: hips travel 1.84 m horizontally."
+        },
+        {
+          "name": "transition",
+          "duration": 1.1667,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            -0.092,
+            -0.22,
+            -0.404
+          ],
+          "turnStart": 0.4,
+          "turnEnd": 0.767,
+          "loopSeamDeg": 71.1,
+          "notes": "A person turning: stands upright like a human (first ~0.35 s), then hunches into the zombie stance (turnStart..turnEnd) and holds it. Spawn intro / reveal; hold frame 0 for a 'survivor' silhouette, then play. Has root motion: hips travel 0.41 m horizontally."
+        }
+      ]
+    },
+    "girl": {
+      "file": "models/zombie_girl.glb",
+      "height": 1.68,
+      "feetY": 0.0,
+      "forwardAxis": "+Z",
+      "triangleCount": 7448,
+      "boneCount": 64,
+      "materials": [
+        {
+          "material": "girl_body",
+          "alpha": "OPAQUE",
+          "baseColor": "Image_0",
+          "normal": "Image_2",
+          "metallic": 0.0,
+          "roughness": 0.9,
+          "doubleSided": true
+        },
+        {
+          "material": "girl_cutout",
+          "alpha": "MASK",
+          "baseColor": "Image_3",
+          "normal": "Image_2",
+          "metallic": 0.0,
+          "roughness": 0.9,
+          "doubleSided": true
+        },
+        {
+          "material": "girl_eyes",
+          "alpha": "MASK",
+          "baseColor": "Image_3",
+          "normal": "Image_2",
+          "metallic": 0.0,
+          "roughness": 0.9,
+          "doubleSided": true
+        }
+      ],
+      "fps": 30,
+      "strayNodesRemoved": 14,
+      "trianglesSource": 7448,
+      "weights": {
+        "unweightedVerts": 0,
+        "vertsOver4Influences": 0,
+        "groupsWithoutBone": []
+      },
+      "nativeHeight": 3.483,
+      "scaleApplied": 0.4824,
+      "restPoseRotationDeg": 3.9,
+      "restPoseCorrectionDeg": {
+        "RightHand": 38.0,
+        "Head": 23.0,
+        "Neck": 16.8,
+        "LeftShoulder": 13.3,
+        "RightShoulder": 13.3,
+        "LeftFoot": 8.6,
+        "RightFoot": 8.3,
+        "RightToeBase": 6.7
+      },
+      "hipHeightRatio": 0.8455,
+      "hitbox": {
+        "headBone": "mixamorig:Head",
+        "headRadius": 0.102,
+        "headCenterInHeadBoneSpace": [
+          -0.1313,
+          5.2035,
+          5.1799
+        ],
+        "headCenterRest": [
+          -0.001,
+          1.546,
+          -0.004
+        ],
+        "headLenRest": 0.163,
+        "torsoRadius": 0.13,
+        "torsoBones": [
+          "Spine",
+          "Spine1",
+          "Spine2"
+        ],
+        "notes": "Hints only: regular skins use the standard proxy table (src/enemies/hitboxes.js PROXIES) and headRadius = clamp(0.56 x Head->HeadTop_End, 0.09, 0.15). headRadius here = 80th percentile distance of head-weighted vertices from their centroid; torsoRadius = 70th percentile distance of spine-weighted vertices from the Spine->Neck axis."
+      },
+      "licence": "CC-BY-4.0",
+      "author": "Decentralized",
+      "sourceUrl": "Sketchfab: 'Zombie Girl Kurniawan - Walk in Circle'",
+      "sourceFile": "assets/raw/characters/zombie_girl/zombie_girl_kurniawan_walk_in_circle.glb",
+      "clips": [
+        {
+          "name": "idle",
+          "duration": 4.1,
+          "loop": true,
+          "inPlace": false,
+          "rootDisplacement": [
+            0.002,
+            -0.0,
+            0.001
+          ],
+          "loopSeamDeg": 1.1,
+          "notes": "Standing idle sway. Use when unaware / waiting."
+        },
+        {
+          "name": "walk",
+          "duration": 4.0333,
+          "loop": true,
+          "inPlace": true,
+          "rootDisplacement": [
+            0.0,
+            0.0,
+            1.193
+          ],
+          "speed": 0.296,
+          "loopSeamDeg": 0.0,
+          "notes": "Shambling walk. Wander and slow chase. Drive position at `speed` m/s to avoid foot sliding. In place: 1.19 m of travel removed (0.30 m/s); sway up to 0.17 m kept."
+        },
+        {
+          "name": "run",
+          "duration": 0.8,
+          "loop": true,
+          "inPlace": true,
+          "rootDisplacement": [
+            0.0,
+            -0.0,
+            2.143
+          ],
+          "speed": 2.679,
+          "loopSeamDeg": 0.2,
+          "notes": "Fast sprint. Runner variant / late waves. In place: 2.14 m of travel removed (2.68 m/s); sway up to 0.04 m kept."
+        },
+        {
+          "name": "attack",
+          "duration": 2.5,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            0.005,
+            -0.011,
+            0.006
+          ],
+          "hitTime": 1.067,
+          "hitFrame": 32,
+          "hitReach": 0.681,
+          "loopSeamDeg": 6.1,
+          "notes": "Two-handed swipe/lunge. Apply damage at hitTime if the player is still in reach. Hit estimate: RightHand hand furthest forward (0.68 m ahead of start hips, 1.01 m high)."
+        },
+        {
+          "name": "scream",
+          "duration": 2.8,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "loopSeamDeg": 0.1,
+          "notes": "Roar. Play once when the zombie first spots the player (aggro)."
+        },
+        {
+          "name": "bite",
+          "duration": 6.6,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            0.01,
+            -0.004,
+            -0.001
+          ],
+          "hitTime": 1.3,
+          "hitFrame": 39,
+          "loopSeamDeg": 40.6,
+          "notes": "Starts standing, crouches down to bite something low, comes back up. Feeding-on-corpse set piece or a grab-and-bite on a downed player. Hit estimate: head furthest forward (0.81 m, head at 0.28 m high)."
+        },
+        {
+          "name": "bite_2",
+          "duration": 2.3,
+          "loop": true,
+          "inPlace": false,
+          "rootDisplacement": [
+            -0.0,
+            0.003,
+            -0.0
+          ],
+          "loopSeamDeg": 6.3,
+          "notes": "Kneeling, feeding on the ground (hips stay low the whole clip). Loopable ambient 'eating a corpse' state."
+        },
+        {
+          "name": "neck_bite",
+          "duration": 4.0667,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            0.01,
+            -0.006,
+            -0.0
+          ],
+          "hitTime": 2.4,
+          "hitFrame": 72,
+          "loopSeamDeg": 6.4,
+          "notes": "Steps in, grabs and bites at neck height, steps back. Close-range grab attack. Hit estimate: head furthest forward (0.70 m, head at 1.17 m high)."
+        },
+        {
+          "name": "crawl",
+          "duration": 5.1333,
+          "loop": true,
+          "inPlace": true,
+          "rootDisplacement": [
+            -0.0,
+            0.0,
+            1.939
+          ],
+          "speed": 0.378,
+          "loopSeamDeg": 2.7,
+          "notes": "Slow belly crawl. Crawler variant or after leg damage. In place: 1.94 m of travel removed (0.38 m/s); sway up to 0.13 m kept."
+        },
+        {
+          "name": "crawl_run",
+          "duration": 0.6667,
+          "loop": true,
+          "inPlace": true,
+          "rootDisplacement": [
+            0.0,
+            0.0,
+            1.303
+          ],
+          "speed": 1.954,
+          "loopSeamDeg": 0.0,
+          "notes": "Fast scrambling crawl. Fast crawler variant. In place: 1.30 m of travel removed (1.95 m/s); sway up to 0.08 m kept."
+        },
+        {
+          "name": "death",
+          "duration": 2.8,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            -0.129,
+            -0.666,
+            -0.895
+          ],
+          "loopSeamDeg": 100.2,
+          "notes": "Falls backwards (hips travel ~1 m to -Z, i.e. away from facing). One-shot, clamp last frame. Has root motion: hips travel 0.90 m horizontally."
+        },
+        {
+          "name": "dying",
+          "duration": 3.3,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            -0.157,
+            -0.728,
+            1.071
+          ],
+          "loopSeamDeg": 82.8,
+          "notes": "Collapses forwards (hips travel ~1.3 m to +Z). One-shot, clamp last frame. Has root motion: hips travel 1.08 m horizontally."
+        },
+        {
+          "name": "agonize",
+          "duration": 11.6333,
+          "loop": true,
+          "inPlace": false,
+          "rootDisplacement": [
+            0.0,
+            -0.0,
+            -0.0
+          ],
+          "loopSeamDeg": 0.0,
+          "notes": "Standing, clutches its head with both hands, doubles over and twists in pain, straightens back into the idle stance (11.6 s, starts/ends in the idle stance, loops). Fidget / hesitation pause, or the beat before a collapse. Play a 1-4 s window and cross-fade out."
+        },
+        {
+          "name": "attack_2",
+          "duration": 4.6333,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            -0.0,
+            -0.0,
+            0.0
+          ],
+          "hitTime": 1.467,
+          "hitFrame": 44,
+          "hitReach": 0.49,
+          "endTime": 2.767,
+          "loopSeamDeg": 0.0,
+          "notes": "Overhead two-handed hammer smash: rears up with both arms high (0.8-1.2 s), brings them down in front (hit), ends doubled over, recovers to the stance by ~2.5 s; the rest is a standing idle tail (cut it with endTime). Hit estimate: LeftHand hand furthest forward (0.49 m ahead of start hips, 0.80 m high)."
+        },
+        {
+          "name": "stand_up",
+          "duration": 6.0,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            0.177,
+            0.636,
+            -1.056
+          ],
+          "stirTime": 0.7,
+          "uprightTime": 2.633,
+          "startFaceDown": true,
+          "startHipsHeight": 0.107,
+          "startPoseMatch": {
+            "meanJointDist": {
+              "dying": 0.27,
+              "death": 1.974
+            },
+            "hipsDist": {
+              "dying": 0.03,
+              "death": 1.951
+            },
+            "best": "dying"
+          },
+          "loopSeamDeg": 81.4,
+          "notes": "Gets up from lying FACE DOWN: lies still, pushes up on its hands, gets its feet under it, rises into the hunched stance. Starts with the hips ~1.23 m ahead (+Z) of where it ends, i.e. exactly where `dying` leaves them: dying -> stand_up keeps the collider in place. The rest after uprightTime is the stance settling (cut it). Has root motion: hips travel 1.07 m horizontally."
+        },
+        {
+          "name": "transition",
+          "duration": 1.1667,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            -0.053,
+            -0.128,
+            -0.235
+          ],
+          "turnStart": 0.433,
+          "turnEnd": 0.767,
+          "loopSeamDeg": 71.1,
+          "notes": "A person turning: stands upright like a human (first ~0.35 s), then hunches into the zombie stance (turnStart..turnEnd) and holds it. Spawn intro / reveal; hold frame 0 for a 'survivor' silhouette, then play. Has root motion: hips travel 0.24 m horizontally."
+        }
+      ]
+    },
+    "possessed": {
+      "file": "models/zombie_possessed.glb",
+      "height": 1.85,
+      "feetY": 0.0,
+      "forwardAxis": "+Z",
+      "triangleCount": 7675,
+      "boneCount": 51,
+      "materials": [
+        {
+          "material": "possessed_body",
+          "alpha": "OPAQUE",
+          "baseColor": "Image_0",
+          "normal": "Image_2",
+          "metallic": 0.0,
+          "roughness": 0.9,
+          "doubleSided": true
+        }
+      ],
+      "fps": 30,
+      "strayNodesRemoved": 1,
+      "originalSourceClip": {
+        "name": "Take 01",
+        "frames": 210
+      },
+      "bakedArmatureScale": [
+        1.533,
+        1.6453,
+        1.2653
+      ],
+      "bonesDeleted": [
+        "FootIK.L_Armature",
+        "FootIK.R_Armature",
+        "PoleTarget.L_Armature",
+        "PoleTarget.R_Armature"
+      ],
+      "trianglesSource": 7675,
+      "weights": {
+        "unweightedVerts": 0,
+        "vertsOver4Influences": 0,
+        "groupsWithoutBone": []
+      },
+      "nativeHeight": 3.288,
+      "scaleApplied": 0.56273,
+      "restPoseRotationDeg": 6.8,
+      "restPoseCorrectionDeg": {
+        "LeftHandPinky1": 48.7,
+        "RightHandPinky1": 48.5,
+        "RightHandThumb1": 47.3,
+        "LeftHandThumb1": 46.9,
+        "LeftHandRing1": 43.6,
+        "RightHandRing1": 43.5,
+        "LeftArm": 43.3,
+        "RightArm": 43.2
+      },
+      "hipHeightRatio": 0.7108,
+      "hitbox": {
+        "headBone": "mixamorig:Head",
+        "headRadius": 0.128,
+        "headCenterInHeadBoneSpace": [
+          -0.0,
+          0.1319,
+          0.1117
+        ],
+        "headCenterRest": [
+          -0.0,
+          1.671,
+          -0.002
+        ],
+        "headLenRest": 0.257,
+        "torsoRadius": 0.155,
+        "torsoBones": [
+          "Spine1",
+          "Spine2"
+        ],
+        "notes": "Hints only: regular skins use the standard proxy table (src/enemies/hitboxes.js PROXIES) and headRadius = clamp(0.56 x Head->HeadTop_End, 0.09, 0.15). headRadius here = 80th percentile distance of head-weighted vertices from their centroid; torsoRadius = 70th percentile distance of spine-weighted vertices from the Spine->Neck axis."
+      },
+      "licence": "CC-BY-4.0",
+      "author": "giantSwing",
+      "sourceUrl": "Sketchfab: 'Possessed Undead'",
+      "sourceFile": "assets/raw/characters/possessed_undead/possessed_undead.glb",
+      "clips": [
+        {
+          "name": "idle",
+          "duration": 4.1,
+          "loop": true,
+          "inPlace": false,
+          "rootDisplacement": [
+            0.001,
+            -0.0,
+            0.001
+          ],
+          "loopSeamDeg": 1.1,
+          "notes": "Standing idle sway. Use when unaware / waiting."
+        },
+        {
+          "name": "walk",
+          "duration": 4.0333,
+          "loop": true,
+          "inPlace": true,
+          "rootDisplacement": [
+            0.0,
+            0.0,
+            1.003
+          ],
+          "speed": 0.249,
+          "loopSeamDeg": 0.0,
+          "notes": "Shambling walk. Wander and slow chase. Drive position at `speed` m/s to avoid foot sliding. In place: 1.00 m of travel removed (0.25 m/s); sway up to 0.15 m kept."
+        },
+        {
+          "name": "run",
+          "duration": 0.8,
+          "loop": true,
+          "inPlace": true,
+          "rootDisplacement": [
+            0.0,
+            -0.0,
+            1.802
+          ],
+          "speed": 2.252,
+          "loopSeamDeg": 0.2,
+          "notes": "Fast sprint. Runner variant / late waves. In place: 1.80 m of travel removed (2.25 m/s); sway up to 0.04 m kept."
+        },
+        {
+          "name": "attack",
+          "duration": 2.5,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            0.004,
+            -0.009,
+            0.005
+          ],
+          "hitTime": 1.067,
+          "hitFrame": 32,
+          "hitReach": 0.572,
+          "loopSeamDeg": 6.1,
+          "notes": "Two-handed swipe/lunge. Apply damage at hitTime if the player is still in reach. Hit estimate: RightHand hand furthest forward (0.57 m ahead of start hips, 0.85 m high)."
+        },
+        {
+          "name": "scream",
+          "duration": 2.8,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "loopSeamDeg": 0.1,
+          "notes": "Roar. Play once when the zombie first spots the player (aggro)."
+        },
+        {
+          "name": "bite",
+          "duration": 6.6,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            0.008,
+            -0.004,
+            -0.0
+          ],
+          "hitTime": 1.3,
+          "hitFrame": 39,
+          "loopSeamDeg": 40.6,
+          "notes": "Starts standing, crouches down to bite something low, comes back up. Feeding-on-corpse set piece or a grab-and-bite on a downed player. Hit estimate: head furthest forward (0.68 m, head at 0.24 m high)."
+        },
+        {
+          "name": "bite_2",
+          "duration": 2.3,
+          "loop": true,
+          "inPlace": false,
+          "rootDisplacement": [
+            -0.0,
+            0.002,
+            -0.0
+          ],
+          "loopSeamDeg": 6.3,
+          "notes": "Kneeling, feeding on the ground (hips stay low the whole clip). Loopable ambient 'eating a corpse' state."
+        },
+        {
+          "name": "neck_bite",
+          "duration": 4.0667,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            0.009,
+            -0.005,
+            -0.0
+          ],
+          "hitTime": 2.4,
+          "hitFrame": 72,
+          "loopSeamDeg": 6.4,
+          "notes": "Steps in, grabs and bites at neck height, steps back. Close-range grab attack. Hit estimate: head furthest forward (0.59 m, head at 0.98 m high)."
+        },
+        {
+          "name": "crawl",
+          "duration": 5.1333,
+          "loop": true,
+          "inPlace": true,
+          "rootDisplacement": [
+            -0.0,
+            0.0,
+            1.63
+          ],
+          "speed": 0.318,
+          "loopSeamDeg": 0.7,
+          "notes": "Slow belly crawl. Crawler variant or after leg damage. In place: 1.63 m of travel removed (0.32 m/s); sway up to 0.11 m kept."
+        },
+        {
+          "name": "crawl_run",
+          "duration": 0.6667,
+          "loop": true,
+          "inPlace": true,
+          "rootDisplacement": [
+            0.0,
+            0.0,
+            1.095
+          ],
+          "speed": 1.643,
+          "loopSeamDeg": 0.0,
+          "notes": "Fast scrambling crawl. Fast crawler variant. In place: 1.09 m of travel removed (1.64 m/s); sway up to 0.07 m kept."
+        },
+        {
+          "name": "death",
+          "duration": 2.8,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            -0.108,
+            -0.56,
+            -0.753
+          ],
+          "loopSeamDeg": 100.2,
+          "notes": "Falls backwards (hips travel ~1 m to -Z, i.e. away from facing). One-shot, clamp last frame. Has root motion: hips travel 0.76 m horizontally."
+        },
+        {
+          "name": "dying",
+          "duration": 3.3,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            -0.132,
+            -0.612,
+            0.9
+          ],
+          "loopSeamDeg": 82.8,
+          "notes": "Collapses forwards (hips travel ~1.3 m to +Z). One-shot, clamp last frame. Has root motion: hips travel 0.91 m horizontally."
+        },
+        {
+          "name": "agonize",
+          "duration": 11.6333,
+          "loop": true,
+          "inPlace": false,
+          "rootDisplacement": [
+            0.0,
+            -0.0,
+            -0.0
+          ],
+          "loopSeamDeg": 0.0,
+          "notes": "Standing, clutches its head with both hands, doubles over and twists in pain, straightens back into the idle stance (11.6 s, starts/ends in the idle stance, loops). Fidget / hesitation pause, or the beat before a collapse. Play a 1-4 s window and cross-fade out."
+        },
+        {
+          "name": "attack_2",
+          "duration": 4.6333,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            -0.0,
+            -0.0,
+            0.0
+          ],
+          "hitTime": 1.467,
+          "hitFrame": 44,
+          "hitReach": 0.412,
+          "endTime": 2.633,
+          "loopSeamDeg": 0.0,
+          "notes": "Overhead two-handed hammer smash: rears up with both arms high (0.8-1.2 s), brings them down in front (hit), ends doubled over, recovers to the stance by ~2.5 s; the rest is a standing idle tail (cut it with endTime). Hit estimate: LeftHand hand furthest forward (0.41 m ahead of start hips, 0.67 m high)."
+        },
+        {
+          "name": "stand_up",
+          "duration": 6.0,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            0.149,
+            0.534,
+            -0.888
+          ],
+          "stirTime": 0.7,
+          "uprightTime": 2.633,
+          "startFaceDown": true,
+          "startHipsHeight": 0.09,
+          "startPoseMatch": {
+            "meanJointDist": {
+              "dying": 0.227,
+              "death": 1.66
+            },
+            "hipsDist": {
+              "dying": 0.025,
+              "death": 1.64
+            },
+            "best": "dying"
+          },
+          "loopSeamDeg": 81.4,
+          "notes": "Gets up from lying FACE DOWN: lies still, pushes up on its hands, gets its feet under it, rises into the hunched stance. Starts with the hips ~1.23 m ahead (+Z) of where it ends, i.e. exactly where `dying` leaves them: dying -> stand_up keeps the collider in place. The rest after uprightTime is the stance settling (cut it). Has root motion: hips travel 0.90 m horizontally."
+        },
+        {
+          "name": "transition",
+          "duration": 1.1667,
+          "loop": false,
+          "inPlace": false,
+          "rootDisplacement": [
+            -0.045,
+            -0.108,
+            -0.198
+          ],
+          "turnStart": 0.433,
+          "turnEnd": 0.733,
+          "loopSeamDeg": 71.1,
+          "notes": "A person turning: stands upright like a human (first ~0.35 s), then hunches into the zombie stance (turnStart..turnEnd) and holds it. Spawn intro / reveal; hold frame 0 for a 'survivor' silhouette, then play. Has root motion: hips travel 0.20 m horizontally."
+        },
+        {
+          "name": "original",
+          "duration": 6.9667,
+          "loop": true,
+          "inPlace": false,
+          "rootDisplacement": [
+            -0.0,
+            0.0,
+            -0.0
+          ],
+          "loopSeamDeg": 5.2,
+          "notes": "possessed only: the model's own 'Take 01' clip. A standing idle variant: hunched, twitching, head jerks and arm flexes. In place. Used by the game as a second idle (idleVariants) automatically."
+        }
+      ]
+    }
+  }
+}

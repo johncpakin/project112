@@ -1,0 +1,315 @@
+{
+  "version": 1,
+  "id": "shambler",
+  "name": "Shambler",
+  "gameType": "shambler",
+  "color": "#c98a4b",
+  "notes": "The standard slow zombie: deep, dull and decaying, with a dry throat breathing over it.",
+  "macros": {
+    "size": 0,
+    "humanity": 1,
+    "aggression": 0,
+    "demonic": 0,
+    "decay": 0,
+    "instability": 0,
+    "wetness": 0,
+    "multiplicity": 0
+  },
+  "layers": [
+    {
+      "id": "lelqh02tp",
+      "name": "Body",
+      "color": "#d9a45b",
+      "source": "take",
+      "follow": 0,
+      "loop": false,
+      "gainDb": 0,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "delayMs": 0,
+      "chain": [
+        {
+          "id": "selqh03af",
+          "type": "pitch",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "semitones": -5,
+            "lock": true
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "selqh041l",
+          "type": "formant",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "shift": -3
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "selqh05nv",
+          "type": "saturation",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "drive": 11,
+            "warmth": 0.7
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "selqh06kn",
+          "type": "filter",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "type": "lowpass",
+            "freq": 5000,
+            "q": 0.8,
+            "slope": "12"
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "selqh07gd",
+          "type": "compressor",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "threshold": -26,
+            "ratio": 4,
+            "attack": 8,
+            "release": 160,
+            "makeup": 6
+          },
+          "sidechain": null,
+          "mods": []
+        }
+      ]
+    },
+    {
+      "id": "lelqh08vq",
+      "name": "Dry Throat",
+      "color": "#6fc7b8",
+      "source": "take",
+      "follow": 0,
+      "loop": false,
+      "gainDb": 0,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "delayMs": 12,
+      "chain": [
+        {
+          "id": "selqh09si",
+          "type": "filter",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "type": "highpass",
+            "freq": 900,
+            "q": 0.7,
+            "slope": "12"
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "selqh0aks",
+          "type": "spectral",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "smear": 0.3,
+            "scale": 1,
+            "gate": 0,
+            "whisper": 0.6
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "selqh0brb",
+          "type": "noise",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "level": 0.28,
+            "color": "rasp",
+            "follow": 1,
+            "tone": 2200
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "selqh0crd",
+          "type": "convolution",
+          "on": true,
+          "mix": 0.55,
+          "params": {
+            "ir": "throat",
+            "length": 0.25,
+            "brightness": 0.4
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "selqh0df6",
+          "type": "filter",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "type": "lowpass",
+            "freq": 6500,
+            "q": 0.7,
+            "slope": "12"
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "selqh0ezb",
+          "type": "compressor",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "threshold": -40,
+            "ratio": 4,
+            "attack": 5,
+            "release": 120,
+            "makeup": 14
+          },
+          "sidechain": null,
+          "mods": []
+        }
+      ]
+    },
+    {
+      "id": "lelqh0flg",
+      "name": "Rot (sub)",
+      "color": "#9d8cf0",
+      "source": "take",
+      "follow": 0,
+      "loop": false,
+      "gainDb": -7,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "delayMs": 0,
+      "chain": [
+        {
+          "id": "selqh0gxx",
+          "type": "filter",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "type": "lowpass",
+            "freq": 260,
+            "q": 0.7,
+            "slope": "24"
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "selqh0h80",
+          "type": "subharm",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "amount": 0.65,
+            "octaves": "-1",
+            "cutoff": 120
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "selqh0izv",
+          "type": "saturation",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "drive": 6,
+            "warmth": 0.9
+          },
+          "sidechain": null,
+          "mods": []
+        }
+      ]
+    }
+  ],
+  "master": {
+    "chain": [
+      {
+        "id": "selqh0jiq",
+        "type": "eq",
+        "on": true,
+        "mix": 1,
+        "params": {
+          "lowGain": 2,
+          "lowFreq": 110,
+          "midGain": -1.5,
+          "midFreq": 2600,
+          "midQ": 0.9,
+          "highGain": -2,
+          "highFreq": 6000
+        },
+        "sidechain": null,
+        "mods": []
+      },
+      {
+        "id": "selqh0k9y",
+        "type": "reverb",
+        "on": true,
+        "mix": 0.06,
+        "params": {
+          "character": "room",
+          "size": 0.3,
+          "decay": 0.5,
+          "damping": 0.7,
+          "predelay": 4
+        },
+        "sidechain": null,
+        "mods": []
+      }
+    ],
+    "gainDb": 0,
+    "trim": true,
+    "trimDb": -55,
+    "fadeInMs": 2,
+    "fadeOutMs": 40,
+    "normalize": "peak",
+    "targetDb": -1,
+    "mono": true
+  },
+  "takes": [
+    {
+      "id": "72hh6jbf4v",
+      "name": "Demo growl",
+      "category": "idle",
+      "kind": "voice",
+      "file": "demo_growl.wav",
+      "dur": 2.22
+    },
+    {
+      "id": "1ntyhor1q1",
+      "name": "brains",
+      "category": "chase",
+      "kind": "voice",
+      "file": "take_2.wav",
+      "dur": 2.773
+    }
+  ],
+  "activeTakeId": "1ntyhor1q1"
+}

@@ -1,0 +1,1222 @@
+{
+ "radius": 11.63,
+ "fire": {
+  "x": 0,
+  "y": 0,
+  "z": 0
+ },
+ "entrances": [
+  {
+   "x": -10.07,
+   "z": -5.82,
+   "minWidth": 4.76
+  },
+  {
+   "x": -0.0,
+   "z": 11.63,
+   "minWidth": 4.76
+  },
+  {
+   "x": 10.07,
+   "z": -5.82,
+   "minWidth": 4.76
+  }
+ ],
+ "colliders": [
+  {
+   "x": -2.886,
+   "z": 3.802,
+   "radius": 0.35,
+   "name": "Tent_A"
+  },
+  {
+   "x": -3.365,
+   "z": 4.079,
+   "radius": 0.35,
+   "name": "Tent_A"
+  },
+  {
+   "x": -3.844,
+   "z": 4.355,
+   "radius": 0.35,
+   "name": "Tent_A"
+  },
+  {
+   "x": -4.323,
+   "z": 4.632,
+   "radius": 0.35,
+   "name": "Tent_A"
+  },
+  {
+   "x": -4.802,
+   "z": 4.909,
+   "radius": 0.35,
+   "name": "Tent_A"
+  },
+  {
+   "x": -5.281,
+   "z": 5.185,
+   "radius": 0.35,
+   "name": "Tent_A"
+  },
+  {
+   "x": -5.76,
+   "z": 5.462,
+   "radius": 0.35,
+   "name": "Tent_A"
+  },
+  {
+   "x": -6.239,
+   "z": 5.738,
+   "radius": 0.35,
+   "name": "Tent_A"
+  },
+  {
+   "x": -6.718,
+   "z": 6.015,
+   "radius": 0.35,
+   "name": "Tent_A"
+  },
+  {
+   "x": -7.197,
+   "z": 6.292,
+   "radius": 0.35,
+   "name": "Tent_A"
+  },
+  {
+   "x": -7.676,
+   "z": 6.568,
+   "radius": 0.35,
+   "name": "Tent_A"
+  },
+  {
+   "x": -8.155,
+   "z": 6.845,
+   "radius": 0.35,
+   "name": "Tent_A"
+  },
+  {
+   "x": -8.635,
+   "z": 7.121,
+   "radius": 0.35,
+   "name": "Tent_A"
+  },
+  {
+   "x": -4.736,
+   "z": 0.598,
+   "radius": 0.35,
+   "name": "Tent_A"
+  },
+  {
+   "x": -5.215,
+   "z": 0.874,
+   "radius": 0.35,
+   "name": "Tent_A"
+  },
+  {
+   "x": -5.694,
+   "z": 1.151,
+   "radius": 0.35,
+   "name": "Tent_A"
+  },
+  {
+   "x": -6.173,
+   "z": 1.428,
+   "radius": 0.35,
+   "name": "Tent_A"
+  },
+  {
+   "x": -6.652,
+   "z": 1.704,
+   "radius": 0.35,
+   "name": "Tent_A"
+  },
+  {
+   "x": -7.131,
+   "z": 1.981,
+   "radius": 0.35,
+   "name": "Tent_A"
+  },
+  {
+   "x": -7.61,
+   "z": 2.257,
+   "radius": 0.35,
+   "name": "Tent_A"
+  },
+  {
+   "x": -8.089,
+   "z": 2.534,
+   "radius": 0.35,
+   "name": "Tent_A"
+  },
+  {
+   "x": -8.568,
+   "z": 2.811,
+   "radius": 0.35,
+   "name": "Tent_A"
+  },
+  {
+   "x": -9.047,
+   "z": 3.087,
+   "radius": 0.35,
+   "name": "Tent_A"
+  },
+  {
+   "x": -9.526,
+   "z": 3.364,
+   "radius": 0.35,
+   "name": "Tent_A"
+  },
+  {
+   "x": -10.005,
+   "z": 3.64,
+   "radius": 0.35,
+   "name": "Tent_A"
+  },
+  {
+   "x": -10.485,
+   "z": 3.917,
+   "radius": 0.35,
+   "name": "Tent_A"
+  },
+  {
+   "x": -8.899,
+   "z": 6.664,
+   "radius": 0.35,
+   "name": "Tent_A"
+  },
+  {
+   "x": -9.163,
+   "z": 6.206,
+   "radius": 0.35,
+   "name": "Tent_A"
+  },
+  {
+   "x": -9.427,
+   "z": 5.748,
+   "radius": 0.35,
+   "name": "Tent_A"
+  },
+  {
+   "x": -9.692,
+   "z": 5.29,
+   "radius": 0.35,
+   "name": "Tent_A"
+  },
+  {
+   "x": -9.956,
+   "z": 4.833,
+   "radius": 0.35,
+   "name": "Tent_A"
+  },
+  {
+   "x": -10.22,
+   "z": 4.375,
+   "radius": 0.35,
+   "name": "Tent_A"
+  },
+  {
+   "x": -2.336,
+   "z": -4.5,
+   "radius": 0.35,
+   "name": "Tent_B"
+  },
+  {
+   "x": -2.336,
+   "z": -5.044,
+   "radius": 0.35,
+   "name": "Tent_B"
+  },
+  {
+   "x": -2.336,
+   "z": -5.587,
+   "radius": 0.35,
+   "name": "Tent_B"
+  },
+  {
+   "x": -2.336,
+   "z": -6.131,
+   "radius": 0.35,
+   "name": "Tent_B"
+  },
+  {
+   "x": -2.336,
+   "z": -6.674,
+   "radius": 0.35,
+   "name": "Tent_B"
+  },
+  {
+   "x": -2.336,
+   "z": -7.218,
+   "radius": 0.35,
+   "name": "Tent_B"
+  },
+  {
+   "x": -2.336,
+   "z": -7.761,
+   "radius": 0.35,
+   "name": "Tent_B"
+  },
+  {
+   "x": -2.336,
+   "z": -8.305,
+   "radius": 0.35,
+   "name": "Tent_B"
+  },
+  {
+   "x": -2.336,
+   "z": -8.848,
+   "radius": 0.35,
+   "name": "Tent_B"
+  },
+  {
+   "x": -2.336,
+   "z": -9.392,
+   "radius": 0.35,
+   "name": "Tent_B"
+  },
+  {
+   "x": -2.336,
+   "z": -9.936,
+   "radius": 0.35,
+   "name": "Tent_B"
+  },
+  {
+   "x": -2.336,
+   "z": -10.479,
+   "radius": 0.35,
+   "name": "Tent_B"
+  },
+  {
+   "x": 2.336,
+   "z": -4.5,
+   "radius": 0.35,
+   "name": "Tent_B"
+  },
+  {
+   "x": 2.336,
+   "z": -5.044,
+   "radius": 0.35,
+   "name": "Tent_B"
+  },
+  {
+   "x": 2.336,
+   "z": -5.587,
+   "radius": 0.35,
+   "name": "Tent_B"
+  },
+  {
+   "x": 2.336,
+   "z": -6.131,
+   "radius": 0.35,
+   "name": "Tent_B"
+  },
+  {
+   "x": 2.336,
+   "z": -6.674,
+   "radius": 0.35,
+   "name": "Tent_B"
+  },
+  {
+   "x": 2.336,
+   "z": -7.218,
+   "radius": 0.35,
+   "name": "Tent_B"
+  },
+  {
+   "x": 2.336,
+   "z": -7.761,
+   "radius": 0.35,
+   "name": "Tent_B"
+  },
+  {
+   "x": 2.336,
+   "z": -8.305,
+   "radius": 0.35,
+   "name": "Tent_B"
+  },
+  {
+   "x": 2.336,
+   "z": -8.848,
+   "radius": 0.35,
+   "name": "Tent_B"
+  },
+  {
+   "x": 2.336,
+   "z": -9.392,
+   "radius": 0.35,
+   "name": "Tent_B"
+  },
+  {
+   "x": 2.336,
+   "z": -9.936,
+   "radius": 0.35,
+   "name": "Tent_B"
+  },
+  {
+   "x": 2.336,
+   "z": -10.479,
+   "radius": 0.35,
+   "name": "Tent_B"
+  },
+  {
+   "x": -1.817,
+   "z": -10.479,
+   "radius": 0.35,
+   "name": "Tent_B"
+  },
+  {
+   "x": -1.298,
+   "z": -10.479,
+   "radius": 0.35,
+   "name": "Tent_B"
+  },
+  {
+   "x": -0.779,
+   "z": -10.479,
+   "radius": 0.35,
+   "name": "Tent_B"
+  },
+  {
+   "x": -0.26,
+   "z": -10.479,
+   "radius": 0.35,
+   "name": "Tent_B"
+  },
+  {
+   "x": 0.26,
+   "z": -10.479,
+   "radius": 0.35,
+   "name": "Tent_B"
+  },
+  {
+   "x": 0.779,
+   "z": -10.479,
+   "radius": 0.35,
+   "name": "Tent_B"
+  },
+  {
+   "x": 1.298,
+   "z": -10.479,
+   "radius": 0.35,
+   "name": "Tent_B"
+  },
+  {
+   "x": 1.817,
+   "z": -10.479,
+   "radius": 0.35,
+   "name": "Tent_B"
+  },
+  {
+   "x": 5.065,
+   "z": 0.227,
+   "radius": 0.35,
+   "name": "Tent_C"
+  },
+  {
+   "x": 5.536,
+   "z": 0.499,
+   "radius": 0.35,
+   "name": "Tent_C"
+  },
+  {
+   "x": 6.007,
+   "z": 0.77,
+   "radius": 0.35,
+   "name": "Tent_C"
+  },
+  {
+   "x": 6.477,
+   "z": 1.042,
+   "radius": 0.35,
+   "name": "Tent_C"
+  },
+  {
+   "x": 6.948,
+   "z": 1.314,
+   "radius": 0.35,
+   "name": "Tent_C"
+  },
+  {
+   "x": 7.419,
+   "z": 1.586,
+   "radius": 0.35,
+   "name": "Tent_C"
+  },
+  {
+   "x": 7.89,
+   "z": 1.858,
+   "radius": 0.35,
+   "name": "Tent_C"
+  },
+  {
+   "x": 8.36,
+   "z": 2.129,
+   "radius": 0.35,
+   "name": "Tent_C"
+  },
+  {
+   "x": 8.831,
+   "z": 2.401,
+   "radius": 0.35,
+   "name": "Tent_C"
+  },
+  {
+   "x": 9.302,
+   "z": 2.673,
+   "radius": 0.35,
+   "name": "Tent_C"
+  },
+  {
+   "x": 9.773,
+   "z": 2.945,
+   "radius": 0.35,
+   "name": "Tent_C"
+  },
+  {
+   "x": 10.243,
+   "z": 3.216,
+   "radius": 0.35,
+   "name": "Tent_C"
+  },
+  {
+   "x": 2.729,
+   "z": 4.273,
+   "radius": 0.35,
+   "name": "Tent_C"
+  },
+  {
+   "x": 3.2,
+   "z": 4.545,
+   "radius": 0.35,
+   "name": "Tent_C"
+  },
+  {
+   "x": 3.671,
+   "z": 4.817,
+   "radius": 0.35,
+   "name": "Tent_C"
+  },
+  {
+   "x": 4.141,
+   "z": 5.088,
+   "radius": 0.35,
+   "name": "Tent_C"
+  },
+  {
+   "x": 4.612,
+   "z": 5.36,
+   "radius": 0.35,
+   "name": "Tent_C"
+  },
+  {
+   "x": 5.083,
+   "z": 5.632,
+   "radius": 0.35,
+   "name": "Tent_C"
+  },
+  {
+   "x": 5.553,
+   "z": 5.904,
+   "radius": 0.35,
+   "name": "Tent_C"
+  },
+  {
+   "x": 6.024,
+   "z": 6.176,
+   "radius": 0.35,
+   "name": "Tent_C"
+  },
+  {
+   "x": 6.495,
+   "z": 6.447,
+   "radius": 0.35,
+   "name": "Tent_C"
+  },
+  {
+   "x": 6.966,
+   "z": 6.719,
+   "radius": 0.35,
+   "name": "Tent_C"
+  },
+  {
+   "x": 7.436,
+   "z": 6.991,
+   "radius": 0.35,
+   "name": "Tent_C"
+  },
+  {
+   "x": 7.907,
+   "z": 7.263,
+   "radius": 0.35,
+   "name": "Tent_C"
+  },
+  {
+   "x": 9.984,
+   "z": 3.666,
+   "radius": 0.35,
+   "name": "Tent_C"
+  },
+  {
+   "x": 9.724,
+   "z": 4.116,
+   "radius": 0.35,
+   "name": "Tent_C"
+  },
+  {
+   "x": 9.465,
+   "z": 4.565,
+   "radius": 0.35,
+   "name": "Tent_C"
+  },
+  {
+   "x": 9.205,
+   "z": 5.015,
+   "radius": 0.35,
+   "name": "Tent_C"
+  },
+  {
+   "x": 8.945,
+   "z": 5.464,
+   "radius": 0.35,
+   "name": "Tent_C"
+  },
+  {
+   "x": 8.686,
+   "z": 5.914,
+   "radius": 0.35,
+   "name": "Tent_C"
+  },
+  {
+   "x": 8.426,
+   "z": 6.364,
+   "radius": 0.35,
+   "name": "Tent_C"
+  },
+  {
+   "x": 8.167,
+   "z": 6.813,
+   "radius": 0.35,
+   "name": "Tent_C"
+  },
+  {
+   "x": -8.273,
+   "z": 5.271,
+   "radius": 0.975,
+   "name": "Mattress_1"
+  },
+  {
+   "x": -8.811,
+   "z": 4.339,
+   "radius": 0.975,
+   "name": "Mattress_1"
+  },
+  {
+   "x": -4.064,
+   "z": 4.154,
+   "radius": 0.451,
+   "name": "Crate_1"
+  },
+  {
+   "x": -4.457,
+   "z": 4.381,
+   "radius": 0.451,
+   "name": "Crate_1"
+  },
+  {
+   "x": 0.489,
+   "z": -10.149,
+   "radius": 0.592,
+   "name": "Bed_1"
+  },
+  {
+   "x": 1.196,
+   "z": -10.149,
+   "radius": 0.592,
+   "name": "Bed_1"
+  },
+  {
+   "x": 1.902,
+   "z": -10.149,
+   "radius": 0.592,
+   "name": "Bed_1"
+  },
+  {
+   "x": 1.263,
+   "z": -5.558,
+   "radius": 0.64,
+   "name": "Table_1"
+  },
+  {
+   "x": 1.263,
+   "z": -6.385,
+   "radius": 0.64,
+   "name": "Table_1"
+  },
+  {
+   "x": 0.786,
+   "z": -5.996,
+   "radius": 0.259,
+   "name": "Crate_2"
+  },
+  {
+   "x": 0.786,
+   "z": -6.258,
+   "radius": 0.259,
+   "name": "Crate_2"
+  },
+  {
+   "x": 1.999,
+   "z": -5.99,
+   "radius": 0.276,
+   "name": "Crate_3"
+  },
+  {
+   "x": 1.999,
+   "z": -6.264,
+   "radius": 0.276,
+   "name": "Crate_3"
+  },
+  {
+   "x": -1.922,
+   "z": -8.091,
+   "radius": 0.451,
+   "name": "Chest_1"
+  },
+  {
+   "x": -1.922,
+   "z": -8.651,
+   "radius": 0.451,
+   "name": "Chest_1"
+  },
+  {
+   "x": 1.386,
+   "z": -8.734,
+   "radius": 0.451,
+   "name": "Chest_2"
+  },
+  {
+   "x": 1.946,
+   "z": -8.734,
+   "radius": 0.451,
+   "name": "Chest_2"
+  },
+  {
+   "x": 8.545,
+   "z": 5.498,
+   "radius": 0.592,
+   "name": "Bed_2"
+  },
+  {
+   "x": 8.192,
+   "z": 6.11,
+   "radius": 0.592,
+   "name": "Bed_2"
+  },
+  {
+   "x": 7.839,
+   "z": 6.722,
+   "radius": 0.592,
+   "name": "Bed_2"
+  },
+  {
+   "x": 4.8,
+   "z": 3.679,
+   "radius": 0.259,
+   "name": "Crate_4"
+  },
+  {
+   "x": 5.026,
+   "z": 3.81,
+   "radius": 0.259,
+   "name": "Crate_4"
+  },
+  {
+   "x": 4.188,
+   "z": 4.726,
+   "radius": 0.276,
+   "name": "Crate_5"
+  },
+  {
+   "x": 4.425,
+   "z": 4.863,
+   "radius": 0.276,
+   "name": "Crate_5"
+  },
+  {
+   "x": 7.968,
+   "z": 2.381,
+   "radius": 0.451,
+   "name": "Chest_3"
+  },
+  {
+   "x": 8.453,
+   "z": 2.661,
+   "radius": 0.451,
+   "name": "Chest_3"
+  },
+  {
+   "x": 6.871,
+   "z": 5.567,
+   "radius": 0.451,
+   "name": "Chest_4"
+  },
+  {
+   "x": 6.591,
+   "z": 6.052,
+   "radius": 0.451,
+   "name": "Chest_4"
+  },
+  {
+   "x": 3.048,
+   "z": -8.334,
+   "radius": 0.259,
+   "name": "Crate_6"
+  },
+  {
+   "x": 3.025,
+   "z": -8.595,
+   "radius": 0.259,
+   "name": "Crate_6"
+  },
+  {
+   "x": 3.068,
+   "z": -9.085,
+   "radius": 0.259,
+   "name": "Crate_7"
+  },
+  {
+   "x": 3.104,
+   "z": -9.344,
+   "radius": 0.259,
+   "name": "Crate_7"
+  },
+  {
+   "x": 3.185,
+   "z": -8.792,
+   "radius": 0.259,
+   "name": "Crate_8"
+  },
+  {
+   "x": 2.927,
+   "z": -8.837,
+   "radius": 0.259,
+   "name": "Crate_8"
+  },
+  {
+   "x": -9.516,
+   "z": 1.707,
+   "radius": 0.451,
+   "name": "Chest_5"
+  },
+  {
+   "x": -9.236,
+   "z": 2.192,
+   "radius": 0.451,
+   "name": "Chest_5"
+  },
+  {
+   "x": -10.194,
+   "z": 2.486,
+   "radius": 0.259,
+   "name": "Crate_9"
+  },
+  {
+   "x": -10.362,
+   "z": 2.686,
+   "radius": 0.259,
+   "name": "Crate_9"
+  },
+  {
+   "x": 8.419,
+   "z": 0.72,
+   "radius": 0.64,
+   "name": "Table_2"
+  },
+  {
+   "x": 9.135,
+   "z": 1.133,
+   "radius": 0.64,
+   "name": "Table_2"
+  },
+  {
+   "x": 8.941,
+   "z": -0.018,
+   "radius": 0.259,
+   "name": "Crate_10"
+  },
+  {
+   "x": 9.167,
+   "z": 0.113,
+   "radius": 0.259,
+   "name": "Crate_10"
+  },
+  {
+   "x": 9.509,
+   "z": 0.407,
+   "radius": 0.259,
+   "name": "Crate_11"
+  },
+  {
+   "x": 9.762,
+   "z": 0.474,
+   "radius": 0.259,
+   "name": "Crate_11"
+  }
+ ],
+ "props": [
+  {
+   "name": "Tent_A",
+   "size": [
+    8.533,
+    3.179,
+    7.681
+   ],
+   "center": [
+    -6.777,
+    1.549,
+    3.949
+   ]
+  },
+  {
+   "name": "Tent_B",
+   "size": [
+    5.172,
+    3.17,
+    6.529
+   ],
+   "center": [
+    0.0,
+    1.585,
+    -7.465
+   ]
+  },
+  {
+   "name": "Tent_C",
+   "size": [
+    8.191,
+    3.17,
+    7.675
+   ],
+   "center": [
+    6.448,
+    1.585,
+    3.709
+   ]
+  },
+  {
+   "name": "Rug_1",
+   "size": [
+    4.892,
+    0.018,
+    4.892
+   ],
+   "center": [
+    -7.152,
+    0.044,
+    4.003
+   ]
+  },
+  {
+   "name": "Mattress_1",
+   "size": [
+    2.155,
+    0.24,
+    2.316
+   ],
+   "center": [
+    -8.597,
+    0.096,
+    4.894
+   ]
+  },
+  {
+   "name": "Cushion_1",
+   "size": [
+    0.923,
+    0.464,
+    0.924
+   ],
+   "center": [
+    -7.665,
+    0.286,
+    2.904
+   ]
+  },
+  {
+   "name": "Cushion_2",
+   "size": [
+    0.904,
+    0.41,
+    0.903
+   ],
+   "center": [
+    -7.446,
+    0.258,
+    5.849
+   ]
+  },
+  {
+   "name": "Crate_1",
+   "size": [
+    0.975,
+    0.412,
+    0.939
+   ],
+   "center": [
+    -4.26,
+    0.237,
+    4.268
+   ]
+  },
+  {
+   "name": "Bed_1",
+   "size": [
+    2.019,
+    0.51,
+    0.85
+   ],
+   "center": [
+    1.196,
+    0.295,
+    -10.149
+   ]
+  },
+  {
+   "name": "Table_1",
+   "size": [
+    0.876,
+    0.759,
+    1.554
+   ],
+   "center": [
+    1.263,
+    0.393,
+    -5.971
+   ]
+  },
+  {
+   "name": "Crate_2",
+   "size": [
+    0.347,
+    0.449,
+    0.423
+   ],
+   "center": [
+    0.786,
+    0.246,
+    -6.127
+   ]
+  },
+  {
+   "name": "Crate_3",
+   "size": [
+    0.379,
+    0.449,
+    0.448
+   ],
+   "center": [
+    1.999,
+    0.246,
+    -6.127
+   ]
+  },
+  {
+   "name": "Chest_1",
+   "size": [
+    0.608,
+    0.355,
+    1.02
+   ],
+   "center": [
+    -1.922,
+    0.214,
+    -8.371
+   ]
+  },
+  {
+   "name": "Chest_2",
+   "size": [
+    1.02,
+    0.355,
+    0.608
+   ],
+   "center": [
+    1.666,
+    0.214,
+    -8.734
+   ]
+  },
+  {
+   "name": "Bed_2",
+   "size": [
+    1.607,
+    0.51,
+    2.12
+   ],
+   "center": [
+    8.188,
+    0.295,
+    6.125
+   ]
+  },
+  {
+   "name": "Crate_4",
+   "size": [
+    0.527,
+    0.449,
+    0.502
+   ],
+   "center": [
+    4.913,
+    0.246,
+    3.745
+   ]
+  },
+  {
+   "name": "Crate_5",
+   "size": [
+    0.531,
+    0.449,
+    0.514
+   ],
+   "center": [
+    4.306,
+    0.246,
+    4.795
+   ]
+  },
+  {
+   "name": "Chest_3",
+   "size": [
+    1.187,
+    0.355,
+    1.036
+   ],
+   "center": [
+    8.211,
+    0.214,
+    2.521
+   ]
+  },
+  {
+   "name": "Chest_4",
+   "size": [
+    1.036,
+    0.355,
+    1.187
+   ],
+   "center": [
+    6.731,
+    0.214,
+    5.81
+   ]
+  },
+  {
+   "name": "Crate_6",
+   "size": [
+    0.358,
+    0.449,
+    0.432
+   ],
+   "center": [
+    3.036,
+    0.224,
+    -8.465
+   ]
+  },
+  {
+   "name": "Crate_7",
+   "size": [
+    0.399,
+    0.449,
+    0.464
+   ],
+   "center": [
+    3.086,
+    0.224,
+    -9.215
+   ]
+  },
+  {
+   "name": "Crate_8",
+   "size": [
+    0.473,
+    0.449,
+    0.411
+   ],
+   "center": [
+    3.056,
+    0.673,
+    -8.815
+   ]
+  },
+  {
+   "name": "Chest_5",
+   "size": [
+    1.036,
+    0.355,
+    1.187
+   ],
+   "center": [
+    -9.376,
+    0.177,
+    1.949
+   ]
+  },
+  {
+   "name": "Crate_9",
+   "size": [
+    0.525,
+    0.449,
+    0.531
+   ],
+   "center": [
+    -10.278,
+    0.224,
+    2.586
+   ]
+  },
+  {
+   "name": "Table_2",
+   "size": [
+    1.777,
+    0.759,
+    1.527
+   ],
+   "center": [
+    8.777,
+    0.38,
+    0.927
+   ]
+  },
+  {
+   "name": "Crate_10",
+   "size": [
+    0.527,
+    0.449,
+    0.502
+   ],
+   "center": [
+    9.054,
+    0.224,
+    0.048
+   ]
+  },
+  {
+   "name": "Crate_11",
+   "size": [
+    0.492,
+    0.449,
+    0.439
+   ],
+   "center": [
+    9.635,
+    0.224,
+    0.441
+   ]
+  }
+ ],
+ "tris": 84913,
+ "notes": "Camp-local metres, glTF/three axes (+Y up), origin = fire spot at ground level. Three tents (Tent_A plank A-frame, Tent_B green canvas, Tent_C = Tent_B copy) face the fire; their front edges are 4.2 m from it, so a 3 m radius around the origin is clear. Tents are enterable: the colliders are rows of circles along the side and back walls only, so the doors facing the fire are open. Entrances are points on the rim (direction * radius) in the middle of each gap between tents; minWidth is twice the narrowest clearance from colliders along that gap centreline. Bottoms rest at y=0 (tent stakes and pole ends reach a few cm below). Flat things (rugs, ground sheet) and soft cushions have no colliders."
+}

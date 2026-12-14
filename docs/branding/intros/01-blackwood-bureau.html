@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PROJECT 112 — Intro 01: Blackwood Bureau</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0e1012;
+      --fg: #f2f0ea;
+      --muted: rgba(242, 240, 234, 0.45);
+      --line: rgba(242, 240, 234, 0.08);
+      --red: #e23d28;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 50% 48%, #14171a 0%, #0e1012 65%, #090a0c 100%);
+    }
+
+    /* Swiss architectural hairline grid */
+    .grid-lines {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .v-line, .h-line {
+      position: absolute;
+      background: var(--line);
+    }
+
+    .v-line {
+      top: 0; bottom: 0; width: 1px;
+      transform: scaleY(0);
+      transform-origin: top center;
+      animation: drawY 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .h-line {
+      left: 0; right: 0; height: 1px;
+      transform: scaleX(0);
+      transform-origin: left center;
+      animation: drawX 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .v-line:nth-child(1) { left: 20%; animation-delay: 0.05s; }
+    .v-line:nth-child(2) { left: 37.5%; animation-delay: 0.12s; }
+    .v-line:nth-child(3) { left: 62.5%; animation-delay: 0.18s; }
+    .v-line:nth-child(4) { left: 80%; animation-delay: 0.24s; }
+
+    .h-line:nth-child(5) { top: 24%; animation-delay: 0.10s; }
+    .h-line:nth-child(6) { top: 50%; animation-delay: 0.16s; }
+    .h-line:nth-child(7) { top: 76%; animation-delay: 0.22s; }
+
+    /* Registration crosshairs */
+    .crosshairs {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .ch {
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      transform: translate(-50%, -50%) scale(0.4);
+      opacity: 0;
+      animation: chIn 0.35s ease-out forwards;
+    }
+    .ch::before, .ch::after {
+      content: '';
+      position: absolute;
+      background: rgba(242, 240, 234, 0.32);
+    }
+    .ch::before { left: 5px; top: 0; width: 1px; height: 11px; }
+    .ch::after { top: 5px; left: 0; height: 1px; width: 11px; }
+
+    .ch-1 { left: 20%; top: 24%; animation-delay: 0.45s; }
+    .ch-2 { left: 80%; top: 24%; animation-delay: 0.50s; }
+    .ch-3 { left: 20%; top: 76%; animation-delay: 0.55s; }
+    .ch-4 { left: 80%; top: 76%; animation-delay: 0.60s; }
+    .ch-5 { left: 50%; top: 24%; animation-delay: 0.52s; }
+    .ch-6 { left: 50%; top: 76%; animation-delay: 0.58s; }
+
+    /* Corner clinical stamps */
+    .corner {
+      position: absolute;
+      font-family: 'Space Mono', monospace;
+      font-size: clamp(9px, 0.9vw, 12px);
+      letter-spacing: 0.16em;
+      color: var(--muted);
+      text-transform: uppercase;
+      opacity: 0;
+      animation: fadeIn 0.5s ease forwards 0.9s;
+    }
+    .c-tl { top: 28px; left: 36px; }
+    .c-tr { top: 28px; right: 36px; display: flex; align-items: center; gap: 8px; }
+    .c-bl { bottom: 28px; left: 36px; }
+    .c-br { bottom: 28px; right: 36px; font-variant-numeric: tabular-nums; }
+
+    .live-pip {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 10px var(--red);
+      animation: blink 1.8s ease-in-out infinite;
+    }
+
+    /* Main lockup */
+    .lockup {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 2;
+    }
+
+    .word-project {
+      font-size: clamp(14px, 2.1vw, 28px);
+      font-weight: 700;
+      letter-spacing: 0.58em;
+      padding-left: 0.58em;
+      color: var(--fg);
+      opacity: 0;
+      transform: translateY(10px);
+      animation: projectReveal 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards 0.45s;
+      margin-bottom: clamp(4px, 0.7vw, 10px);
+    }
+
+    /* Split stencil 112 matching Logo 01 */
+    .num-wrap {
+      position: relative;
+      display: inline-block;
+      line-height: 0.86;
+    }
+
+    .num-layer {
+      font-size: clamp(82px, 15.5vw, 200px);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      color: var(--fg);
+      display: block;
+      position: relative;
+    }
+
+    .num-top {
+      clip-path: inset(0 0 49.5% 0);
+      transform: translateX(-28px);
+      opacity: 0;
+      animation: splitInTop 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards 0.62s;
+    }
+
+    .num-bot {
+      position: absolute;
+      inset: 0;
+      clip-path: inset(53.5% 0 0 0);
+      transform: translateX(28px);
+      opacity: 0;
+      animation: splitInBot 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards 0.62s;
+    }
+
+    /* Redaction sweep bar */
+    .redact-bar {
+      position: absolute;
+      inset: -4% -6%;
+      background: var(--fg);
+      transform: scaleX(0);
+      transform-origin: left center;
+      animation: redactSweep 0.65s cubic-bezier(0.77, 0, 0.175, 1) forwards 0.32s;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    /* Red aviation beacon dot */
+    .beacon {
+      position: absolute;
+      top: 4%;
+      right: -13%;
+      width: clamp(14px, 2vw, 24px);
+      height: clamp(14px, 2vw, 24px);
+      border-radius: 50%;
+      background: var(--red);
+      opacity: 0;
+      transform: scale(0);
+      box-shadow: 0 0 22px rgba(226, 61, 40, 0.75), 0 0 54px rgba(226, 61, 40, 0.35);
+      animation: beaconIgnite 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards 1.18s,
+                 beaconPulse 2.4s ease-in-out infinite 1.7s;
+    }
+
+    .beacon::after {
+      content: '';
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      border: 1px solid rgba(226, 61, 40, 0.55);
+      opacity: 0;
+      animation: beaconRing 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite 1.7s;
+    }
+
+    .sector {
+      margin-top: clamp(14px, 2vw, 26px);
+      font-family: 'Space Mono', monospace;
+      font-size: clamp(10px, 1.05vw, 14px);
+      letter-spacing: 0.28em;
+      padding-left: 0.28em;
+      color: rgba(242, 240, 234, 0.72);
+      opacity: 0;
+      animation: fadeIn 0.6s ease forwards 1.35s;
+    }
+
+    /* Clinical bottom progress strip */
+    .boot-bar {
+      position: absolute;
+      bottom: 11%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(460px, 72vw);
+      opacity: 0;
+      animation: fadeIn 0.5s ease forwards 1.45s;
+    }
+
+    .boot-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'Space Mono', monospace;
+      font-size: clamp(9px, 0.85vw, 11px);
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .boot-track {
+      width: 100%;
+      height: 2px;
+      background: rgba(242, 240, 234, 0.14);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .boot-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--red);
+      box-shadow: 0 0 12px rgba(226, 61, 40, 0.8);
+      transition: width 0.12s linear;
+    }
+
+    @keyframes drawY { to { transform: scaleY(1); } }
+    @keyframes drawX { to { transform: scaleX(1); } }
+    @keyframes chIn { to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+    @keyframes fadeIn { to { opacity: 1; } }
+
+    @keyframes projectReveal {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes splitInTop {
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes splitInBot {
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes redactSweep {
+      0% { transform: scaleX(0); transform-origin: left center; }
+      45% { transform: scaleX(1); transform-origin: left center; }
+      55% { transform: scaleX(1); transform-origin: right center; }
+      100% { transform: scaleX(0); transform-origin: right center; }
+    }
+
+    @keyframes beaconIgnite {
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes beaconPulse {
+      0%, 100% { box-shadow: 0 0 18px rgba(226, 61, 40, 0.7), 0 0 42px rgba(226, 61, 40, 0.28); }
+      50% { box-shadow: 0 0 28px rgba(226, 61, 40, 0.95), 0 0 68px rgba(226, 61, 40, 0.5); }
+    }
+
+    @keyframes beaconRing {
+      0% { transform: scale(0.75); opacity: 0.7; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="grid-lines">
+      <div class="v-line"></div>
+      <div class="v-line"></div>
+      <div class="v-line"></div>
+      <div class="v-line"></div>
+      <div class="h-line"></div>
+      <div class="h-line"></div>
+      <div class="h-line"></div>
+    </div>
+
+    <div class="crosshairs">
+      <div class="ch ch-1"></div>
+      <div class="ch ch-2"></div>
+      <div class="ch ch-3"></div>
+      <div class="ch ch-4"></div>
+      <div class="ch ch-5"></div>
+      <div class="ch ch-6"></div>
+    </div>
+
+    <div class="corner c-tl">BLACKWOOD BUREAU // FILE 112</div>
+    <div class="corner c-tr"><span class="live-pip"></span>BEACON ACTIVE</div>
+    <div class="corner c-bl">BUILD 0.1.4 // RUN SEED: 112-409</div>
+    <div class="corner c-br" id="coords">47.6205°N 122.3493°W</div>
+
+    <div class="lockup">
+      <div class="word-project">PROJECT</div>
+      <div class="num-wrap">
+        <div class="redact-bar"></div>
+        <span class="num-layer num-top">112</span>
+        <span class="num-layer num-bot" aria-hidden="true">112</span>
+        <div class="beacon"></div>
+      </div>
+      <div class="sector">SECTOR 04 // CONTAINMENT</div>
+    </div>
+
+    <div class="boot-bar">
+      <div class="boot-meta">
+        <span id="status-text">INITIALIZING CONTAINMENT GRID</span>
+        <span id="pct-text">000%</span>
+      </div>
+      <div class="boot-track">
+        <div class="boot-fill" id="boot-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const phases = [
+      [0, 'INITIALIZING CONTAINMENT GRID'],
+      [24, 'MOUNTING BLACKWOOD TERRAIN'],
+      [52, 'SYNCING WATCHTOWER BEACON'],
+      [79, 'VERIFYING RUN SEED 112-409'],
+      [100, 'CONTAINMENT READY']
+    ];
+    const fill = document.getElementById('boot-fill');
+    const pctEl = document.getElementById('pct-text');
+    const statusEl = document.getElementById('status-text');
+
+    let start = null;
+    const delay = 1450;
+    const duration = 2600;
+
+    function tick(ts) {
+      if (!start) start = ts;
+      const elapsed = ts - start;
+      if (elapsed < delay) {
+        requestAnimationFrame(tick);
+        return;
+      }
+      const p = Math.min(1, (elapsed - delay) / duration);
+      // Slight stepped military telemetry easing
+      const eased = p < 0.85 ? Math.pow(p / 0.85, 0.85) * 0.92 : 0.92 + ((p - 0.85) / 0.15) * 0.08;
+      const pct = Math.round(eased * 100);
+      fill.style.width = pct + '%';
+      pctEl.textContent = String(pct).padStart(3, '0') + '%';
+      for (let i = phases.length - 1; i >= 0; i--) {
+        if (pct >= phases[i][0]) {
+          statusEl.textContent = phases[i][1];
+          break;
+        }
+      }
+      if (p < 1) {
+        requestAnimationFrame(tick);
+      } else {
+        window.parent?.postMessage({ type: 'intro-complete', id: 1 }, '*');
+      }
+    }
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

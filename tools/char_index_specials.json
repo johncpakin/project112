@@ -1,0 +1,23 @@
+[
+  {
+    "id": "hooded_woman", "file": "models/characters/hooded_woman.glb", "role": "apparition",
+    "name": "Terrifying hooded horror woman", "author": "PurplePoint", "source": "Sketchfab",
+    "licence": "CC-BY-4.0", "commercialOk": true, "height": 1.75,
+    "loops": {"run": true, "idle": true, "stare": false, "glide": true, "lunge": false},
+    "hitbox": {"headBone": "Head", "headRadius": 0.12, "headCentre": "Head + 0.42 x (HeadTop_End - Head), rest [-0.027, 1.63, 0.02]",
+               "torsoRadius": 0.16, "torsoBones": ["Hips", "Spine", "Spine1", "Spine2", "Neck"],
+               "skirtCapsule": {"from": "Hips", "to": "floor below Hips", "radius": 0.24},
+               "notes": "Estimates from the rest-pose mesh, not verified in the engine. Legs are hidden under the dress: use a skirt capsule instead of leg proxies. Arm bones exist and are weighted (standard arm capsules work)."},
+    "notes": "Special 'apparition' (owner: 'one of the demonic possessed ones ... out in the forest and warp around'). 19,990 tris (meshopt from 39,986), 23 bones (Mixamo-style names), 1 opaque material. run = her own RunFast, in place; natural speed estimated 6.9 m/s from stride (the source clip has no root travel). idle / stare (one-shot, ends held) / glide (floating approach, engine moves the root) / lunge (hitTime 0.467 s, reach 1.06 m) authored procedurally. Needs engine behaviour: stand-and-stare, warp/teleport, glide approach, lunge."
+  },
+  {
+    "id": "soldier_mutation", "file": "models/characters/soldier_mutation.glb", "role": "encounter",
+    "name": "Zombie soldier mutation", "author": "LostBoyz2078", "source": "Sketchfab",
+    "licence": "CC-BY-NC-4.0", "commercialOk": false, "height": 1.8,
+    "loops": {"survivor_idle": true, "idle": true, "walk": true, "run": true, "mutate_full": false},
+    "hitbox": {"headBone": "b_Head", "headRadius": 0.122, "headCenterInHeadBoneLocal": [0.037, 0.092, 0.0],
+               "torsoCapsule": {"from": "b_Hips", "to": "b_Neck", "radius": 0.212},
+               "notes": "Measured from rest-pose vertices (head: dominant-weight > 0.5 vertices). Bone names are NOT Mixamo (b_ prefix): the engine's PROXY_BONES / canonicalBoneName need an alias map (b_LeftArm -> LeftArm, b_LeftLegUpper -> LeftUpLeg, b_LeftAnkle -> LeftFoot, b_Spine2 -> Spine2, ...). Tentacles: no hit proxies (cosmetic)."},
+    "notes": "NON-COMMERCIAL licence: cannot ship in a commercial build. Encounter / mini-boss (owner: 'a soldier with worms coming out of him ... a cool guy to come up on at some sort of campsite'). 21,417 tris, 124 bones incl. 8 six-joint tentacle chains and face bones, 7 materials. Own 6 s clip kept as mutate_full and split: convulse 0-3 s (doubles over, clutches himself), burst 3-6 s (arms flung wide, head thrown back, writhing); plus authored survivor_idle (worms hidden, tentacle scale 0.02) and mutate (worms erupt 0.5-1.5 s, then the full 6 s). Retargeted zombie set for the fight: idle, walk 0.321 m/s, run 2.911 m/s, attack (hit 1.067 s, reach 0.90 m), attack_2 (hit 1.467 s, reach 0.70 m), scream, death, dying; tentacles keep writhing (own clip layered on). Node names 'NNNN_EDF_zombie_SK' hint the mesh may come from another product: check provenance before any release."
+  }
+]

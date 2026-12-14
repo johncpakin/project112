@@ -1,0 +1,422 @@
+{
+  "version": 1,
+  "id": "demon-possession",
+  "name": "Demon Possession",
+  "gameType": "boss",
+  "color": "#b0504a",
+  "notes": "Several voices in one mouth: the host, the thing speaking through them, and something far below.",
+  "macros": {
+    "size": 0,
+    "humanity": 1,
+    "aggression": 0,
+    "demonic": 0,
+    "decay": 0,
+    "instability": 0,
+    "wetness": 0,
+    "multiplicity": 0
+  },
+  "layers": [
+    {
+      "id": "labuu02rc",
+      "name": "Host",
+      "color": "#d9a45b",
+      "source": "take",
+      "follow": 0,
+      "loop": false,
+      "gainDb": -5,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "delayMs": 0,
+      "chain": [
+        {
+          "id": "sabuu03y3",
+          "type": "formant",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "shift": -1.5
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "sabuu04pd",
+          "type": "distortion",
+          "on": true,
+          "mix": 0.3,
+          "params": {
+            "drive": 9,
+            "type": "hard",
+            "tone": 4500,
+            "output": -2
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "sabuu05qn",
+          "type": "filter",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "type": "highpass",
+            "freq": 180,
+            "q": 0.7,
+            "slope": "12"
+          },
+          "sidechain": null,
+          "mods": []
+        }
+      ]
+    },
+    {
+      "id": "labuu06i1",
+      "name": "The Demon (−7)",
+      "color": "#6fc7b8",
+      "source": "take",
+      "follow": 0,
+      "loop": false,
+      "gainDb": 0,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "delayMs": 0,
+      "chain": [
+        {
+          "id": "sabuu07fa",
+          "type": "pitch",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "semitones": -7,
+            "lock": true
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "sabuu08qp",
+          "type": "formant",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "shift": -5
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "sabuu09hf",
+          "type": "ringmod",
+          "on": true,
+          "mix": 0.35,
+          "params": {
+            "freq": 40,
+            "shape": "sine",
+            "drift": 0.15
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "sabuu0amh",
+          "type": "distortion",
+          "on": true,
+          "mix": 0.35,
+          "params": {
+            "drive": 10,
+            "type": "hard",
+            "tone": 3800,
+            "output": -2
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "sabuu0b1x",
+          "type": "chorus",
+          "on": true,
+          "mix": 0.4,
+          "params": {
+            "rate": 0.5,
+            "depth": 5,
+            "voices": 3,
+            "spread": 0.8
+          },
+          "sidechain": null,
+          "mods": []
+        }
+      ]
+    },
+    {
+      "id": "labuu0cxl",
+      "name": "The Pit (−12)",
+      "color": "#9d8cf0",
+      "source": "take",
+      "follow": 0,
+      "loop": false,
+      "gainDb": -3,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "delayMs": 15,
+      "chain": [
+        {
+          "id": "sabuu0dal",
+          "type": "pitch",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "semitones": -12,
+            "lock": true
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "sabuu0edh",
+          "type": "formant",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "shift": -5
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "sabuu0fzl",
+          "type": "ringmod",
+          "on": true,
+          "mix": 0.25,
+          "params": {
+            "freq": 40,
+            "shape": "sine",
+            "drift": 0
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "sabuu0gc3",
+          "type": "saturation",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "drive": 9,
+            "warmth": 0.8
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "sabuu0hzr",
+          "type": "filter",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "type": "lowpass",
+            "freq": 2600,
+            "q": 0.7,
+            "slope": "12"
+          },
+          "sidechain": null,
+          "mods": []
+        }
+      ]
+    },
+    {
+      "id": "labuu0i8r",
+      "name": "Shriek (+3)",
+      "color": "#e0796b",
+      "source": "take",
+      "follow": 0,
+      "loop": false,
+      "gainDb": -5,
+      "pan": -0.25,
+      "mute": false,
+      "solo": false,
+      "delayMs": 28,
+      "chain": [
+        {
+          "id": "sabuu0jgw",
+          "type": "pitch",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "semitones": 3,
+            "lock": true
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "sabuu0k29",
+          "type": "formant",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "shift": -5
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "sabuu0lzy",
+          "type": "ringmod",
+          "on": true,
+          "mix": 0.3,
+          "params": {
+            "freq": 80,
+            "shape": "tri",
+            "drift": 0.3
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "sabuu0m2o",
+          "type": "filter",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "type": "highpass",
+            "freq": 600,
+            "q": 0.7,
+            "slope": "12"
+          },
+          "sidechain": null,
+          "mods": []
+        }
+      ]
+    }
+  ],
+  "master": {
+    "chain": [
+      {
+        "id": "sabuu0no0",
+        "type": "compressor",
+        "on": true,
+        "mix": 1,
+        "params": {
+          "threshold": -20,
+          "ratio": 3,
+          "attack": 10,
+          "release": 160,
+          "makeup": 3
+        },
+        "sidechain": null,
+        "mods": []
+      },
+      {
+        "id": "sabuu0oea",
+        "type": "reverb",
+        "on": true,
+        "mix": 0.18,
+        "params": {
+          "character": "crypt",
+          "size": 0.55,
+          "decay": 1.6,
+          "damping": 0.65,
+          "predelay": 12
+        },
+        "sidechain": null,
+        "mods": []
+      }
+    ],
+    "gainDb": 0,
+    "trim": true,
+    "trimDb": -55,
+    "fadeInMs": 2,
+    "fadeOutMs": 40,
+    "normalize": "peak",
+    "targetDb": -1,
+    "mono": true,
+    "clean": true,
+    "cleanDb": -42
+  },
+  "takes": [
+    {
+      "id": "mfff5n1jrj",
+      "name": "Take 1",
+      "category": "idle",
+      "kind": "voice",
+      "file": "take_1.wav",
+      "dur": 3.968
+    },
+    {
+      "id": "15z109r13e",
+      "name": "Haha you're MINE!",
+      "category": "chase",
+      "kind": "voice",
+      "file": "take_2.wav",
+      "dur": 6.741
+    },
+    {
+      "id": "1ejwmh51sc",
+      "name": "we have been waiting",
+      "category": "alert",
+      "kind": "voice",
+      "file": "take_3.wav",
+      "dur": 3.243
+    },
+    {
+      "id": "1oh8mi0wr8",
+      "name": "Take 4",
+      "category": "idle",
+      "kind": "voice",
+      "file": "take_4.wav",
+      "dur": 2.603
+    },
+    {
+      "id": "qtac0zfser",
+      "name": "Take 5",
+      "category": "idle",
+      "kind": "voice",
+      "file": "take_5.wav",
+      "dur": 2.603
+    },
+    {
+      "id": "1pdu4vpxkm",
+      "name": "Take 6",
+      "category": "idle",
+      "kind": "voice",
+      "file": "take_6.wav",
+      "dur": 1.28
+    },
+    {
+      "id": "1lwqvyz1vi",
+      "name": "Take 7",
+      "category": "idle",
+      "kind": "voice",
+      "file": "take_7.wav",
+      "dur": 1.237
+    },
+    {
+      "id": "1xio9prewu",
+      "name": "screech alert",
+      "category": "alert",
+      "kind": "voice",
+      "file": "take_8.wav",
+      "dur": 2.176
+    },
+    {
+      "id": "rx4a2dsarm",
+      "name": "Take 9",
+      "category": "idle",
+      "kind": "voice",
+      "file": "take_9.wav",
+      "dur": 2.219
+    },
+    {
+      "id": "udcc6l19ae",
+      "name": "Take 10",
+      "category": "idle",
+      "kind": "voice",
+      "file": "take_10.wav",
+      "dur": 2.261
+    }
+  ],
+  "activeTakeId": "udcc6l19ae"
+}

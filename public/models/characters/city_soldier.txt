@@ -1,0 +1,8 @@
+“City Soldier (outdated)” by buh (https://sketchfab.com/buh-late)
+https://sketchfab.com/3d-models/city-soldier-outdated-636b5a7c7e0c400abda269ba382f3252
+Licensed under Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+Adapted for this game. The held prop and idle animation were removed.
+The remaining meshes were combined, the skeleton simplified, and the
+textures repacked into a single WebP atlas. Motion is procedural.

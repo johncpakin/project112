@@ -1,0 +1,1 @@
+For Zombie Forest, follow [the shared project instructions](../AGENTS.md). Read the latest [patch notes](../CHANGELOG.md) and append a dated entry there before finishing any project changes. Use the template in AGENTS.md and validate with `node tools/patch-notes.mjs --check`.

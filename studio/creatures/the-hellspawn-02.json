@@ -1,0 +1,269 @@
+{
+  "version": 1,
+  "id": "the-hellspawn-02",
+  "name": "The Hellspawn",
+  "gameType": "boss",
+  "color": "#d0613a",
+  "notes": "Furnace-throated and inhuman: a vocoded roar under a huge low voice, echoing downwards in pitch.",
+  "macros": {
+    "size": 0,
+    "humanity": 1,
+    "aggression": 0.53,
+    "demonic": 0.03,
+    "decay": 0,
+    "instability": 0.01,
+    "wetness": 0,
+    "multiplicity": 0.08
+  },
+  "layers": [
+    {
+      "id": "lrtpx2agn",
+      "name": "Infernal",
+      "color": "#d9a45b",
+      "source": "take",
+      "follow": 0,
+      "loop": false,
+      "gainDb": 0,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "delayMs": 0,
+      "chain": [
+        {
+          "id": "srtpx2bjq",
+          "type": "pitch",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "semitones": -9,
+            "lock": true
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "srtpx2cq2",
+          "type": "formant",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "shift": -6
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "srtpx2ds3",
+          "type": "ringmod",
+          "on": true,
+          "mix": 0.3,
+          "params": {
+            "freq": 55,
+            "shape": "sine",
+            "drift": 0.2
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "srtpx2ecc",
+          "type": "overdrive",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "drive": 14,
+            "tone": 0.45,
+            "asym": 0.5
+          },
+          "sidechain": null,
+          "mods": []
+        }
+      ]
+    },
+    {
+      "id": "lrtpx2fx9",
+      "name": "Furnace",
+      "color": "#6fc7b8",
+      "source": "take",
+      "follow": 0,
+      "loop": false,
+      "gainDb": -5,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "delayMs": 0,
+      "chain": [
+        {
+          "id": "srtpx2gtw",
+          "type": "vocoder",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "carrier": "saw",
+            "pitch": 55,
+            "bands": 28,
+            "shift": -3,
+            "breath": 0.3
+          },
+          "sidechain": null,
+          "mods": [
+            {
+              "param": "pitch",
+              "source": "env",
+              "depth": 0.06,
+              "attack": 30,
+              "release": 300
+            },
+            {
+              "param": "pitch",
+              "source": "rand",
+              "rate": 4,
+              "depth": 0.012
+            }
+          ]
+        },
+        {
+          "id": "srtpx2hdt",
+          "type": "saturation",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "drive": 12,
+            "warmth": 0.6
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "srtpx2im6",
+          "type": "filter",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "type": "lowpass",
+            "freq": 4500,
+            "q": 0.8,
+            "slope": "12"
+          },
+          "sidechain": null,
+          "mods": []
+        }
+      ]
+    },
+    {
+      "id": "lrtpx2j0k",
+      "name": "Falling Echo",
+      "color": "#9d8cf0",
+      "source": "take",
+      "follow": 0,
+      "loop": false,
+      "gainDb": -10,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "delayMs": 0,
+      "chain": [
+        {
+          "id": "srtpx2ksi",
+          "type": "filter",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "type": "highpass",
+            "freq": 400,
+            "q": 0.7,
+            "slope": "12"
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "srtpx2l3w",
+          "type": "pitchDelay",
+          "on": true,
+          "mix": 0.7,
+          "params": {
+            "timeMs": 210,
+            "feedback": 0.5,
+            "semitones": -3,
+            "tone": 3500
+          },
+          "sidechain": null,
+          "mods": []
+        }
+      ]
+    }
+  ],
+  "master": {
+    "chain": [
+      {
+        "id": "srtpx2mms",
+        "type": "eq",
+        "on": true,
+        "mix": 1,
+        "params": {
+          "lowGain": 3,
+          "lowFreq": 90,
+          "midGain": 1.5,
+          "midFreq": 1800,
+          "midQ": 1,
+          "highGain": -2,
+          "highFreq": 6000
+        },
+        "sidechain": null,
+        "mods": []
+      },
+      {
+        "id": "srtpx2nnl",
+        "type": "compressor",
+        "on": true,
+        "mix": 1,
+        "params": {
+          "threshold": -20,
+          "ratio": 4,
+          "attack": 8,
+          "release": 140,
+          "makeup": 4
+        },
+        "sidechain": null,
+        "mods": []
+      },
+      {
+        "id": "srtpx2ot8",
+        "type": "reverb",
+        "on": true,
+        "mix": 0.2,
+        "params": {
+          "character": "crypt",
+          "size": 0.7,
+          "decay": 2.2,
+          "damping": 0.8,
+          "predelay": 15
+        },
+        "sidechain": null,
+        "mods": []
+      }
+    ],
+    "gainDb": 0,
+    "trim": true,
+    "trimDb": -55,
+    "fadeInMs": 2,
+    "fadeOutMs": 40,
+    "normalize": "peak",
+    "targetDb": -1,
+    "mono": true,
+    "clean": true,
+    "cleanDb": -42
+  },
+  "takes": [
+    {
+      "id": "18gpp9lheu",
+      "name": "wilhelm scream",
+      "category": "death",
+      "kind": "voice",
+      "file": "take_1.wav",
+      "dur": 2.048
+    }
+  ],
+  "activeTakeId": "18gpp9lheu"
+}

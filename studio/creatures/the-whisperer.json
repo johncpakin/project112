@@ -1,0 +1,298 @@
+{
+  "version": 1,
+  "id": "the-whisperer",
+  "name": "The Whisperer",
+  "gameType": "crawler",
+  "color": "#7fb2e5",
+  "notes": "No voice left, only breath: stretched whispers that swell in before the sound arrives.",
+  "macros": {
+    "size": 0,
+    "humanity": 1,
+    "aggression": 0,
+    "demonic": 0,
+    "decay": 0,
+    "instability": 0,
+    "wetness": 0,
+    "multiplicity": 0
+  },
+  "layers": [
+    {
+      "id": "l9wzb0jf3",
+      "name": "Whisper",
+      "color": "#d9a45b",
+      "source": "take",
+      "follow": 0,
+      "loop": false,
+      "gainDb": 0,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "delayMs": 0,
+      "chain": [
+        {
+          "id": "s9wzb0k7i",
+          "type": "formant",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "shift": -4
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "s9wzb0lmz",
+          "type": "spectral",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "smear": 0.25,
+            "scale": 1,
+            "gate": 0,
+            "whisper": 0.92
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "s9wzb0md1",
+          "type": "filter",
+          "on": true,
+          "mix": 0.75,
+          "params": {
+            "type": "bandpass",
+            "freq": 2200,
+            "q": 0.7,
+            "slope": "12"
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "s9wzb0njl",
+          "type": "chorus",
+          "on": true,
+          "mix": 0.5,
+          "params": {
+            "rate": 0.3,
+            "depth": 6,
+            "voices": 4,
+            "spread": 0.9
+          },
+          "sidechain": null,
+          "mods": []
+        }
+      ]
+    },
+    {
+      "id": "l9wzb0ofr",
+      "name": "Drawn Out",
+      "color": "#6fc7b8",
+      "source": "take",
+      "follow": 0,
+      "loop": false,
+      "gainDb": -5,
+      "pan": 0.2,
+      "mute": false,
+      "solo": false,
+      "delayMs": 0,
+      "chain": [
+        {
+          "id": "s9wzb0po8",
+          "type": "granular",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "grainMs": 90,
+            "density": 3,
+            "jitter": 0.4,
+            "pitchSpread": 0.5,
+            "stretch": 1.35,
+            "reverseProb": 0.15
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "s9wzb0qc6",
+          "type": "formant",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "shift": -4
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "s9wzb0rbv",
+          "type": "spectral",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "smear": 0.5,
+            "scale": 1,
+            "gate": 0,
+            "whisper": 0.6
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "s9wzb0s5w",
+          "type": "filter",
+          "on": true,
+          "mix": 0.8,
+          "params": {
+            "type": "bandpass",
+            "freq": 1500,
+            "q": 0.6,
+            "slope": "12"
+          },
+          "sidechain": null,
+          "mods": []
+        }
+      ]
+    },
+    {
+      "id": "l9wzb0txh",
+      "name": "Undertone",
+      "color": "#9d8cf0",
+      "source": "take",
+      "follow": 0,
+      "loop": false,
+      "gainDb": -15,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "delayMs": 30,
+      "chain": [
+        {
+          "id": "s9wzb0u8b",
+          "type": "pitch",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "semitones": -12,
+            "lock": true
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "s9wzb0vg8",
+          "type": "spectral",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "smear": 0.6,
+            "scale": 1,
+            "gate": 0,
+            "whisper": 0.5
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "s9wzb0w6l",
+          "type": "filter",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "type": "lowpass",
+            "freq": 1200,
+            "q": 0.7,
+            "slope": "12"
+          },
+          "sidechain": null,
+          "mods": []
+        }
+      ]
+    }
+  ],
+  "master": {
+    "chain": [
+      {
+        "id": "s9wzb0xhr",
+        "type": "reverseReverb",
+        "on": true,
+        "mix": 1,
+        "params": {
+          "decay": 0.6,
+          "size": 0.6,
+          "damping": 0.4
+        },
+        "sidechain": null,
+        "mods": []
+      },
+      {
+        "id": "s9wzb0ys1",
+        "type": "compressor",
+        "on": true,
+        "mix": 1,
+        "params": {
+          "threshold": -24,
+          "ratio": 3,
+          "attack": 15,
+          "release": 200,
+          "makeup": 5
+        },
+        "sidechain": null,
+        "mods": []
+      }
+    ],
+    "gainDb": 0,
+    "trim": true,
+    "trimDb": -55,
+    "fadeInMs": 20,
+    "fadeOutMs": 120,
+    "normalize": "peak",
+    "targetDb": -1,
+    "mono": true,
+    "clean": true,
+    "cleanDb": -42
+  },
+  "takes": [
+    {
+      "id": "1j7dzbx1i9",
+      "name": "Take 1",
+      "category": "idle",
+      "kind": "voice",
+      "file": "take_1.wav",
+      "dur": 4.523
+    },
+    {
+      "id": "1ozpam0prx",
+      "name": "Take 2",
+      "category": "idle",
+      "kind": "voice",
+      "file": "take_2.wav",
+      "dur": 4.608
+    },
+    {
+      "id": "19mapg34wy",
+      "name": "Take 3",
+      "category": "idle",
+      "kind": "voice",
+      "file": "take_3.wav",
+      "dur": 2.133
+    },
+    {
+      "id": "1us43lnzkg",
+      "name": "Creepy Whisper",
+      "category": "breath",
+      "kind": "voice",
+      "file": "take_4.wav",
+      "dur": 2.517
+    },
+    {
+      "id": "5k7r0l1os5",
+      "name": "Take 5",
+      "category": "idle",
+      "kind": "voice",
+      "file": "take_5.wav",
+      "dur": 2.603
+    }
+  ],
+  "activeTakeId": "5k7r0l1os5"
+}

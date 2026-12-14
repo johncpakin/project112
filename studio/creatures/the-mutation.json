@@ -1,0 +1,293 @@
+{
+  "version": 1,
+  "id": "the-mutation",
+  "name": "The Mutation",
+  "gameType": "runner",
+  "color": "#c46ab5",
+  "notes": "A body that cannot decide what it is: pitch lurching at random, spliced and smeared out of tune.",
+  "macros": {
+    "size": 0,
+    "humanity": 1,
+    "aggression": 0,
+    "demonic": 0,
+    "decay": 0,
+    "instability": 0,
+    "wetness": 0,
+    "multiplicity": 0
+  },
+  "layers": [
+    {
+      "id": "laxto3a2j",
+      "name": "Flesh",
+      "color": "#d9a45b",
+      "source": "take",
+      "follow": 0,
+      "loop": false,
+      "gainDb": 0,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "delayMs": 0,
+      "chain": [
+        {
+          "id": "saxto3bov",
+          "type": "pitch",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "semitones": -2,
+            "lock": true
+          },
+          "sidechain": null,
+          "mods": [
+            {
+              "param": "semitones",
+              "source": "rand",
+              "rate": 3,
+              "depth": 0.12
+            }
+          ]
+        },
+        {
+          "id": "saxto3cs5",
+          "type": "freqshift",
+          "on": true,
+          "mix": 0.6,
+          "params": {
+            "hz": -60,
+            "feedback": 0.3
+          },
+          "sidechain": null,
+          "mods": [
+            {
+              "param": "hz",
+              "source": "lfo",
+              "shape": "sine",
+              "rate": 0.4,
+              "depth": 0.03
+            }
+          ]
+        },
+        {
+          "id": "saxto3dtp",
+          "type": "flanger",
+          "on": true,
+          "mix": 0.6,
+          "params": {
+            "rate": 0.35,
+            "depth": 4,
+            "feedback": 0.75,
+            "base": 1.2
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "saxto3eki",
+          "type": "distortion",
+          "on": true,
+          "mix": 0.6,
+          "params": {
+            "drive": 16,
+            "type": "fold",
+            "tone": 4000,
+            "output": -3
+          },
+          "sidechain": null,
+          "mods": []
+        }
+      ]
+    },
+    {
+      "id": "laxto3f5j",
+      "name": "Splice",
+      "color": "#6fc7b8",
+      "source": "take",
+      "follow": 0,
+      "loop": false,
+      "gainDb": -5,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "delayMs": 10,
+      "chain": [
+        {
+          "id": "saxto3guk",
+          "type": "granular",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "grainMs": 70,
+            "density": 2.5,
+            "jitter": 0.6,
+            "pitchSpread": 7,
+            "stretch": 1.1,
+            "reverseProb": 0.35
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "saxto3hgh",
+          "type": "freqshift",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "hz": 140,
+            "feedback": 0.2
+          },
+          "sidechain": null,
+          "mods": [
+            {
+              "param": "hz",
+              "source": "rand",
+              "rate": 1.5,
+              "depth": 0.06
+            }
+          ]
+        },
+        {
+          "id": "saxto3iad",
+          "type": "filter",
+          "on": true,
+          "mix": 0.7,
+          "params": {
+            "type": "bandpass",
+            "freq": 1400,
+            "q": 1.5,
+            "slope": "12"
+          },
+          "sidechain": null,
+          "mods": [
+            {
+              "param": "freq",
+              "source": "rand",
+              "rate": 2.2,
+              "depth": 0.16
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "laxto3jk8",
+      "name": "Growth",
+      "color": "#9d8cf0",
+      "source": "take",
+      "follow": 0,
+      "loop": false,
+      "gainDb": -8,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "delayMs": 0,
+      "chain": [
+        {
+          "id": "saxto3kwk",
+          "type": "pitch",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "semitones": -10,
+            "lock": false
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "saxto3lso",
+          "type": "drift",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "amount": 200,
+            "speed": 2
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "saxto3m38",
+          "type": "saturation",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "drive": 12,
+            "warmth": 0.7
+          },
+          "sidechain": null,
+          "mods": []
+        },
+        {
+          "id": "saxto3n9e",
+          "type": "filter",
+          "on": true,
+          "mix": 1,
+          "params": {
+            "type": "lowpass",
+            "freq": 1800,
+            "q": 0.9,
+            "slope": "12"
+          },
+          "sidechain": null,
+          "mods": []
+        }
+      ]
+    }
+  ],
+  "master": {
+    "chain": [
+      {
+        "id": "saxto3ocu",
+        "type": "compressor",
+        "on": true,
+        "mix": 1,
+        "params": {
+          "threshold": -20,
+          "ratio": 4,
+          "attack": 5,
+          "release": 110,
+          "makeup": 4
+        },
+        "sidechain": null,
+        "mods": []
+      },
+      {
+        "id": "saxto3pht",
+        "type": "reverb",
+        "on": true,
+        "mix": 0.08,
+        "params": {
+          "character": "metal",
+          "size": 0.3,
+          "decay": 0.7,
+          "damping": 0.5,
+          "predelay": 5
+        },
+        "sidechain": null,
+        "mods": []
+      }
+    ],
+    "gainDb": 0,
+    "trim": true,
+    "trimDb": -55,
+    "fadeInMs": 2,
+    "fadeOutMs": 40,
+    "normalize": "peak",
+    "targetDb": -1,
+    "mono": true,
+    "clean": true,
+    "cleanDb": -42
+  },
+  "takes": [
+    {
+      "id": "uwm4elp97t",
+      "name": "Take 1",
+      "category": "idle",
+      "kind": "voice",
+      "file": "take_1.wav",
+      "dur": 2.389
+    }
+  ],
+  "activeTakeId": "uwm4elp97t"
+}
