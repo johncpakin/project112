@@ -109,3 +109,12 @@ This log starts with the December 13, 2026 playtests. New patches go at the **bo
 - **Checks** Inspected all eight V2 mockup renders and verified the updated Brand Studio page in headless Chrome.
 - **Limits** Design mockups only; trail-lantern checkpoint guidance, refined HUD layout, and the expanded bag/keyring UI are not yet wired into `src/`.
 - **Codex** none
+
+
+## 2026-12-14 · In-game HUD & gunmetal inventory build plan for Codex
+
+- **Added** A phased [UI redesign plan & Codex handoff](docs/UI_REDESIGN_PLAN.md) locking in App Icon 01, HUD V2-02 (`Lantern-Lit Field Instrument`) with HUD V2-04 trail-lantern breadcrumb guidance, and Inventory V2-01 (`Arc Matte Gunmetal Rig`, omitting the day/time clock and top-right power icons).
+- **Files** [UI Redesign Plan](docs/UI_REDESIGN_PLAN.md), [Brand Studio](docs/brand-kit/index.html)
+- **Checks** Verified all referenced codebase hooks (`src/ui/hud.js`, `src/ui/weaponHud.js`, `src/world/trailProps.js`, `src/game/inventory.js`, `src/game/returnGate.js`, `src/net/multiplayer.js`) and validated the patch log with `node tools/patch-notes.mjs --check`.
+- **Limits** Planning and handoff package only; game UI implementation starts in the next Codex session.
+- **Codex** none
