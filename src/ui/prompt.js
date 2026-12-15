@@ -6,23 +6,23 @@
 //   p.update(dt)    (fades)          p.dispose()
 const CSS = `
 .ia-prompt { position: absolute; left: 50%; top: 62%; transform: translate(-50%, 4px); display: flex; align-items: center; gap: 12px;
-  font: 600 12px/1 ui-monospace, Menlo, monospace; letter-spacing: .2em; text-transform: uppercase; color: #d6dadc;
+  font: 500 13px/1 var(--p112-font-sans); letter-spacing: .2em; text-transform: uppercase; color: var(--silver);
   padding: 7px 16px 7px 8px; background: rgba(8,10,12,.55); border: 1px solid rgba(214,218,220,.18); border-radius: 3px;
   opacity: 0; transition: opacity .15s, transform .15s; pointer-events: none; white-space: nowrap; text-shadow: 0 0 6px rgba(0,0,0,.9); }
 .ia-prompt.is-on { opacity: 1; transform: translate(-50%, 0); }
 .ia-prompt__key { position: relative; width: 30px; height: 30px; flex: none; }
 .ia-prompt__key svg { position: absolute; inset: 0; transform: rotate(-90deg); }
-.ia-prompt__key circle { fill: none; stroke-width: 2.4; }
+.ia-prompt__key circle { fill: none; stroke-width: 2.8; }
 .ia-prompt__key .bg { stroke: rgba(214,218,220,.16); }
-.ia-prompt__key .fg { stroke: #9fe870; stroke-linecap: round; transition: stroke .2s; }
-.ia-prompt__key b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; color: #9fe870; letter-spacing: 0; }
+.ia-prompt__key .fg { stroke: var(--amber); stroke-linecap: round; transition: stroke .2s; }
+.ia-prompt__key b { position: absolute; inset: 7px; display: grid; place-items: center; font: 500 11px/1 var(--mono); border: 1px solid #d6dadc80; color: var(--silver); letter-spacing: 0; }
 .ia-prompt__hold { font-size: 9px; opacity: .55; margin-right: -4px; }
 .ia-prompt.is-muted { color: rgba(214,218,220,.6); }
 .ia-prompt.is-muted .ia-prompt__key b { color: rgba(214,218,220,.5); }
 .ia-prompt.is-muted .ia-prompt__key .fg { stroke: rgba(214,218,220,.3); }
-.ia-prompt.is-warn { color: #e8b35a; border-color: rgba(232,179,90,.35); }
-.ia-prompt.is-warn .ia-prompt__key b { color: #e8b35a; }
-.ia-prompt.is-warn .ia-prompt__key .fg { stroke: #e8b35a; }
+.ia-prompt.is-warn { color: var(--amber); border-color: rgba(232,179,90,.35); }
+.ia-prompt.is-warn .ia-prompt__key b { color: var(--amber); }
+.ia-prompt.is-warn .ia-prompt__key .fg { stroke: var(--amber); }
 .ia-prompt.is-holding .ia-prompt__key b { color: #fff; }
 `;
 

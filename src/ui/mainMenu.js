@@ -13,11 +13,11 @@ import * as THREE from 'three';
 import { routes } from '../world/routes.js';
 import { renderLobby } from './lobby.js';
 
-const VERSION = 'v0.1.4';
+export const VERSION = 'v0.1.4';
 
 // Inline SVG title lockup: razor-sharp Didone "112" with restrained arterial blood splatter
 // masked cleanly to the silver numerals plus a few fine escaping spray droplets.
-function buildTitleSVG(uid) {
+export function buildTitleSVG(uid) {
   return `
   <svg class="cm-title-svg" viewBox="0 0 430 258" role="img" aria-label="PROJECT 112">
     <defs>
@@ -871,7 +871,8 @@ export function createMainMenu(ctx) {
       closeDrawer();
       return;
     }
-    // Unlocked
+    // The pack deliberately frees the mouse for dragging.
+    if (ctx.inventory?.open) return;
     if (bypassMenu || (player.isDead && !inSquad) || mode === 'boot' || mode === 'title') return;
     if (hasStartedRun) showPauseMenu();
   });
@@ -976,6 +977,7 @@ export function createMainMenu(ctx) {
   return {
     get active() { return mode === 'title' || mode === 'pause' || mode === 'boot'; },
     get mode() { return mode; },
+    pause: showPauseMenu,
     enterTitle: enterTitleScene,
     startSinglePlayer,
     openDrawer,

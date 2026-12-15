@@ -11,20 +11,20 @@ const CSS = `
   transition: opacity 1.1s ease, letter-spacing 4s ease-out; letter-spacing: .5em; text-shadow: 0 0 16px rgba(0,0,0,.95); }
 .camp-title.is-on { opacity: 1; letter-spacing: .62em; }
 .camp-title__rule { width: min(420px, 40vw); height: 1px; margin: 0 auto 14px; background: linear-gradient(90deg, transparent, rgba(226,214,190,.55), transparent); }
-.camp-title__name { font-size: 30px; font-weight: 600; text-transform: uppercase; color: #e9dfcc; padding-left: .6em; }
-.camp-title__sub { margin-top: 12px; font-size: 11px; letter-spacing: .38em; text-transform: uppercase; color: #b3a990; opacity: .85; }
+.camp-title__name { font: 600 32px/1 var(--p112-font-editorial); text-transform: uppercase; color: var(--silver); padding-left: .6em; }
+.camp-title__sub { margin-top: 12px; font-size: 11px; letter-spacing: .38em; text-transform: uppercase; color: var(--amber); opacity: .85; }
 .camp-dark { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s;
   background: radial-gradient(ellipse at 50% 50%, transparent 30%, rgba(0,0,6,.55) 72%, rgba(0,0,4,.88) 100%); }
 .camp-power { position: absolute; left: 0; right: 0; top: 37%; text-align: center; pointer-events: none; opacity: 0;
-  font-size: 15px; font-weight: 600; letter-spacing: .6em; color: #e0503c; text-transform: uppercase; text-shadow: 0 0 12px rgba(224,80,60,.55), 0 0 4px #000; }
+  font-size: 15px; font-weight: 600; letter-spacing: .6em; color: var(--red); text-transform: uppercase; text-shadow: 0 0 12px rgba(224,80,60,.55), 0 0 4px #000; }
 .camp-power small { display: block; margin-top: 9px; font-size: 10px; letter-spacing: .34em; color: #cdb9a3; opacity: .8; }
 .camp-sum { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -46%); min-width: 360px; padding: 26px 34px 22px;
-  background: linear-gradient(180deg, rgba(8,10,12,.72), rgba(8,10,12,.86)); border: 1px solid rgba(214,218,220,.14); border-top: 2px solid #c9b27a;
-  border-radius: 3px; font-family: ui-monospace, Menlo, Consolas, monospace; color: #d6dadc; text-transform: uppercase; opacity: 0;
+  background: linear-gradient(180deg, rgba(8,10,12,.72), rgba(8,10,12,.86)); border: 1px solid rgba(214,218,220,.14); border-top: 2px solid var(--amber);
+  border-radius: 3px; font-family: var(--mono); color: #d6dadc; text-transform: uppercase; opacity: 0;
   transition: opacity 1.2s ease, transform 1.2s ease; pointer-events: none; text-shadow: 0 0 6px rgba(0,0,0,.8); }
 .camp-sum.is-on { opacity: 1; transform: translate(-50%, -50%); }
 .camp-sum__title { font-size: 20px; font-weight: 600; letter-spacing: .38em; color: #efe5d0; text-align: center; }
-.camp-sum__sub { margin-top: 8px; font-size: 10px; letter-spacing: .3em; color: #b3a990; text-align: center; }
+.camp-sum__sub { margin-top: 8px; font-size: 10px; letter-spacing: .3em; color: var(--amber); text-align: center; }
 .camp-sum__rows { margin-top: 20px; display: grid; grid-template-columns: 1fr auto; gap: 9px 28px; font-size: 11px; letter-spacing: .2em; }
 .camp-sum__rows span:nth-child(odd) { opacity: .6; }
 .camp-sum__rows span:nth-child(even) { text-align: right; font-weight: 600; color: #eef1f3; font-variant-numeric: tabular-nums; }

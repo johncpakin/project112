@@ -142,12 +142,12 @@ export function createWaypoint(parent, camera, opts = {}) {
     const dist = st.distance ?? hd;
     if (st.label !== st.name) { st.name = st.label; nameEl.textContent = st.label; nameEl.classList.toggle('hidden', !st.label); }
     const dm = Math.max(0, Math.round(dist));
-    if (dm !== st.textM) { st.textM = dm; st.text = `${dm} m`; distEl.textContent = st.text; }
+    if (dm !== st.textM) { st.textM = dm; st.text = `${dm}M`; distEl.textContent = st.text; }
 
     // DOM writes only when the (display-precision) values change: no per-frame string building otherwise
     const scale = S.minScale + (1 - S.minScale) * THREE.MathUtils.clamp((hd - st.hideWithin) / S.shrinkRange, 0, 1);
     // Leave enough space for the last enemy's label at either screen edge.
-    const pinX = st.keepName && st.threat && edge ? THREE.MathUtils.clamp(st.x, 102, w - 102) : st.x;
+    const pinX = st.keepName && edge ? THREE.MathUtils.clamp(st.x, 116, w - 116) : st.x;
     const qx = Math.round(pinX * 10), qy = Math.round(st.y * 10), qs = Math.round(scale * 50) * 20; // 0.02 steps: recoil must not re-raster the marker every frame
     if (qx !== st.qx || qy !== st.qy || qs !== st.qs) {
       st.qx = qx; st.qy = qy; st.qs = qs;

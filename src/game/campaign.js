@@ -19,6 +19,7 @@ function reversed(trail) {
   let r = reversedCache.get(trail);
   if (!r) {
     r = createPolyTrail([...trail.points].reverse(), trail.width ?? 3);
+    r.lanterns = (trail.lanterns ?? []).map(p => ({ ...p, s: r.length - p.s })).reverse();
     Object.assign(r, { id: (trail.id ?? 'trail') + ':rev', from: trail.to, to: trail.from, reversedOf: trail });
     reversedCache.set(trail, r);
   }

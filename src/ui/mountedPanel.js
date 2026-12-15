@@ -8,9 +8,9 @@
 const CSS = `
 #hud.is-mounted .wpn, #hud.is-mounted .hud-ammo { display: none !important; }
 #hud.is-mounted .hud-crosshair { opacity: .55; }
-.mg { position: absolute; right: 28px; bottom: 24px; width: 268px; padding: 10px 14px 12px; font-family: ui-monospace, Menlo, Consolas, monospace;
-  color: #cfd6dc; text-transform: uppercase; background: linear-gradient(180deg, rgba(8,10,12,.30), rgba(8,10,12,.66));
-  border: 1px solid rgba(214,218,220,.12); border-right: 2px solid #c9b27a; border-radius: 3px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.mg { position: absolute; right: 28px; bottom: 24px; width: 268px; padding: 10px 14px 12px; font-family: var(--mono);
+  color: var(--silver); text-transform: uppercase; background: linear-gradient(180deg, rgba(8,10,12,.30), #07090cc4);
+  border: 1px solid rgba(214,218,220,.12); border-radius: 3px; opacity: 0; transition: opacity .2s; pointer-events: none; }
 .mg.is-on { opacity: 1; }
 .mg__head { display: flex; justify-content: space-between; align-items: baseline; font-size: 9px; letter-spacing: .22em; opacity: .7; }
 .mg__row { display: flex; align-items: baseline; gap: 6px; margin-top: 6px; font-variant-numeric: tabular-nums; }
@@ -19,21 +19,21 @@ const CSS = `
 .mg__spare { margin-left: auto; font-size: 10px; letter-spacing: .18em; opacity: .75; }
 .mg__spare b { font-size: 14px; color: #eef1f3; margin-left: 4px; }
 .mg__belt { height: 5px; margin-top: 8px; background: rgba(214,218,220,.12); }
-.mg__belt i { display: block; height: 100%; background: linear-gradient(90deg, #8c7440, #d8b765); transform-origin: left; }
+.mg__belt i { display: block; height: 100%; background: linear-gradient(90deg, #8c7440, var(--amber)); transform-origin: left; }
 .mg__heatl { display: flex; justify-content: space-between; margin-top: 9px; font-size: 8.5px; letter-spacing: .22em; opacity: .7; }
 .mg__heat { height: 4px; margin-top: 4px; background: rgba(214,218,220,.12); }
-.mg__heat i { display: block; height: 100%; transform-origin: left; background: linear-gradient(90deg, #d9a33a, #e46a2e 70%, #ff3a22); }
+.mg__heat i { display: block; height: 100%; transform-origin: left; background: linear-gradient(90deg, var(--amber), #e46a2e 70%, var(--red)); }
 .mg.is-locked .mg__heat i { animation: mg-blink .35s steps(2) infinite; }
-.mg.is-locked .mg__heatl b { color: #ff5a3a; }
+.mg.is-locked .mg__heatl b { color: var(--red); }
 @keyframes mg-blink { 50% { opacity: .35; } }
 .mg__hint { margin-top: 9px; font-size: 9px; letter-spacing: .2em; opacity: .6; }
-.mg__hint b { color: #9fe870; }
-.mg.is-empty .mg__rounds { color: #d2463a; }
+.mg__hint b { color: var(--amber); }
+.mg.is-empty .mg__rounds { color: var(--red); }
 .mg__load { height: 2px; margin-top: 6px; background: rgba(214,218,220,.1); opacity: 0; }
 .mg__load i { display: block; height: 100%; background: #eef1f3; transform-origin: left; }
 .mg.is-loading .mg__load { opacity: 1; }
-.mg-carry { position: absolute; right: 28px; bottom: 168px; padding: 6px 10px; font: 600 9.5px/1 ui-monospace, Menlo, monospace; letter-spacing: .2em;
-  text-transform: uppercase; color: #d8b765; background: rgba(8,10,12,.55); border: 1px solid rgba(216,183,101,.3); border-radius: 3px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.mg-carry { position: absolute; right: 28px; bottom: 168px; padding: 6px 10px; font: 600 9.5px/1 var(--mono); letter-spacing: .2em;
+  text-transform: uppercase; color: var(--amber); background: rgba(8,10,12,.55); border: 1px solid rgba(216,183,101,.3); border-radius: 3px; opacity: 0; transition: opacity .2s; pointer-events: none; }
 .mg-carry.is-on { opacity: 1; }
 `;
 

@@ -329,7 +329,7 @@ export const SETTINGS = {
   // ---- game loop ----
   pauseWhenUnlocked: true,    // freeze zombies while the pointer is unlocked (overlay shown)
   resetOnRespawn: true,       // despawn everything on player respawn; restart waves if running
-  debugKeys: true,            // Z spawn ahead, X damage nearest (40), G knock down nearest, N start waves, Shift+N stop (B = boss: src/game)
+  debugKeys: true,            // Z spawn ahead, X damage nearest (40), Shift+G knock down nearest, N start waves, Shift+N stop (B = boss: src/game)
 
   // ---- boss (TYPES.boss holds hp / base speed / radius) ----
   boss: {

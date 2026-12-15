@@ -53,8 +53,8 @@ export function createMultiplayer(ctx) {
     guest = session.state.id !== 1;
     nextPose = nextWorld = supplies = 0;
     lastWorld = performance.now();
-    // Local testing has unlimited retries. Solo restores its hearts on restart.
-    hud.setLives(0, 0);
+    // Local testing has unlimited retries. Solo restores its lives on restart.
+    hud.setLives(3, Infinity);
     if (guest) {
       zombies.resetAll();
       spawnGuest();
@@ -78,6 +78,7 @@ export function createMultiplayer(ctx) {
       hud.setObjective(game.objective.text, game.objective.sub);
     }
     active = guest = false;
+    hud.setSquad([]);
     for (const id of remotes.keys()) removeRemote(id);
     horde.clear();
     hud.setWaypoints([]);
@@ -170,6 +171,8 @@ export function createMultiplayer(ctx) {
       else previous.receive?.(null);
     }
     game.gate?.receive(exit);
+    // A snapshot may skip the short interval between unlocking and returning.
+    for (const id of cleared) ctx.inventory?.recoverKey(id);
     if (phase === 'cleared' && previous) {
       ctx.weapons.addAmmo(previous.id === 'survivor' ? game.settings.camp.ammoOnClear : game.settings.campaign.ammoOnClear);
       hud.callout('Camp secured', game.campaign.camp(previous.id)?.name, 3500);
@@ -179,6 +182,8 @@ export function createMultiplayer(ctx) {
       game.gate?.flash();
       spawnGuest(player.spawnPoint);
     }
+    // Trail distance and the next post depend on this player's position.
+    if (phase === 'trail') return;
     hud.setObjective(objective.text, objective.sub);
     if (encounter && detail) encounter.receive?.(detail);
     if (!exit) hud.setWaypoints((phase === 'choose' ? [] : destinations).map(id => game.campaign.camp(id)).filter(Boolean).map(c => ({
@@ -261,6 +266,10 @@ export function createMultiplayer(ctx) {
     const now = performance.now();
     if (now >= nextPose) {
       sendPose();
+      hud.setSquad(Array.from(remotes.values(), r => ({
+        name: r.name, isDead: r.isDead, healthFrac: r.pose.hp / player.maxHealth,
+        distanceM: player.position.distanceTo(r.position),
+      })));
       nextPose = now + 50;
     }
     if (!guest && now >= nextWorld) {

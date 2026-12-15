@@ -834,7 +834,7 @@ export async function createZombies(ctx, opts = {}) {
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
     if (e.code === 'KeyZ') spawnAhead();
     else if (e.code === 'KeyX') damageNearest(e.shiftKey ? 400 : 40);
-    else if (e.code === 'KeyG') knockdownNearest();
+    else if (e.code === 'KeyG' && e.shiftKey) knockdownNearest();
     else if (e.code === 'KeyN') {
       if (e.shiftKey) { director.stop(); ctx.hud_api?.setMessage?.('Waves stopped', 1500); }
       else director.start();

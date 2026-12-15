@@ -301,6 +301,12 @@ export async function createWeapons(ctx) {
       cycleVariant();
       return;
     }
+    if (ctx.inventory && (e.code === 'Digit1' || e.code === 'Digit2')) {
+      const { primary, secondary } = ctx.inventory.loadout;
+      const id = e.code === 'Digit1' ? primary : secondary;
+      if (id) switchTo(id);
+      return;
+    }
     if (e.code === 'KeyR') startReload();
     if (e.code === (S.inspectKey ?? 'KeyT')) startInspect();
     for (let i = 0; i < weapons.length; i++) if (weapons[i].owned && weapons[i].def.key === e.code) switchTo(i);
@@ -588,7 +594,7 @@ export async function createWeapons(ctx) {
       next.reserve = from.reserve;
       next.owned = from.owned;
       weapons[st.index] = next;
-      emitter.emit('variant', { id: next.def.id });
+      emitter.emit('variant', { from: from.def.id, id: next.def.id });
     }
     st.index = st.nextIndex;
     cur = weapons[st.index];
@@ -1171,7 +1177,8 @@ export async function createWeapons(ctx) {
     /** Remove a weapon from the inventory (can't drop the one in hand). */
     lock(id) {
       const w = weapons.find((x) => x.def.id === id);
-      if (!w || w === cur || !w.owned) return false;
+      if (!w || w === cur || !w.owned || w === weapons[st.pendingSwitch] ||
+          (st.phase === 'lowering' && w === weapons[st.nextIndex])) return false;
       w.owned = false;
       emitter.emit('unlock', { weapon: id, owned: false });
       return true;

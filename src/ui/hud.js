@@ -41,7 +41,7 @@ export function createHUD(ctx) {
   const bars = el('div', 'hud-bars', root);
   const mkBar = (name, label) => {
     const wrap = el('div', `hud-bar hud-bar--${name}`, bars);
-    el('span', 'hud-bar__label', wrap).textContent = label;
+    wrap.setAttribute('aria-label', label);
     const track = el('div', 'hud-bar__track', wrap);
     const lag = el('div', 'hud-bar__lag', track);
     const fill = el('div', 'hud-bar__fill', track);
@@ -50,15 +50,17 @@ export function createHUD(ctx) {
   const lives = el('div', 'hud-lives', bars);
   lives.setAttribute('role', 'img');
   function setLives(count, total) {
-    lives.setAttribute('aria-label', count + ' of ' + total + ' lives remaining');
+    const unlimited = total === Infinity;
+    lives.classList.toggle('unlimited', unlimited);
+    if (unlimited) count = total = 3;
+    lives.setAttribute('aria-label', unlimited ? 'Unlimited retries' : count + ' of ' + total + ' lives remaining');
     if (lives.childElementCount !== total) {
-      const heart = '<svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 20.4 3.1 11.7C-3.3 4.8 5.9 -2.6 12 4.1 18.1 -2.6 27.3 4.8 20.9 11.7Z"/></svg>';
-      lives.innerHTML = heart.repeat(total);
+      lives.innerHTML = '<i></i>'.repeat(total);
     }
     for (let i = 0; i < total; i++) lives.children[i].classList.toggle('lost', i >= count);
   }
-  const hpBar = mkBar('health', 'HP');
-  const stBar = mkBar('stamina', 'STA');
+  const hpBar = mkBar('health', 'Health');
+  const stBar = mkBar('stamina', 'Stamina');
   // adrenaline cooldown: hairline under the stamina track that shrinks as the cooldown runs out
   const stCd = el('div', 'hud-bar__cd', stBar.wrap);
   const stCdFill = el('i', 'hud-bar__cd-fill', stCd);
@@ -66,7 +68,27 @@ export function createHUD(ctx) {
   const waypoints = ctx.camera ? createWaypointSet(root, ctx.camera) : null;
 
   const objective = el('div', 'hud-objective hidden', root);
-  el('span', 'hud-objective__tag', objective).textContent = 'OBJECTIVE';
+  const squad = el('div', 'hud-squad', root);
+  squad.hidden = true;
+  function setSquad(members) {
+    const n = Math.min(members.length, 3);
+    squad.hidden = !n;
+    while (squad.childElementCount > n) squad.lastChild.remove();
+    for (let i = 0; i < n; i++) {
+      const { name, healthFrac, distanceM, isDead } = members[i];
+      let row = squad.children[i];
+      if (!row) {
+        row = el('div', 'hud-mate', squad);
+        row.innerHTML = '<span></span><b></b><i></i>';
+      }
+      const distance = Math.round(distanceM);
+      if (changed(row, 'name', name)) row.children[0].textContent = name;
+      if (changed(row, 'distance', distance)) row.children[1].textContent = distance + 'M';
+      putClass(row, 'hurt', healthFrac < 0.5);
+      putClass(row, 'down', isDead);
+      putScaleX(row.lastChild, Math.min(1, Math.max(0, healthFrac)));
+    }
+  }
   const objText = el('span', 'hud-objective__text', objective);
   const objSub = el('span', 'hud-objective__sub', objective);
 
@@ -84,7 +106,7 @@ export function createHUD(ctx) {
   const debug = el('pre', 'hud-debug hidden', root);
 
   const s = {
-    hpFrac: 1, hpLag: 1, stFrac: 1, stVisible: 0,
+    hpFrac: 1, hpLag: 1, stFrac: 1,
     damage: 0, lowPulse: 0, msgTimer: 0,
     active: [], // damage indicators { node, life, max }
     adren: false, adrenFrac: 0, adrenCd: 0, adrenPulse: 0, adrenAmt: 0, cdShown: -1,
@@ -245,11 +267,6 @@ export function createHUD(ctx) {
       stCd.classList.toggle('is-on', cdQ > 0);
     }
 
-    // stamina bar fades out when full (stays up during adrenaline and its cooldown)
-    const wantSt = s.stFrac < 0.999 || s.adren || s.adrenCd > 0 ? 1 : 0;
-    s.stVisible += (wantSt - s.stVisible) * (1 - Math.exp(-(wantSt ? 10 : 2) * dt));
-    putOpacity(stBar.wrap, s.stVisible);
-
     // damage direction indicators
     for (let i = s.active.length - 1; i >= 0; i--) {
       const ind = s.active[i];
@@ -286,7 +303,7 @@ export function createHUD(ctx) {
   setCrosshairSpread(4);
 
   return {
-    root, setHealth, setLives, setStamina, flashDamage, setAmmo, setMessage,
+    root, setSquad, setHealth, setLives, setStamina, flashDamage, setAmmo, setMessage,
     setCrosshairSpread, setCrosshairVisible, setVisible, setDebug, update,
     setAdrenaline, setObjective, callout, toast, setWaypoint, setWaypoints, waypoints,
     get waypoint() { return waypoints; },

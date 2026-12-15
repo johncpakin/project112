@@ -82,7 +82,8 @@ export function createInteractions(ctx, { player, key = 'KeyE' } = {}) {
     if (st.pressQueued) {
       st.pressQueued = false;
       if (focus && usable && !st.consumed) {
-        if (!(focus.hold > 0)) { st.consumed = true; focus.onUse?.(); }
+        // A quick tap can already have received keyup before this frame.
+        if (!(focus.hold > 0)) { st.consumed = st.held; focus.onUse?.(); }
         else { st.holding = focus; st.holdT = 0; focus.onHoldStart?.(); }
       }
     }

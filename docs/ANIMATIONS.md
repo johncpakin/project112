@@ -292,7 +292,7 @@ straight into a roar (22 %) or a run (30 %). While down it is alive (no `death` 
 cannot attack, takes 1.3× damage, its hit proxies follow the body on the ground (the broad-phase bound is
 centred on the hips), and other zombies are pushed around its body. Killed while down it collapses where it
 lies (no fresh fall); a dead zombie never gets up — only `zombie.revive()` / `zombies.reviveNear()` (mechanism
-for a future Reanimator / Rising Dead, unused) can stand a corpse up. Key **G** knocks down the nearest zombie.
+for a future Reanimator / Rising Dead, unused) can stand a corpse up. Press **Shift+G** to knock down the nearest zombie in debug mode.
 
 **Attacks**: shambler `attack` 55 % / `attack_2` 25 % / `neck_bite` 20 % (≤ 1.05 m), runner 70 / 15 / 15; 15 %
 (runner 12 %) of attacks chain straight into a second one (still behind the horde's 0.45 s stagger gap).

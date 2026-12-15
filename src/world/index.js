@@ -109,7 +109,9 @@ export async function createWorld(ctx) {
   const shadowCenter = new THREE.Vector3();
 
   // ---- contract: trails ----
-  const trails = network.trails.map((t) => Object.assign(createTrailAPI(t, terrain.getHeightAt), { id: t.id, from: t.from, to: t.to }));
+  const trails = network.trails.map((t, i) => Object.assign(createTrailAPI(t, terrain.getHeightAt), {
+    id: t.id, from: t.from, to: t.to, lanterns: scatter.lining?.byTrail[i] ?? [],
+  }));
   const reversed = network.trails
     .map((t, i) => (t.bidirectional ? reverseTrailView(trails[i], terrain.getHeightAt) : null)).filter(Boolean);
   // ---- contract: camps ----

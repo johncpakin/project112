@@ -31,6 +31,7 @@ export function createReturnGate(ctx, interact, regroup) {
     gate = exits.get(campId);
     if (!gate) return false;
     id = campId;
+    ctx.inventory?.recoverKey(campId);
     gate.set(true, 0);
     pin.pos.copy(gate.aim);
     return true;

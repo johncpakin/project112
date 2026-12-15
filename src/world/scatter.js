@@ -577,6 +577,8 @@ export function scatterWorld({ scene, settings, terrain, trees, props, layout = 
 
   // Merge every trail's lining into one (trail 1 first, so its lanterns keep their indices).
   const lining = linings.length ? {
+    // Retain each road's own posts separately from the instanced lighting pool.
+    byTrail: linings.map(l => [...l.lanterns].sort((a, b) => a.s - b.s)),
     posts: linings.flatMap((l) => l.posts),
     lanterns: linings.flatMap((l) => l.lanterns),
     signs: linings.flatMap((l) => l.signs ?? []),

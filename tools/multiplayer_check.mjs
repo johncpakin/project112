@@ -74,7 +74,8 @@ async function browser(url) {
     }
   }
   const key = (code, down) => send('Input.dispatchKeyEvent', { type: down ? 'keyDown' : 'keyUp', code });
-  return { run, wait, shot, click, key };
+  const resize = (width, height) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+  return { run, wait, shot, click, key, resize };
 }
 
 try {
@@ -116,8 +117,12 @@ try {
   }
   await both(c => c.wait('game.player.enabled'));
   await both(c => c.wait('!![...game.multiplayer.remotes.values()][0].body.root.getObjectByName("CitySoldier")'));
-  await both(c => c.key('F2', true));
-  await both(c => c.key('F2', false));
+  await both(c => c.resize(1440, 810));
+  await both(c => c.wait('document.querySelectorAll(".hud-mate").length === 1'));
+  await b.run('game.player.takeDamage(65)');
+  await a.wait('!!document.querySelector(".hud-mate.hurt")');
+  await b.run('game.player.heal(65)');
+  await a.wait('!document.querySelector(".hud-mate.hurt")');
   await sleep(900);
   await a.shot('squad-host');
   await b.shot('squad-guest');
@@ -181,6 +186,19 @@ try {
   await a.wait("game.game.visitedStops.includes('A1')");
   await moveTo(a, 'game.world.trails[0].sample(28)');
   await both(c => c.wait("game.game.destinations[0] === 'survivor' && game.game.phase === 'trail'"));
+  await both(c => c.wait('game.hud_api.waypoints.markers.some(m => m.active && m.key === "trail")'));
+  const distances = await both(c => c.run('document.querySelector(".hud-objective__sub").textContent'));
+  assert.notEqual(distances[0], distances[1]);
+  await both(c => c.resize(2560, 1080));
+  await sleep(600);
+  await a.shot('trail-host');
+  await b.shot('trail-guest');
+  await b.key('KeyI', true); await b.key('KeyI', false);
+  await b.wait('game.inventory.open && !game.mainMenu.active');
+  await b.shot('pack-guest');
+  await b.key('KeyI', true); await b.key('KeyI', false);
+  await b.wait('game.player.enabled');
+  await both(c => c.resize(1440, 810));
   await moveTo(a, 'game.world.network.spider.routes[1].stops[1]');
   await a.wait("game.game.destinations[0] === 'generator' && game.zombies.list.some(z=>z.scale>1.3)");
   await a.run('game.zombies.list.find(z=>z.scale>1.3).kill()');
@@ -227,6 +245,7 @@ try {
   console.log('Enemy aggression, both respawns and camp boss synced');
   await a.run('game.zombies.resetAll();game.game.debug.enterCleared()');
   await both(c => c.wait("game.game.gate.id === 'survivor'"));
+  await both(c => c.wait('game.inventory.keyring[0].recovered'));
   const bunker = "game.world.landmarks.exits.get('survivor')";
   await moveTo(b, bunker + '.position');
   await b.run(`(() => { const n = ${bunker}.normal; game.player.setLook(Math.atan2(n.x, n.z), 0); })()`);
@@ -239,6 +258,7 @@ try {
   assert.equal(await b.run('game.weapons.current.clip'), clip);
   console.log('Guest opened and clicked the shared bunker without firing');
   await both(c => c.wait("game.game.phase === 'choose' && game.game.cleared.includes('survivor') && game.player.position.length() < 8"));
+  await both(c => c.wait('game.inventory.keyring[0].recovered'));
   await moveTo(b, "game.world.campById('lodge').position");
   await both(c => c.wait("game.game.encounter?.id === 'lodge'"));
   console.log('Shared return to clearing and guest-led arrival passed');
@@ -253,6 +273,7 @@ try {
   await both(c => c.wait("game.player.enabled && game.game.phase === 'choose'"));
   await both(c => c.wait('document.querySelector(".hud-objective__text").textContent === "Choose a trail"'));
   assert.equal(await a.run('document.querySelector(".hud-lives").childElementCount'), 3);
+  await both(c => c.wait('!game.inventory.keyring.some(k => k.recovered) && document.querySelector(".hud-squad").hidden'));
   assert.deepEqual([...new Set(errors)], []);
   console.log('Clean exit, guest disconnect notice and solo restart passed');
 } finally {

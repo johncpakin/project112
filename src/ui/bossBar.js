@@ -11,7 +11,7 @@
 //   bar.update(dt)            every frame (fill / lag animation)
 
 export const BOSS_BAR = {
-  top: 50,              // px from the top (the objective line sits at 22 px)
+  top: 'max(94px, 14vh)', // clear the two-line objective
   width: 'min(560px, 46vw)',
   introFill: 1.4,       // s to fill on appear
   lagHold: 0.45,        // s the pale trail waits before draining
@@ -25,15 +25,15 @@ const CSS = `
 .bossbar.is-visible { opacity: 1; transform: translate(-50%, 0); }
 .bossbar.is-gone { transition: opacity 1.6s ease, transform 1.6s ease; }
 .bossbar__head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
-.bossbar__name { font-size: 12px; font-weight: 600; letter-spacing: .42em; text-transform: uppercase; color: #e2d3c7; }
-.bossbar__state { font-size: 9px; letter-spacing: .3em; text-transform: uppercase; color: #c9483a; opacity: 0; transition: opacity .4s; }
+.bossbar__name { font: 600 20px/1 var(--p112-font-editorial); letter-spacing: .18em; text-transform: uppercase; color: var(--silver); }
+.bossbar__state { font-size: 9px; letter-spacing: .3em; text-transform: uppercase; color: var(--red); opacity: 0; transition: opacity .4s; }
 .bossbar.is-enraged .bossbar__state, .bossbar.is-dead .bossbar__state { opacity: .95; }
 .bossbar.is-dead .bossbar__state { color: #d8cfc4; }
 .bossbar__track { position: relative; height: 7px; background: rgba(255,255,255,.06);
   box-shadow: 0 0 0 1px rgba(0,0,0,.55), inset 0 0 0 1px rgba(170,40,30,.22); overflow: hidden; }
 .bossbar__lag, .bossbar__fill, .bossbar__flash { position: absolute; inset: 0; transform-origin: left center; }
 .bossbar__lag { background: rgba(236,206,178,.5); }
-.bossbar__fill { background: linear-gradient(90deg, #4e0b0a, #94201a 55%, #bd3226); }
+.bossbar__fill { background: linear-gradient(90deg, var(--p112-oxblood-deep), var(--p112-arterial) 55%, var(--red)); }
 /* flash: plain alpha (a near-white screen blend at .55 over the dark fill is the same colour within ~1 %) */
 .bossbar__flash { background: #fff3e6; opacity: 0; }
 /* enraged pulse: a 1.35x brighter copy of the fill cross-faded in (was an animated brightness() filter,
@@ -44,7 +44,7 @@ const CSS = `
 .bossbar.is-enraged .bossbar__fill::after { animation: bossbar-pulse 1.1s ease-in-out infinite; }
 .bossbar.is-enraged .bossbar__track { box-shadow: 0 0 0 1px rgba(0,0,0,.55), 0 0 12px rgba(220,40,20,.35); }
 @keyframes bossbar-pulse { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
-.bossbar__tick { position: absolute; top: -1px; bottom: -1px; width: 2px; margin-left: -1px; background: rgba(8,6,6,.9);
+.bossbar__tick { position: absolute; top: -1px; bottom: -1px; width: 2px; margin-left: -1px; background: var(--amber);
   box-shadow: 1px 0 0 rgba(255,220,200,.18); }
 .bossbar__tick.is-passed { background: rgba(8,6,6,.55); box-shadow: none; }
 .bossbar__tick.is-flash { animation: bossbar-tick 1.2s ease-out; }
@@ -65,7 +65,7 @@ export function createBossBar(ctx, opts = {}) {
 
   const el = (tag, cls, p) => { const e = document.createElement(tag); e.className = cls; p?.appendChild(e); return e; };
   const root = el('div', 'bossbar', parent);
-  root.style.top = `${S.top}px`;
+  root.style.top = typeof S.top === 'number' ? `${S.top}px` : S.top;
   root.style.width = S.width;
   const head = el('div', 'bossbar__head', root);
   const name = el('span', 'bossbar__name', head);

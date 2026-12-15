@@ -743,6 +743,7 @@ export function reverseTrailView(t, getHeightAt) {
   const L = t.length;
   return {
     id: t.id, from: t.to, to: t.from, reversed: true, of: t,
+    lanterns: (t.lanterns ?? []).map(p => ({ ...p, s: L - p.s })).reverse(),
     points: [...t.points].reverse(), length: L, width: t.width,
     sample(s) {
       const p = t.sample(L - s);

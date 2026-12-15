@@ -103,7 +103,6 @@ export async function createGame(ctx, opts = {}) {
   const st = {
     phase: null,
     objective: { text: '', sub: '' },
-    offTrail: false,
     strayed: false,
     restarting: false,
     node: 'spawn',          // last cleared node ('spawn' or a camp id): trail deaths respawn here
@@ -289,7 +288,6 @@ export async function createGame(ctx, opts = {}) {
     dropLeg();
     st.options = null;
     st.leg = makeLeg(edge);
-    st.offTrail = false;
     st.strayed = false;
     st.leg.spawner.clear();
     if (spider) {
@@ -321,7 +319,6 @@ export async function createGame(ctx, opts = {}) {
   function enterChoose(edges) {
     dropLeg();
     st.options = edges.map((e) => ({ edge: e, camp: campOf(e.to), route: routeOf(e), s: 0, dist: Infinity }));
-    st.offTrail = false;
     st.strayed = false;
     player.setRespawnPoint?.(campSafeSpot(st.node));
     setPhase('choose');
@@ -520,27 +517,28 @@ export async function createGame(ctx, opts = {}) {
   // ------------------------------------------------------------------ waypoints + objective per frame
   const markers = [];
   const mk = (i) => (markers[i] ??= { key: '', pos: { x: 0, y: 0, z: 0 } });
-  function legMarker(leg, px, pz, out, key = 'leg') {
-    const W = settings.waypoint, t = leg.trail, c = leg.camp;
-    const cl = t.closest(px, pz);
-    const direct = Math.hypot(c.position.x - px, c.position.z - pz);
-    if (!st.offTrail && cl.dist > W.offTrail && direct > c.radius + 8) st.offTrail = true;
-    else if (st.offTrail && (cl.dist < W.backOnTrail || direct <= c.radius + 8)) st.offTrail = false;
-    if (st.offTrail) {
-      const p = t.sample(Math.min(t.length, cl.s + W.trailLead));
-      out.key = 'stray'; out.pos.x = p.x; out.pos.y = p.y + 1.2; out.pos.z = p.z;
-      out.label = 'Back to the trail'; out.color = W.strayColor; out.distance = Math.hypot(p.x - px, p.z - pz); out.hideWithin = 0; out.glyph = ''; out.keepName = false;
-      return out;
+  function guideTrail(t, c, px, pz) {
+    const { s, dist } = t.closest(px, pz);
+    const route = routeTo(c.id);
+    if (route) {
+      const title = 'Reach ' + route.name;
+      const sub = 'Route ' + route.letter + ' · ' + Math.max(0, Math.round(t.length - s)) + 'M';
+      if (ctx.multiplayer?.guest) hud().setObjective(title, sub);
+      else setObjective(title, sub);
     }
-    let dist = direct;
-    if (W.distance === 'trail' && cl.s < t.length - 0.5) {
-      const end = t.sample(t.length);
-      dist = Math.max(direct, (t.length - cl.s) + Math.hypot(c.position.x - end.x, c.position.z - end.z));
+    const lost = dist > t.width * 2.2 && dist2d(c.position, player.position) > c.triggerRadius;
+    const next = t.lanterns?.find(p => p.s > s + 6);
+    // A blocked last post (or a road with no posts) still leads along the centreline.
+    if (lost || next || t.length - s > 18) {
+      const p = lost ? t.sample(s) : next ?? t.sample(Math.min(t.length, s + 15));
+      return {
+        key: 'trail', label: lost ? 'Return to trail' : 'Trail', color: '#e6a852',
+        pos: { x: p.x, y: p.y + (p === next ? 2.55 : 1.4), z: p.z },
+        keepName: true,
+      };
     }
-    out.key = key; out.pos.x = c.position.x; out.pos.y = c.position.y + W.height; out.pos.z = c.position.z;
-    out.label = leg.primary ? 'Camp' : campLabel(c); out.color = leg.primary ? W.color : leg.route?.color ?? W.color;
-    out.distance = dist; out.hideWithin = c.radius; out.glyph = leg.primary ? '' : leg.route?.glyph ?? ''; out.keepName = !leg.primary;
-    return out;
+    return { key: 'entrance', label: campLabel(c), color: settings.waypoint.color, hideWithin: c.radius,
+      pos: { x: c.position.x, y: c.position.y + settings.waypoint.height, z: c.position.z } };
   }
   function updateWaypoint() {
     const h = hud();
@@ -566,14 +564,17 @@ export async function createGame(ctx, opts = {}) {
       set(pin ? [pin] : []);
       return;
     }
-    if (spider && st.phase === 'trail') {
-      const j = expedition.junction(player.position);
-      if (j) {
-        set([{ key: 'junction', label: j.name, pos: { ...j, y: world.getHeightAt(j.x, j.z) + 2.2 } }]);
-        return;
-      }
+    const remote = ctx.multiplayer?.campaign;
+    if (remote?.phase === 'trail') {
+      const id = remote.destinations[0];
+      const trail = world.trails.find(t => t.from === 'spawn' && t.to === id);
+      set(trail ? [guideTrail(trail, campOf(id), px, pz)] : []);
+      return;
     }
-    if (st.phase === 'trail' && st.leg) { set([legMarker(st.leg, px, pz, mk(0), st.leg.primary ? 'leg' : 'opt:' + st.leg.camp.id)]); return; }
+    if (st.phase === 'trail' && st.leg) {
+      set([guideTrail(st.leg.trail, st.leg.camp, px, pz)]);
+      return;
+    }
     if (st.phase === 'choose' && st.options) {
       const list = [];
       st.options.forEach((o, i) => {
@@ -609,7 +610,7 @@ export async function createGame(ctx, opts = {}) {
   function update(dt /* , elapsed */) {
     if (ctx.multiplayer?.guest) {
       campUi.update(dt);
-      if (ctx.multiplayer.campaign?.phase === 'choose') updateWaypoint();
+      if (['choose', 'trail'].includes(ctx.multiplayer.campaign?.phase)) updateWaypoint();
       ctx.multiplayer.currentCamp?.guestUpdate?.(dt);
       gate?.update(dt);
       interact.update(dt);

@@ -139,7 +139,7 @@ export function createTrailMap(ctx) {
   }
 
   function onKey(e) {
-    if (!player.enabled || player.isDead || e.metaKey || e.ctrlKey || e.altKey) return;
+    if ((!player.enabled && !ctx.inventory?.open) || player.isDead || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.code === 'KeyI') { panel.hidden = true; return; }
     if (e.code === 'KeyJ' && !e.repeat) {
       panel.hidden = !panel.hidden;
@@ -157,7 +157,7 @@ export function createTrailMap(ctx) {
   window.addEventListener('keydown', onKey, true);
   function update(dt) {
     if (panel.hidden) return;
-    if (!player.enabled || player.isDead || ctx.mainMenu?.active) { panel.hidden = true; return; }
+    if (player.isDead || ctx.mainMenu?.active) { panel.hidden = true; return; }
     refresh -= dt;
     if (refresh > 0) return;
     refresh = 0.065;

@@ -39,7 +39,7 @@ export function createPerfMonitor(ctx) {
   const fpsEl = el.querySelector('.perf__fps'), msEl = el.querySelector('.perf__ms'), body = el.querySelector('.perf__body');
   const cv = el.querySelector('canvas'), g = cv.getContext('2d');
 
-  let mode = 'full';
+  let mode = 'off';
   try { const m = localStorage.getItem('zf.perf'); if (MODES.includes(m)) mode = m; } catch {}
   const setMode = (m) => { mode = m; el.dataset.mode = m; try { localStorage.setItem('zf.perf', m); } catch {} };
   setMode(mode);

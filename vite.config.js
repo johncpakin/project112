@@ -44,9 +44,9 @@ const gameAssets = {
     const source = path.resolve(import.meta.dirname, 'public');
     const workFiles = new Set([
       'characters.json', 'hooded_woman.glb', 'soldier_mutation.glb',
-      'hollow.glb', 'hollow-jaw.bin',
+      'hollow.glb', // hollow-runtime.glb still references hollow-jaw.bin
     ]);
-    for (const folder of ['audio', 'models', 'textures']) {
+    for (const folder of ['audio', 'models', 'textures', 'ui', 'favicon.svg']) {
       fs.cpSync(path.join(source, folder), path.join(dir, folder), {
         recursive: true,
         filter(file) {

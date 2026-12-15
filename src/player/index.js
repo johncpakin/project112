@@ -170,7 +170,7 @@ export async function createPlayer(ctx) {
     const mouse = input.consumeMouse();
     if (active) {
       rig.addLook(mouse.x, mouse.y);
-      if (input.wasPressed('KeyF')) flashlight.toggle();
+      if (input.wasPressed('KeyF') && (!ctx.inventory || ctx.inventory.loadout.quickSlots.flashlight)) flashlight.toggle();
       if (input.wasPressed('KeyK')) {
         const a = Math.random() * Math.PI * 2;
         takeDamage(20, { x: ctl.position.x + Math.cos(a) * 4, z: ctl.position.z + Math.sin(a) * 4 });
@@ -273,7 +273,7 @@ export async function createPlayer(ctx) {
     heal,
     respawn,
     update,
-    requestLock() { input.requestLock(); },
+    requestLock() { return input.requestLock(); },
 
     /** Weapons: aiming / firing cancels sprint. While blocked, sprint ends immediately and can't start. */
     setSprintBlocked(v) { st.sprintBlocked = !!v; if (v) ctl.state.sprinting = false; },

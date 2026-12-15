@@ -10,12 +10,12 @@ export function createTowerRadar(parent, camp, player, zombies) {
   canvas.setAttribute('aria-label', 'Watchtower threats and support integrity');
   const g = canvas.getContext('2d');
   parent.appendChild(canvas);
-  const red = '#ff725b', gold = '#ffce73', white = '#ebf1ec';
+  const red = '#e03a32', gold = '#e6a852', white = '#e8ecf0';
   const scale = 7.6, c = camp.position;
   const X = p => (p.x - c.x) * scale, Z = p => (p.z - c.z) * scale;
   let wait = 0;
   function text(str, x, y, color, align = 'left') {
-    g.font = 'bold 10px ui-monospace, Menlo, monospace';
+    g.font = '600 10px "JetBrains Mono", monospace';
     g.textAlign = align; g.fillStyle = color;
     g.fillText(str, x, y);
   }
@@ -64,7 +64,7 @@ export function createTowerRadar(parent, camp, player, zombies) {
     }
     g.translate(x * cos - z * sin, x * sin + z * cos);
     g.beginPath(); g.moveTo(0, -7); g.lineTo(5, 5); g.lineTo(0, 3); g.lineTo(-5, 5); g.closePath();
-    g.strokeStyle = '#0c1618'; g.stroke(); g.fillStyle = '#81f6e7'; g.fill();
+    g.strokeStyle = '#07090c'; g.stroke(); g.fillStyle = '#7bc8d8'; g.fill();
     g.restore();
     text('● BASE ' + base, 12, 200, red);
     text('⌃ CLIMB ' + climbing, 172, 200, gold, 'right');

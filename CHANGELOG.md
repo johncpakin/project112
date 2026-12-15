@@ -118,3 +118,14 @@ This log starts with the December 13, 2026 playtests. New patches go at the **bo
 - **Checks** Verified all referenced codebase hooks (`src/ui/hud.js`, `src/ui/weaponHud.js`, `src/world/trailProps.js`, `src/game/inventory.js`, `src/game/returnGate.js`, `src/net/multiplayer.js`) and validated the patch log with `node tools/patch-notes.mjs --check`.
 - **Limits** Planning and handoff package only; game UI implementation starts in the next Codex session.
 - **Codex** none
+
+## 2026-12-14 · Lantern guidance, gunmetal field pack and bunker keys
+
+- **Changed** The [Canopy & Monolith HUD](docs/screenshots/hud-v2.jpg) shows three life diamonds, health, stamina, squad health and a model-specific ammo display. Each player sees the remaining road distance and the next lantern over 6 m ahead. Straying beyond 2.2 trail widths points back to the road.
+- **Added** Press I for the [12-slot field pack](docs/screenshots/inventory-v2.jpg). Drag or click to equip, right-click to use or move, and drag to Drop Here to leave a personal case. Use E to recover it, 1 and 2 to switch loadout slots, H to heal 35 HP from up to five bandages, and J for the map. Clearing each route awards its A–G key until the next run.
+- **Changed** Co-op shows unlimited retries. F2 still cycles the performance display, now off by default. Shift+G replaces the G debug knockdown shortcut.
+- **Fixed** Fast E taps no longer block subsequent pickups. The build includes the favicon, item art and the jaw data requested by the Hollow runtime model.
+- **Files** [HUD](src/ui/hud.js), [model renders and supplies](public/ui/items/), [trail guidance](src/game/index.js), [inventory](src/game/inventory.js), [pack and keyring](src/ui/inventoryHud.js), [co-op checks](tools/multiplayer_check.mjs)
+- **Checks** Production build and 23 Node tests passed. Headless Chrome at 1440×810 and 2560×1080 covered solo and two-client play, route guidance, inventory moves, pickups, healing, map, pause, tuning, death, respawn, key persistence and reset. Checked all nine full-arsenal slots and the zombie demo. Final runs logged no console errors.
+- **Limits** Grenades and flares have reserved slots only. The rig has no damage mechanics. Co-op tests emulated pointer lock and used debug camp clears. One enemy health sync check timed out before a complete rerun passed. Vite still warns about bundle size.
+- **Codex** Review `system-spider-map`, `system-branching-trails`, `system-blackwood-armory`, `system-multiplayer` and a new field pack and bunker keyring topic.
