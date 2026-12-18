@@ -30,7 +30,7 @@ const { world, player, zombies, game, step, ctx } = await boot({
       const features = {};
       if (c.kind === 'generator') features.generator = { position, setRunning() {} };
       if (['lakeside','lodge','bridge'].includes(c.kind)) {
-        features.assault = { lanes: [{ barrier: position, spawn: position, setOpen() {} }] };
+        features.assault = { lanes: [{ barrier: position, spawn: position, capacity: c.kind === 'lakeside' ? 0 : 6, setBoards() {} }] };
       }
       if (c.kind === 'watchtower') {
         const tex = Object.fromEntries(['greenMetal','rustyPaint','linen','concrete'].map(k => [k, { normal:null, arm:null, map:null }]));

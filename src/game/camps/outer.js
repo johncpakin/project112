@@ -5,19 +5,20 @@ import { createCampRoutes } from './approach.js';
 
 const defences = {
   lakeside: {
-    title: 'Hold the shoreline', tagline: 'They’re rising from the lake', hits: 0,
+    title: 'Hold the shoreline', tagline: 'They’re rising from the lake',
     counts: [[7, 1, 0], [8, 3, 1], [10, 4, 2]],
   },
   bridge: {
-    title: 'Hold the bridge', tagline: 'Runners on the far bank', hits: 2,
+    title: 'Hold the bridge', tagline: 'Runners on the far bank',
     counts: [[5, 0, 3], [7, 0, 5], [8, 0, 8]],
   },
   lodge: {
-    title: 'Defend the lodge', tagline: 'Watch the door and both windows', hits: 3,
+    title: 'Defend the lodge', tagline: 'Watch the door and both windows',
     counts: [[5, 2, 1], [7, 3, 2], [9, 4, 3]],
   },
 };
 const breather = 8;
+const repairRange = 1.9;
 
 export function createOuterEncounter(svc) {
   const { zombies, player, ctx } = svc;
@@ -27,26 +28,51 @@ export function createOuterEncounter(svc) {
     count: { shambler, crawler, runner }, interval: [0.95 - 0.19 * i, 1.35 - 0.2 * i],
     hpScale: 0.8 + 0.08 * i, speedScale: 0.96 + 0.05 * i,
   }));
-  const st = { state: 'idle', wave: 0, hits: lanes.map(() => config.hits) };
+  // Every piece takes one hit. Since they always break in the same order,
+  // the length of the intact stack fully describes a lane, even for late joins.
+  const st = { state: 'idle', wave: 0, hits: lanes.map(l => l.capacity) };
+  const barricaded = lanes.some(l => l.capacity);
   const active = () => st.state === 'waves' && svc.isActive(enc);
   const candidate = new Vector3();
-  let route, nextLane = 0;
+  const attackLane = new WeakMap();
+  let paths, nextLane = 0;
+  // Keep the reference held by living enemies, replacing only the walk grid.
+  const route = (...args) => (paths ??= createCampRoutes(site, zombies))(...args);
 
-  function boards(hits) {
+  function resetBoards() {
     lanes.forEach((lane, i) => {
-      st.hits[i] = hits;
-      lane.setOpen(hits === 0);
+      st.hits[i] = lane.capacity;
+      lane.setBoards(lane.capacity, st.state !== 'idle');
     });
+    paths = null;
+  }
+
+  function setCount(i, count) {
+    const previous = st.hits[i];
+    st.hits[i] = count;
+    const lane = lanes[i];
+    lane.setBoards(count, true);
+    if (count === 0) svc.hud()?.toast?.('Barricade down');
+    if (count && previous) return;
+    paths = null;
+    if (!active()) return;
+    const { barrier, spawn } = lane;
+    for (const z of zombies.list) {
+      if (!z.isAlive || z.huntRoute !== route) continue;
+      if (!count && z.huntTarget === targets[i]) z.setHunt(null, 1, 1, route);
+      // A new first board catches attackers still on the spawn side. Those
+      // already through the gap keep chasing the player.
+      if (count && !z.huntTarget && attackLane.get(z) === i) {
+        const dx = z.position.x - barrier.x, dz = z.position.z - barrier.z;
+        if (dx * (spawn.x - barrier.x) + dz * (spawn.z - barrier.z) > 0)
+          z.setHunt(targets[i], 1, 1, route);
+      }
+    }
   }
   const targets = lanes.map((lane, i) => ({
     id: id + '-' + i, reach: 0, aimAt: () => lane.barrier,
     takeDamage() {
-      if (!active() || st.hits[i] <= 0 || --st.hits[i] > 0) return;
-      lane.setOpen(true);
-      svc.hud()?.toast?.('Barricade down');
-      for (const z of zombies.list) {
-        if (z.isAlive && z.huntTarget === targets[i]) z.setHunt(null, 1, 1, route);
-      }
+      if (active() && st.hits[i]) setCount(i, st.hits[i] - 1);
     },
   }));
 
@@ -64,8 +90,9 @@ export function createOuterEncounter(svc) {
         const closest = ctx.multiplayer?.active ? ctx.multiplayer.nearestPlayer(candidate) : player;
         if (near(closest) < (depth ? 1.4 : 2.6) || zombies.isBlocked(x, z, 0.58) ||
             zombies.list.some(b => b.isAlive && near(b) < 1.15)) continue;
-        const enemy = zombies.spawn(x, z, { ...opts, heading, rise: !config.hits, aggro: true });
+        const enemy = zombies.spawn(x, z, { ...opts, heading, rise: !barricaded, aggro: true });
         if (!enemy) return null;
+        if (barricaded) attackLane.set(enemy, index);
         enemy.setHunt(st.hits[index] ? targets[index] : null, 1, 1, route);
         nextLane = (index + 1) % lanes.length;
         return enemy;
@@ -86,23 +113,44 @@ export function createOuterEncounter(svc) {
       if (!active()) return;
       svc.emit('waveCleared', e);
       if (!e.last) {
-        boards(config.hits);
+        resetBoards();
         svc.giveAmmo(24, 'resupply');
-        svc.hud()?.callout?.(`Wave ${e.number} cleared`, config.hits ? 'Barricades restored' : 'Reload and regroup', 2300);
+        svc.hud()?.callout?.(`Wave ${e.number} cleared`, barricaded ? 'Barricades restored' : 'Reload and regroup', 2300);
       }
     }),
     zombies.on('wavesComplete', () => { if (active()) svc.cleared(); }),
   ];
+
+  function canRepair(i) {
+    return st.state !== 'idle' && zombies.wavePhase === 'active' && st.hits[i] < lanes[i].capacity;
+  }
+  function repair(i, wave, actor) {
+    if (!active() || wave !== st.wave || actor.isDead || !Number.isInteger(i) || !lanes[i] || !canRepair(i)) return;
+    const p = actor.position, b = lanes[i].barrier;
+    if (Math.hypot(p.x - b.x, p.z - b.z) > repairRange || Math.abs(p.y - b.y) > 1.7) return;
+    setCount(i, st.hits[i] + 1);
+  }
+  lanes.forEach((lane, i) => {
+    if (!lane.capacity) return;
+    off.push(svc.interact.add({
+      id: id + '-repair-' + i, position: lane.barrier, range: repairRange, hold: 1, priority: 1,
+      visible: () => canRepair(i),
+      label: () => `Replace board · ${st.hits[i]}/${lane.capacity}`,
+      onUse() {
+        if (ctx.multiplayer?.guest) ctx.multiplayer.requestCamp(id, { kind: 'repair', lane: i, wave: st.wave });
+        else repair(i, st.wave, player);
+      },
+    }));
+  });
 
   const marker = { key: 'last-zombie', pos: new Vector3(), label: 'Last zombie', color: '#ff7955',
     glyph: '!', hideWithin: 3, keepName: true };
   const enc = {
     id, tagline: config.tagline, st,
     start({ startWave = 1 } = {}) {
-      route = createCampRoutes(site, zombies);
       st.state = 'waves';
       st.wave = startWave - 1;
-      boards(config.hits);
+      resetBoards();
       for (const z of [...zombies.list]) {
         if (!z.isAlive) continue;
         if (z.position.distanceTo(site.position) > site.radius) zombies.despawn(z);
@@ -120,7 +168,7 @@ export function createOuterEncounter(svc) {
         return;
       }
       const remaining = zombies.waveRemaining + zombies.aliveCount;
-      const status = config.hits ? ` · ${st.hits.filter(Boolean).length} barricades left` : '';
+      const status = barricaded ? ` · Boards ${st.hits.join(' / ')}` : '';
       svc.setObjective(config.title, `Wave ${n} of ${waves.length} · ${remaining} remaining${status}`);
     },
     markers() {
@@ -132,6 +180,9 @@ export function createOuterEncounter(svc) {
       return [marker];
     },
     snapshot() { return { wave: st.wave, hits: st.hits.slice() }; },
+    remoteAction(_id, { kind, lane, wave }, remote) {
+      if (kind === 'repair') repair(lane, wave, remote);
+    },
     guestUpdate() {
       if (!player.isDead && player.position.distanceTo(site.position) < 40)
         svc.hud()?.setWaypoints?.(enc.markers());
@@ -140,16 +191,15 @@ export function createOuterEncounter(svc) {
       if (!data) return enc.stop();
       if (!Number.isInteger(data.wave) || data.wave < 0 || data.wave > waves.length) return;
       if (!Array.isArray(data.hits) || data.hits.length !== lanes.length) return;
+      const joining = st.state !== 'guest';
       st.state = 'guest';
       if (data.wave && data.wave !== st.wave)
         svc.hud()?.callout?.(`Wave ${data.wave} of ${waves.length}`, config.tagline, 2300);
       st.wave = data.wave;
       lanes.forEach((lane, i) => {
         const hits = data.hits[i];
-        if (!Number.isInteger(hits) || hits < 0 || hits > config.hits || hits === st.hits[i]) return;
-        if (hits === 0) svc.hud()?.toast?.('Barricade down');
-        st.hits[i] = hits;
-        lane.setOpen(!hits);
+        if (!lane.capacity || !Number.isInteger(hits) || hits < 0 || hits > lane.capacity) return;
+        if (joining || hits !== st.hits[i]) setCount(i, hits);
       });
     },
     skipWave: () => active() && zombies.skipWave(),
@@ -159,10 +209,9 @@ export function createOuterEncounter(svc) {
       if (st.state === 'waves') {
         for (const z of zombies.list) if (z.isAlive && z.huntRoute === route) z.setHunt();
       }
-      route = null;
       st.state = 'idle';
       st.wave = 0;
-      boards(config.hits);
+      resetBoards();
     },
     dispose() {
       for (const unsub of off) unsub();

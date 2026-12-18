@@ -1297,6 +1297,7 @@ export class Zombie {
     let ax = 0, az = 0;
     for (let i = 0; list && i < list.length; i++) {
       const c = list[i];
+      if (c.disabled) continue;
       const cx = c.x - pos.x, cz = c.z - pos.z;
       const along = cx * dx + cz * dz;
       if (along < -c.radius || along > look + c.radius) continue;

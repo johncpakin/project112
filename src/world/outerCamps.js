@@ -58,30 +58,53 @@ export function createOuterCamp({ scene, camp, getHeightAt, colliders, raycastTa
       color: 0xffc588, intensity, distance: 32, decay: 1.55, angle: 1.08, penumbra: 0.68 });
   }
 
-  // Breaches are visual targets for the encounter. Permanent colliders never
-  // cross a lane. Broken planks fall flat on their own side of the opening.
-  const hinges = [];
+  // Reuse the same pieces on every repair. The outer braces come off first,
+  // then the horizontal planks from top to bottom.
+  const falling = new Set();
   function lane(x, back, at, width = 0, sill = 0) {
-    const hinge = new T.Group();
-    hinge.position.set(x, 0, at + 0.14);
+    const pieces = [];
+    const start = colliders.length;
+    function plank(material, y, depth, roll, length, height, thickness) {
+      const mesh = new T.Mesh(cube, material);
+      mesh.name = id + '_board_' + lanes.length + '_' + pieces.length;
+      mesh.position.set(x, y, at + 0.14 + depth);
+      mesh.rotation.z = roll;
+      mesh.scale.set(length, height, thickness);
+      mesh.castShadow = mesh.receiveShadow = true;
+      mesh.layers.enable(CAMP_SHADOW_LAYER);
+      group.add(mesh);
+      pieces.push({ mesh, y, z: mesh.position.z, roll, time: 0 });
+    }
     if (width) {
-      const planks = new StaticBatch(id + '_barricade');
+      solid(x, at + 0.14, width, 0.22);
       for (let i = 0; i < 4; i++) {
-        const y = sill + 0.23 + i * 0.35;
-        planks.add(cube, mat(0, y, 0, 0, 0, (rng() - 0.5) * 0.14, width, 0.25, 0.075), board);
+        plank(board, sill + 0.23 + i * 0.35, 0, (rng() - 0.5) * 0.14, width, 0.25, 0.075);
       }
       for (const s of [-1, 1]) {
-        planks.add(cube, mat(0, sill + 0.78, 0.08 + 0.04 * s, 0, 0,
-          s * Math.atan2(1.32, width), Math.hypot(width, 1.32), 0.14, 0.055), pale);
+        plank(pale, sill + 0.78, 0.10 + 0.032 * s, s * Math.atan2(1.32, width),
+          Math.hypot(width, 1.32), 0.14, 0.055);
       }
-      planks.build(hinge, null, { layers: [CAMP_SHADOW_LAYER] });
-      group.add(hinge);
-      hinges.push(hinge);
     }
-    lanes.push({ spawn: ground(x, back), barrier: ground(x, at), setOpen(open) {
-      hinge.userData.open = !!open;
-      if (!open) { hinge.rotation.x = 0; hinge.visible = true; }
-    } });
+    // Keep the footprints in the spatial hashes so a breach needs no world rebuild.
+    const footprint = colliders.slice(start);
+    let intact = pieces.length;
+    function setBoards(count, defending) {
+      for (const c of footprint) c.disabled = !defending || !count;
+      for (let i = count; i < intact; i++) {
+        pieces[i].time = 0;
+        falling.add(pieces[i]);
+      }
+      for (let i = intact; i < count; i++) {
+        const piece = pieces[i];
+        falling.delete(piece);
+        piece.mesh.position.set(x, piece.y, piece.z);
+        piece.mesh.rotation.set(0, 0, piece.roll);
+        piece.mesh.visible = true;
+      }
+      intact = count;
+    }
+    setBoards(intact, false);
+    lanes.push({ spawn: ground(x, back), barrier: ground(x, at), capacity: pieces.length, setBoards });
   }
 
   function water(lake) {
@@ -255,10 +278,17 @@ export function createOuterCamp({ scene, camp, getHeightAt, colliders, raycastTa
     update(dt, t, camPos, near) {
       if (!near) return;
       glow.update();
-      for (const h of hinges) {
-        if (!h.userData.open) continue;
-        h.rotation.x = Math.min(1.6, h.rotation.x + 4.8 * dt);
-        h.visible = h.rotation.x < 1.57;
+      for (const piece of falling) {
+        const { mesh, y, z, roll } = piece;
+        const t = piece.time += dt;
+        mesh.position.z = z + 0.9 * t;
+        mesh.position.y = y + 0.45 * t - 4.9 * t * t;
+        mesh.rotation.x = Math.min(Math.PI / 2, t * 5);
+        mesh.rotation.z = roll * Math.max(0, 1 - t * 4);
+        if (mesh.position.y <= 0.04) {
+          mesh.visible = false;
+          falling.delete(piece);
+        }
       }
     },
   };

@@ -129,3 +129,13 @@ This log starts with the December 13, 2026 playtests. New patches go at the **bo
 - **Checks** Production build and 23 Node tests passed. Headless Chrome at 1440×810 and 2560×1080 covered solo and two-client play, route guidance, inventory moves, pickups, healing, map, pause, tuning, death, respawn, key persistence and reset. Checked all nine full-arsenal slots and the zombie demo. Final runs logged no console errors.
 - **Limits** Grenades and flares have reserved slots only. The rig has no damage mechanics. Co-op tests emulated pointer lock and used debug camp clears. One enemy health sync check timed out before a complete rerun passed. Vite still warns about bundle size.
 - **Codex** Review `system-spider-map`, `system-branching-trails`, `system-blackwood-armory`, `system-multiplayer` and a new field pack and bunker keyring topic.
+
+## 2026-12-17 · Repairable lodge and bridge barricades
+
+- **Changed** Each opening now takes six landed hits to breach, up from three at the lodge and two at the bridge. Each hit knocks off one board. The HUD shows the [three board counts](docs/screenshots/lodge-boards.jpg) in order from left to right as you approach.
+- **Added** Stand within 1.9 m and [hold E for one second](docs/screenshots/lodge-repair.jpg) to replace one board. Release and hold again for another. All boards return between waves and on a restart.
+- **Fixed** During the defense, even one board blocks movement. Rebuilding a breach stops incoming attackers in that lane while enemies already through keep chasing you.
+- **Files** [Encounter and co-op](src/game/camps/outer.js), [falling boards](src/world/outerCamps.js), [enemy collision](src/enemies/grid.js), [player collision](src/player/collision.js), [defense simulation](tools/game_sim/outer.mjs)
+- **Checks** Production build, 23 Node tests and the outer camp and spider map simulations passed. In Orca, verified live lodge hits, one-board repair and a wave reset. Two bridge clients agreed on guest repairs from zero and five boards.
+- **Limits** Browser checks used simulated pointer lock, debug travel and wave controls, and scripted bridge damage and repair timing. Lodge spawn positions are unchanged.
+- **Codex** Review `camp-hunting-lodge`, `camp-bridge` and `system-multiplayer`.

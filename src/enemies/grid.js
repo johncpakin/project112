@@ -50,6 +50,7 @@ export function createZombieColliderGrid(getColliders, { cellSize = 4, padding =
       const list = query(pos.x, pos.z);
       for (let i = 0; i < list.length; i++) {
         const c = list[i];
+        if (c.disabled) continue;
         const dx = pos.x - c.x, dz = pos.z - c.z;
         const min = c.radius + r;
         const d2 = dx * dx + dz * dz;
@@ -70,6 +71,7 @@ export function createZombieColliderGrid(getColliders, { cellSize = 4, padding =
     const list = query(x, z);
     for (let i = 0; i < list.length; i++) {
       const c = list[i];
+      if (c.disabled) continue;
       const dx = x - c.x, dz = z - c.z, m = c.radius + r;
       if (dx * dx + dz * dz < m * m) return true;
     }
@@ -86,6 +88,7 @@ export function createZombieColliderGrid(getColliders, { cellSize = 4, padding =
       const list = query(ax + (dx * s) / steps, az + (dz * s) / steps);
       for (let i = 0; i < list.length; i++) {
         const c = list[i];
+        if (c.disabled) continue;
         const t = Math.max(0, Math.min(1, ((c.x - ax) * dx + (c.z - az) * dz) / l2));
         const ex = ax + dx * t - c.x, ez = az + dz * t - c.z;
         const m = c.radius + r;

@@ -53,6 +53,7 @@ export function createColliderGrid(getColliders, { cellSize = 4, padding = 0.5 }
       const list = query(pos.x, pos.z);
       for (let i = 0; i < list.length; i++) {
         const c = list[i];
+        if (c.disabled) continue;
         const dx = pos.x - c.x, dz = pos.z - c.z;
         const min = c.radius + r;
         const d2 = dx * dx + dz * dz;
