@@ -127,7 +127,7 @@ const FIELD_NOTES = {
   military: 'Four waves of runners cross the field. Share the emplacement and collect spare belts from the crates.',
   lakeside: 'Watch the water beyond the dock. Three waves emerge from the shallows.',
   bridge: 'Runners cross the span in three lanes. Watch for broken barricades.',
-  lodge: 'Hold the timber lodge through three waves. Watch both windows and the front door.',
+  lodge: 'Step inside to board up. Hold E to repair. Escape a crowd by jumping off the loft.',
   watchtower: 'Build at the timber stacks. Take the stairs or press E at a ladder. The squad can repair the supports once per wave from the deck.',
 };
 
@@ -761,7 +761,10 @@ export function createMainMenu(ctx) {
     fadeVeil.classList.add('is-flash');
     exitTitleScene();
     // Start a clean fresh campaign run when launching from the Title Screen
-    if (!hasStartedRun) ctx.game?.restart?.();
+    if (!hasStartedRun) {
+      ctx.game?.restart?.();
+      if (params.get('skip') === 'lodge') ctx.game?.debug.goto('lodge');
+    }
     hasStartedRun = true;
     mode = 'game';
     overlay.dataset.mode = 'game';

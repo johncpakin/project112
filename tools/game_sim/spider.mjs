@@ -5,6 +5,7 @@ import { boot } from './harness.mjs';
 import { createSpiderNetwork } from '../../src/world/network.js';
 import { createTrailAPI } from '../../src/world/trail.js';
 import { LOOK } from '../../src/world/settings.js';
+import { createOuterCamp } from '../../src/world/outerCamps.js';
 import { createWatchtower } from '../../src/world/watchtower.js';
 
 const net = createSpiderNetwork(LOOK);
@@ -29,12 +30,13 @@ const { world, player, zombies, game, step, ctx } = await boot({
       const position = new T.Vector3(c.x, 0, c.z);
       const features = {};
       if (c.kind === 'generator') features.generator = { position, setRunning() {} };
-      if (['lakeside','lodge','bridge'].includes(c.kind)) {
+      if (['lakeside','bridge'].includes(c.kind)) {
         features.assault = { lanes: [{ barrier: position, spawn: position, capacity: c.kind === 'lakeside' ? 0 : 6, setBoards() {} }] };
       }
-      if (c.kind === 'watchtower') {
+      if (c.kind === 'watchtower' || c.kind === 'lodge') {
         const tex = Object.fromEntries(['greenMetal','rustyPaint','linen','concrete'].map(k => [k, { normal:null, arm:null, map:null }]));
-        features.tower = createWatchtower({ ...w, camp: c, scene: new T.Scene(), pool: { register() {} }, tex }).features.tower;
+        const build = c.kind === 'lodge' ? createOuterCamp : createWatchtower;
+        Object.assign(features, build({ ...w, camp: c, scene: new T.Scene(), pool: { register() {} }, tex }).features);
       }
       return { ...c, triggerRadius: c.radius - 4, position, features };
     });
@@ -82,7 +84,13 @@ for (const index of [6, 2, 3, 0, 1, 5, 4]) {
   assert.ok(leader);
   leader.kill();
   assert.ok(game.visitedStops.includes(b.id));
-  visit(route);
+  if (route.id === 'lodge') {
+    const { assault, lodge } = world.campById(route.id).features;
+    visit(assault.lanes[1].spawn);
+    assert.equal(game.encounter.st.state, 'waiting');
+    visit(lodge.entry);
+    assert.equal(game.encounter.st.state, 'waves');
+  } else visit(route);
   assert.equal(game.encounter.id, route.id);
   const gate = world.landmarks.exits.get(route.id);
   assert.ok(!gate.ready);

@@ -6,6 +6,7 @@ import { routes } from '../../src/world/routes.js';
 import { createOuterCamp } from '../../src/world/outerCamps.js';
 import { createOuterEncounter } from '../../src/game/camps/outer.js';
 import { createInteractions } from '../../src/game/interact.js';
+import { createController } from '../../src/player/controller.js';
 import { createColliderGrid } from '../../src/player/collision.js';
 
 seedRandom(245);
@@ -32,11 +33,17 @@ const sites = routes.slice(3, 6).map(route => {
   clear(new T.Vector3(camp.gaps[0].x, 0, camp.gaps[0].z), centre);
   for (const lane of site.features.assault.lanes) {
     clear(lane.spawn, lane.barrier);
-    clear(lane.barrier, centre);
+    if (site.features.lodge) {
+      assert(!site.features.lodge.inside(lane.spawn));
+      clear(lane.barrier, lane.barrier.clone().lerp(lane.spawn, -0.18));
+    } else clear(lane.barrier, centre);
   }
   return { ...site, radius: 22, position: centre };
 });
 
+const lodge = sites.find(s => s.id === 'lodge');
+world.campById = id => sites.find(s => s.id === id);
+world.getHeightAt = (x, z) => lodge.features.lodge.heightAt(x, z) ?? 0;
 const zombies = await createZombies(ctx, { baseUrl: 'http://local/', loadBoss: false, prewarm: false });
 const playerGrid = createColliderGrid(() => world.colliders);
 const interact = createInteractions(ctx, { player });
@@ -49,7 +56,10 @@ for (const site of sites) {
     setObjective() {}, giveAmmo() {}, hud: () => null, cleared: () => cleared++,
     emit: (type, event) => { if (type === 'wave') waves.push(event.count); } };
   const enc = createOuterEncounter(svc);
-  const off = zombies.on('spawn', ({ zombie }) => spawns.push(zombie.state));
+  const off = zombies.on('spawn', ({ zombie }) => {
+    if (site.features.lodge) assert(!site.features.lodge.inside(zombie.position), 'outside spawn');
+    spawns.push(zombie.state);
+  });
   player.teleport(c.x, c.z);
   camera.position.copy(c);
   camera.position.y += 1.7;
@@ -64,7 +74,50 @@ for (const site of sites) {
       if (fn?.()) return;
     }
   }
-  enc.start();
+  const cabin = site.features.lodge;
+  const at = (x, z) => site.group.localToWorld(new T.Vector3(x, 0, z));
+  if (cabin) {
+    // Cross the landing with the real movement controller. The same edge
+    // must let a player drop from above and block a jump from below.
+    const ctl = createController(world, { emit() {} });
+    const foot = at(-5.6, 0.8);
+    ctl.reset(foot.x, foot.z);
+    function walk(frames, turn, jump = false) {
+      for (let n = 0; n < frames; n++) {
+        ctl.step(1 / 60, { x: 0, y: 1, yaw: cabin.yaw + turn, jump: jump && !n });
+      }
+    }
+    walk(134, 0);
+    assert(ctl.position.y > 2.5);
+    walk(144, -Math.PI / 2);
+    assert(ctl.position.y > 2.5);
+    walk(15, Math.PI, true);
+    assert(ctl.position.y > 3);
+    walk(76, Math.PI);
+    assert(ctl.state.grounded && ctl.position.y < 0.1);
+    walk(100, 0, true);
+    assert(ctl.state.grounded && ctl.position.y < 0.1);
+
+    player.position.copy(at(0, 7));
+    enc.start();
+    step(7);
+    assert.equal(enc.st.state, 'waiting');
+    assert(!zombies.aliveCount);
+    const waiting = enc.snapshot();
+    enc.receive(waiting);
+    assert.equal(enc.st.state, 'waiting');
+    assert(!zombies.spawn(c.x, c.z));
+    assert(!site.group.children.some(m => m.name.startsWith('lodge_board') && m.visible));
+    assert(!playerGrid.resolve(at(0, 4), null, 0.4));
+    player.position.copy(cabin.entry);
+    step(0.1);
+    assert.equal(enc.st.state, 'waves');
+    assert(playerGrid.resolve(at(0, 4), null, 0.4));
+    player.position.copy(at(0, 5));
+    interact.debug.press(); interact.update(1); interact.debug.release();
+    assert(cabin.inside(player.position));
+    player.position.copy(c);
+  } else enc.start();
   const initial = enc.snapshot();
   const { barrier, spawn } = site.features.assault.lanes[0];
   function blocked(expected) {
@@ -89,6 +142,11 @@ for (const site of sites) {
     assert.equal(attacker.huntTarget, null);
     const action = { kind: 'repair', lane: 0, wave: 1 };
     enc.remoteAction(2, action, player); // too far
+    if (cabin) {
+      player.position.copy(at(-8, 2));
+      enc.remoteAction(2, action, player); // close enough, but outside
+      assert.equal(visible(), 0);
+    }
     player.position.copy(barrier).lerp(c, 0.1);
     enc.remoteAction(2, { ...action, wave: 2 }, player);
     interact.debug.press();
@@ -113,7 +171,21 @@ for (const site of sites) {
     enc.onRespawn();
     spawns.length = 0;
   }
+  if (cabin) {
+    player.position.copy(at(4, -7.4));
+    player.position.y = world.getHeightAt(player.position.x, player.position.z);
+    assert(player.position.y > 2.5);
+  }
   step(65, () => player.damageLog.length && enc.st.hits.every(h => !h));
+  if (cabin) {
+    assert(player.damageLog.length, 'attack on the loft');
+    const upstairs = zombies.list.filter(z => z.position.y > 2.5);
+    assert(upstairs.length, 'climbed onto the loft');
+    for (const z of [...zombies.list]) if (!upstairs.includes(z)) zombies.despawn(z);
+    player.position.copy(c);
+    player.damageLog.length = 0;
+    step(30, () => player.damageLog.length);
+  }
   assert(player.damageLog.length, id + ' attackers reach player');
   assert(enc.st.hits.every(h => !h), id + ' all lanes breach');
   assert.equal(spawns.every(state => state === 'rise'), id === 'lakeside');
@@ -125,9 +197,15 @@ for (const site of sites) {
   waves.length = 0;
   spawns.length = 0;
   step(130, () => {
+    if (cabin && waves.length === 3) player.position.copy(at(0, 5));
     zombies.killAll({ instant: true });
-    return cleared > 0;
+    return cleared > 0 || zombies.wavePhase === 'complete';
   });
+  if (cabin) {
+    assert.equal(cleared, 0);
+    player.position.copy(cabin.entry);
+    step(1 / 30);
+  }
   assert.equal(cleared, 1);
   assert.deepEqual(waves, [8, 12, 16]);
   assert.equal(spawns.length, 36);

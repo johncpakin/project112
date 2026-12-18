@@ -259,9 +259,26 @@ try {
   console.log('Guest opened and clicked the shared bunker without firing');
   await both(c => c.wait("game.game.phase === 'choose' && game.game.cleared.includes('survivor') && game.player.position.length() < 8"));
   await both(c => c.wait('game.inventory.keyring[0].recovered'));
-  await moveTo(b, "game.world.campById('lodge').position");
-  await both(c => c.wait("game.game.encounter?.id === 'lodge'"));
-  console.log('Shared return to clearing and guest-led arrival passed');
+  const lodge = "game.world.campById('lodge').features";
+  const porch = lodge + '.assault.lanes[1]';
+  await moveTo(b, porch + '.spawn');
+  await both(c => c.wait("game.game.encounter?.id === 'lodge' && game.game.encounter.st.state === 'waiting'"));
+  await moveTo(a, porch + '.barrier.clone().lerp(' + porch + '.spawn, 0.12)');
+  await moveTo(b, lodge + '.lodge.entry');
+  await both(c => c.wait(`game.zombies.wavePhase === 'countdown' && ${lodge}.assault.lanes.every(
+    l => game.zombies.isBlocked(l.barrier.x, l.barrier.z, 0.35))`));
+  await use(a, 'lodge-enter', lodge + '.lodge.inside(game.player.position)');
+  await a.wait('game.zombies.list.some(z => z.huntTarget?.id === "lodge-1")', 30000);
+  await a.run(`(() => {
+    const target = game.zombies.list.find(z => z.huntTarget?.id === 'lodge-1').huntTarget;
+    for (let i = 0; i < 6; i++) target.takeDamage();
+  })()`);
+  await b.wait('game.game.encounter.st.hits[1] === 0');
+  await use(b, 'lodge-repair-1', 'game.game.encounter.st.hits[1] === 1');
+  await a.wait('game.game.encounter.st.hits[1] === 1');
+  await a.run('game.game.debug.skipWave()');
+  await both(c => c.wait("game.zombies.wavePhase === 'breather' && game.game.encounter.st.hits.every(n => n === 6)"));
+  console.log('Shared return, guest lodge entry, late host entry, guest repair and wave reset passed');
   await a.run('game.session.leave()');
   await both(c => c.wait("game.mainMenu.mode === 'title' && game.multiplayer.remotes.size === 0 && !game.player.enabled"));
   assert.match(await b.run('game.session.state.error'), /host left/i);

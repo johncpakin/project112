@@ -123,10 +123,11 @@ export async function createWorld(ctx) {
     features: {},
   };
   const camps = [camp1, ...sites.camps];
+  const lodge = camps.find(c => c.features.lodge)?.features.lodge;
 
   const world = {
     size: look.size,
-    getHeightAt: terrain.getHeightAt,
+    getHeightAt: lodge ? (x, z) => lodge.heightAt(x, z) ?? terrain.getHeightAt(x, z) : terrain.getHeightAt,
     colliders: scatter.colliders,
     raycastTargets,
     settings,

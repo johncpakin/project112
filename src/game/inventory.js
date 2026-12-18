@@ -171,7 +171,13 @@ export function createInventory(ctx) {
   const caches = { survivor: [4, 7], generator: [5], military: [8], watchtower: [9], lakeside: [6], bridge: [3], lodge: [9] };
   for (const camp of world.camps ?? []) {
     const center = camp.position;
+    const supplies = camp.features?.lodge?.supplies;
     for (const what of [...(caches[camp.id] ?? []), 'bandage']) {
+      if (supplies) {
+        const p = what === 'bandage' ? supplies.bandage : supplies.weapon;
+        add(what, p.x, p.z, camp.features.lodge.yaw);
+        continue;
+      }
       for (let i = 0; i < 96; i++) {
         const angle = i * 2.4, radius = 4 + i % 6;
         const x = center.x + Math.sin(angle) * radius, z = center.z + Math.cos(angle) * radius;

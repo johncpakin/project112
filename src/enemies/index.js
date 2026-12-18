@@ -202,6 +202,8 @@ export async function createZombies(ctx, opts = {}) {
     const type = o.type && TYPES[o.type] && !TYPES[o.type].boss ? o.type : 'shambler';
     const p = { x, z };
     grid.resolve(p, TYPES[type].radius * 1.1); // never start inside a trunk/rock
+    // Replicas may first see a real attacker after it has crossed a breach.
+    if (!ctx.multiplayer?.guest && world.campById?.('lodge')?.features?.lodge?.inside(p)) return null;
     const area = ctx.game?.phase === 'camp' ? ctx.game.camp?.id : 'trail';
     const look = o.outfit ?? (settings.wardrobe && !previewBody ? wardrobe.next(area) : null);
     const chosen = chooseCharacter(o.character);
@@ -731,7 +733,7 @@ export async function createZombies(ctx, opts = {}) {
       for (let i = list.length - 1; i >= 0; i--) {
         const zb = list[i];
         if (squad?.active) {
-          zb.targetPlayer = squad.nearestPlayer(zb.position);
+          zb.targetPlayer = zb.huntRoute?.defender?.(zb.position) ?? squad.nearestPlayer(zb.position);
           f.playerDead = zb.targetPlayer.isDead;
         }
         if (zb.update(dt, f)) { list.splice(i, 1); releaseToPool(zb); }

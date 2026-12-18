@@ -767,6 +767,9 @@ export class Zombie {
     const px = aim.x, pz = aim.z;
     const dx = px - pos.x, dz = pz - pos.z;
     const dist = Math.hypot(dx, dz);
+    // A defender across the loft edge or behind a wall may be close in XZ.
+    // Keep pursuing along the route until an actual swing can reach them.
+    const screened = target === player && this.huntRoute?.screened?.(pos, aim, dist);
     let moveSpeed = 0, targetX = px, targetZ = pz, turnRate = this.cfg.turnRate, faceOnly = false, burst = false;
     let still = false; // down states: no movement, no separation push, no turning
 
@@ -875,7 +878,7 @@ export class Zombie {
         }
         if (f.playerDead) {
           if (dist < attackRange) { this.startFeed(); break; }
-        } else if (dist <= attackRange && this.attackCooldown <= 0 && Math.abs(aim.y - pos.y) < S.attackHitHeight) {
+        } else if (!screened && dist <= attackRange && this.attackCooldown <= 0 && Math.abs(aim.y - pos.y) < S.attackHitHeight) {
           // De-sync the horde: if another zombie began an attack a moment ago, hold off briefly
           // so swings land one after another instead of in unison.
           if (!this.attackGapOk()) {
@@ -891,7 +894,7 @@ export class Zombie {
           if (this.gaitT <= 0) this.setGait(this.baseGait);
         }
         const holdDist = attackRange * 0.85;
-        if (dist <= holdDist) {
+        if (!screened && dist <= holdDist) {
           faceOnly = true;
           this.feint = null;
           if (!this.crawling && this.currentName !== 'idle') this.play('idle', { fade: 0.3, timeScale: this.animRate });
@@ -922,7 +925,7 @@ export class Zombie {
         if (!this.hitDone && t >= a.hitTime) {
           this.hitDone = true;
           const ang = Math.abs(wrapAngle(Math.atan2(dx, dz) - this.root.rotation.y));
-          const landed = !f.playerDead && !player.isDead && dist <= S.attackHitRange * Math.max(1, this.scale) + reach &&
+          const landed = !screened && !f.playerDead && !player.isDead && dist <= S.attackHitRange * Math.max(1, this.scale) + reach &&
             ang <= S.attackHitArc && Math.abs(aim.y - pos.y) < S.attackHitHeight;
           const dmg = Math.round(this.damage * (a.damageScale ?? 1)) * this.huntDamage;
           if (landed) target.takeDamage(dmg, pos);
@@ -931,7 +934,7 @@ export class Zombie {
         const done = t >= a.duration - 0.15;
         const bail = this.hitDone && t > a.hitTime + 0.45 && dist > attackRange + 0.9;
         if (done || bail) {
-          if (done && this.comboNext && !f.playerDead && dist <= attackRange && this.attackGapOk()) {
+          if (done && this.comboNext && !screened && !f.playerDead && dist <= attackRange && this.attackGapOk()) {
             this.comboNext = false;
             this.startAttack(dist, true);
             break;

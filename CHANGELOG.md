@@ -139,3 +139,13 @@ This log starts with the December 13, 2026 playtests. New patches go at the **bo
 - **Checks** Production build, 23 Node tests and the outer camp and spider map simulations passed. In Orca, verified live lodge hits, one-board repair and a wave reset. Two bridge clients agreed on guest repairs from zero and five boards.
 - **Limits** Browser checks used simulated pointer lock, debug travel and wave controls, and scripted bridge damage and repair timing. Lodge spawn positions are unchanged.
 - **Codex** Review `camp-hunting-lodge`, `camp-bridge` and `system-multiplayer`.
+
+## 2026-12-18 · Hold the Hunting Lodge from inside
+
+- **Changed** The first living player inside [Route F](docs/screenshots/lodge-exterior.jpg) boards up the two side windows and porch. [Zombies approach from outside](docs/screenshots/lodge-assault.jpg). Each opening takes six hits. Hold E for one second within 1.9 m inside to [replace one board](docs/screenshots/lodge-reboard.jpg). All 18 return between waves.
+- **Added** Circle the map table, climb the [left stairs](docs/screenshots/lodge-stairs.jpg) and jump off the [2.6 m loft](docs/screenshots/lodge-overlook.jpg) to evade pursuers. Start single player with `?skip=lodge` to try it.
+- **Fixed** A guest can start the hold. Late arrivals can hold E at the boarded porch to enter. Leaving through a breach keeps the fight running. A living defender must be inside to secure the lodge.
+- **Files** [Layout and ten screenshots](docs/HUNTING_LODGE.md), [lodge](src/world/lodge.js), [barricades](src/world/outerCamps.js), [encounter](src/game/camps/outer.js), [enemy movement](src/enemies/zombie.js), [outer camps](tools/game_sim/outer.mjs), [spider map](tools/game_sim/spider.mjs), [co-op](tools/multiplayer_check.mjs)
+- **Checks** Production build, 54 Node tests, both simulations and the two-client regression passed. Headless Chrome covered entry, live breaches, leaving and returning, guest repairs, [stair pursuit](docs/screenshots/lodge-chase.jpg) and a jump down. Simulations covered pursuit back down and all three waves.
+- **Limits** Browser runs used scripted input, emulated pointer lock, invulnerability, debug travel and wave skips. The longer co-op regression also scripted porch damage. Stair collision uses a smooth incline. Full-wave balance still needs a human playtest. Vite warns about bundle size.
+- **Codex** Review `camp-hunting-lodge`, `trail-spawn-lodge` and `system-multiplayer`.

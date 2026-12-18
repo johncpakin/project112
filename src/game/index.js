@@ -700,6 +700,12 @@ export async function createGame(ctx, opts = {}) {
     if (st.phase === 'camp' && st.campId === 'watchtower' &&
         ['climbing', 'waves', 'collapse'].includes(st.encounter.st.state)) return;
     const id = targetCamp();
+    const lodge = campOf(id)?.features?.lodge;
+    if (lodge) {
+      const { entry, yaw } = lodge;
+      player.teleport(entry.x + Math.sin(yaw) * back, entry.z + Math.cos(yaw) * back, yaw);
+      return;
+    }
     if (id === 'survivor') {
       const t = tc.trail, c = tc.camp.position;
       const p = t.sample(Math.max(0, t.length - back));
