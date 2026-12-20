@@ -57,6 +57,7 @@ export function createCatalog(families = LEGACY) {
     // Individual test settings do not mutate the source families.
     if (id === 'm4a1') Object.assign(def, {
       ammoType: '.223', rpm: 750, damage: 25,
+      sounds: { ...base.sounds, shot: ['m4_shot_1', 'm4_shot_2'] },
       recoil: { ...base.recoil, pitch: 0.008, drift: 0.0035 },
       hud: { ...def.hud, sub: '.223 · AUTO' },
     });

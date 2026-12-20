@@ -86,8 +86,7 @@ export default {
   },
 
   sounds: {
-    shot: ['sn_shot_1', 'sn_shot_2', 'sn_shot_3', 'sn_shot_4'], shotRate: [0.98, 1.02], shotVolume: 1.35,
-    tail: null,
+    shot: ['sn_shot_1', 'sn_shot_2', 'sn_shot_3', 'sn_shot_4'], shotRate: [0.98, 1.02], shotVolume: 2.0,
     dry: 'p9_dry', dryRate: 0.8,
     boltBack: 'sn_bolt_open', boltForward: 'sn_bolt_close',
     magOut: 'sn_mag_out', magIn: 'sn_mag_in',

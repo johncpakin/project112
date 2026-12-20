@@ -1,5 +1,5 @@
 import { Quaternion, Vector3 } from 'three';
-import { grips } from './grips.js';
+import { grips, reloadGrips } from './grips.js';
 
 // Offsets from the sculpt in the glove's frame, from the base to the tip of
 // each digit. Positive flexion around local Z closes the fingers. The thumb
@@ -36,6 +36,7 @@ const poses = {
 };
 poses.relaxed = [...poses.wrap.slice(0, 4), [0.58, -0.58, -0.32]];
 const fan = [0.115, 0.04, -0.04, -0.15, -0.12];
+const x = new Vector3(1, 0, 0);
 const y = new Vector3(0, 1, 0);
 const z = new Vector3(0, 0, 1);
 const scratch = new Quaternion(),
@@ -60,6 +61,7 @@ export function gloveControls(scene) {
         bind: joint.quaternion.clone(),
         curl: (fitted && digit === 4 ? opposition : z).clone().applyQuaternion(inverse),
         spread: y.clone().applyQuaternion(inverse),
+        across: digit === 4 && segment === 0 ? x.clone().applyQuaternion(inverse) : null,
       });
       parent.multiply(joint.quaternion);
     }
@@ -88,15 +90,27 @@ export function gloveControls(scene) {
     }
   }
   const brace = [];
-  if (fitted)
-    for (const name of ['Index', 'Middle', 'Ring', 'Little']) {
-      parent.copy(scene.getObjectByName('Palm_R').quaternion);
-      for (let i = 1; i <= 3; i++) {
-        const joint = scene.getObjectByName(name + '_0' + i + '_R');
-        brace.push({ joint, bind: joint.quaternion.clone(), axis: y.clone().applyQuaternion(parent.clone().invert()) });
-        parent.multiply(joint.quaternion);
+  // The index lifts off the trigger and the thumb braces against the
+  // receiver while the support hand is busy. Cache the local targets here.
+  const right = fitted ? ['Index', 'Middle', 'Ring', 'Little'] : ['Index', 'Thumb'];
+  for (const name of right) {
+    parent.copy(scene.getObjectByName('Palm_R').quaternion);
+    for (let i = 0; i < 3; i++) {
+      const joint = scene.getObjectByName(name + '_0' + (i + 1) + '_R');
+      const bind = joint.quaternion.clone();
+      const inverse = parent.clone().invert();
+      const axis = y.clone().applyQuaternion(inverse);
+      const target = bind.clone();
+      if (!fitted) {
+        const angle = name === 'Index' ? [-0.76, -0.88, -0.91][i] : [0.05, -0.02, -0.03][i];
+        target.premultiply(scratch.setFromAxisAngle(axis, angle));
+        const tilt = name === 'Index' ? [0.19, 0.03, -0.08][i] : [0.16, 0.15, -0.18][i];
+        target.premultiply(scratch.setFromAxisAngle(x.clone().applyQuaternion(inverse), tilt));
       }
+      brace.push({ joint, bind, axis, target });
+      parent.multiply(bind);
     }
+  }
   const sleeves = ['L', 'R'].map((side) => {
     const joint = scene.getObjectByName('Sleeve_' + side);
     const control = scene.getObjectByName('Grip_' + side);
@@ -107,7 +121,7 @@ export function gloveControls(scene) {
   });
   let dirty = false,
     lastProfile;
-  return (pose, moving, shape, contact, release, samples, tuck = 0, id) => {
+  return (pose, moving, shape, contact, release, samples, tuck = 0, id, stage = 0) => {
     const profile = fitted && grips[id];
     if (profile && profile !== lastProfile) {
       for (const [i, b] of brace.entries()) {
@@ -116,7 +130,13 @@ export function gloveControls(scene) {
     }
     if (!moving && !dirty && lastProfile === profile) return;
     lastProfile = profile;
-    const closing = poses[shape];
+    const grip = !fitted && reloadGrips[id];
+    const closing = grip || poses[shape];
+    const wrap = grip && shape === 'wrap' && id !== 'garand';
+    const weight = wrap ? 1 - (1 - contact) ** 2 : contact;
+    if (!fitted) {
+      for (const b of brace) b.joint.quaternion.copy(b.bind).slerp(b.target, stage);
+    }
     for (const b of bones) {
       const { joint, bind, digit, segment } = b;
       joint.quaternion.copy(bind);
@@ -130,11 +150,18 @@ export function gloveControls(scene) {
       // its individual knuckle timing only while the hand is free to move.
       const travel = samples ? samples[14 + digit * 3 + segment] * 0.01 : 0;
       const amount = release * (1 + (1 - release) * (0.36 - 0.21 * digit) + 0.24 * travel * (1 - contact));
-      const angle =
-        digit === 4 && shape === 'wrap'
-          ? closing[digit][segment] * Math.min(1.32, contact + release * 5)
-          : poses.reach[digit][segment] * amount + closing[digit][segment] * contact;
+      const hold = closing[digit][segment];
+      // The fingerless model has a different thumb axis and contact pose.
+      const angle = fitted && digit === 4 && shape === 'wrap'
+        ? hold * Math.min(1.32, contact + release * 5)
+        : poses.reach[digit][segment] * amount + hold * weight * (grip ? 0.01 : 1);
       joint.quaternion.premultiply(scratch.setFromAxisAngle(b.curl, angle));
+      // Oppose at the thumb saddle before the pads close. Keep the pad
+      // flush with the broad face of a rifle magazine until the fingers clear.
+      if (wrap && b.across) {
+        const oppose = weight + (1 - weight) * release * 0.7;
+        joint.quaternion.premultiply(scratch.setFromAxisAngle(b.across, -0.84 * oppose));
+      }
       if (segment === 0) joint.quaternion.premultiply(scratch.setFromAxisAngle(b.spread, fan[digit] * amount));
       if (b.tucked && tuck > 0) joint.quaternion.slerp(b.tucked, tuck);
     }

@@ -88,11 +88,8 @@ export default {
   },
 
   // ---- audio ---- (public/audio/weapons/, built by tools/audio_build_weapons.mjs)
-  // ak_shot_N: short dry shot (crack + body); ak_tail_N: outdoor slap-back echoes + rolling decay, played
-  // at most every `tailEvery` s so a burst stays clean.
   sounds: {
     shot: ['ak_shot_1', 'ak_shot_2', 'ak_shot_3', 'ak_shot_4'], shotRate: [0.97, 1.03], shotVolume: 1.75, maxShotVoices: 4,
-    tail: ['ak_tail_1', 'ak_tail_2'], tailVolume: 0.75, tailEvery: 0.3, maxTailVoices: 3,
     dry: 'p9_dry', dryRate: 0.82,
     magOut: 'ak_mag_out', magIn: 'ak_mag_in', boltBack: 'ak_bolt_back', boltForward: 'ak_bolt_fwd',
   },

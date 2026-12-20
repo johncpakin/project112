@@ -56,10 +56,9 @@ export const MOUNTED_GUN = {
   },
   sounds: {
     shot: ['mg_shot_1', 'mg_shot_2', 'mg_shot_3', 'mg_shot_4'], shotVolume: 1.6, shotRate: [0.97, 1.03], maxShotVoices: 4,
-    tail: ['mg_tail_1', 'mg_tail_2'], tailVolume: 1.0, tailEvery: 0.25, maxTailVoices: 3,
     steam: 'mg_steam', beltIn: 'mg_belt_in', charge: 'mg_charge', dry: 'p9_dry',
     // fallbacks if the mg_* files are missing: the AK set pitched down
-    fallbackShot: ['ak_shot_1', 'ak_shot_2', 'ak_shot_3', 'ak_shot_4'], fallbackTail: ['ak_tail_1', 'ak_tail_2'],
+    fallbackShot: ['ak_shot_1', 'ak_shot_2', 'ak_shot_3', 'ak_shot_4'],
   },
 };
 
@@ -125,7 +124,7 @@ export function createMountedGun(ctx, gun, opts = {}) {
   // ---- rig: rest orientation (world yaw of the barrel with the pivots at 0) ----
   const st = {
     mounted: false, trigger: false, cooldown: 0, rounds: S.beltSize, heat: 0, sinceShot: 9, locked: 0,
-    kickP: 0, kickY: 0, shake: 0, shakeT: 0, shots: 0, hits: 0, kills: 0, noiseT: 0, lastTail: -9, time: 0,
+    kickP: 0, kickY: 0, shake: 0, shakeT: 0, shots: 0, hits: 0, kills: 0, noiseT: 0, time: 0,
     dmgWin: [], staggerT: 0, stagger: false, dryLatch: false, prevMove: false,
   };
   gun.yawPivot.updateWorldMatrix(true, false);
@@ -170,11 +169,11 @@ export function createMountedGun(ctx, gun, opts = {}) {
   }
 
   // ---- sounds ----
-  let shotNames = S.sounds.shot, tailNames = S.sounds.tail, shotRateMul = 1;
-  const loaded = svc()?.loadSounds?.([...S.sounds.shot, ...S.sounds.tail, S.sounds.steam, S.sounds.beltIn, S.sounds.charge, ...S.sounds.fallbackShot, ...S.sounds.fallbackTail]);
+  let shotNames = S.sounds.shot, shotRateMul = 1;
+  const loaded = svc()?.loadSounds?.([...S.sounds.shot, S.sounds.steam, S.sounds.beltIn, S.sounds.charge, ...S.sounds.fallbackShot]);
   loaded?.then?.(() => {
     const a = svc()?.audio;
-    if (a?.loaded && !a.loaded.includes(S.sounds.shot[0])) { shotNames = S.sounds.fallbackShot; tailNames = S.sounds.fallbackTail; shotRateMul = 0.86; console.warn('[mounted] mg_* sounds missing — using the AK set pitched down'); }
+    if (a?.loaded && !a.loaded.includes(S.sounds.shot[0])) { shotNames = S.sounds.fallbackShot; shotRateMul = 0.86; console.warn('[mounted] mg_* sounds missing — using the AK set pitched down'); }
   });
   const play = (name, o) => svc()?.audio?.play?.(name, o);
 
@@ -350,10 +349,6 @@ export function createMountedGun(ctx, gun, opts = {}) {
     // sound
     const Sd = S.sounds;
     play(shotNames[(Math.random() * shotNames.length) | 0], { volume: Sd.shotVolume, rate: (Sd.shotRate[0] + Math.random() * (Sd.shotRate[1] - Sd.shotRate[0])) * shotRateMul, group: 'mg', groupMax: Sd.maxShotVoices });
-    if (st.time - st.lastTail >= Sd.tailEvery) {
-      st.lastTail = st.time;
-      play(tailNames[(Math.random() * tailNames.length) | 0], { volume: Sd.tailVolume, rate: shotRateMul * (0.96 + Math.random() * 0.08), group: 'mg_tail', groupMax: Sd.maxTailVoices });
-    }
     // kick + shake (recover on their own: the aim is never walked off)
     st.kickP += S.kick.pitch * (0.7 + Math.random() * 0.6);
     st.kickY += (Math.random() - 0.5) * 2 * S.kick.yaw;

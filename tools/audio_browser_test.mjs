@@ -1,18 +1,18 @@
 // Headless-Chrome check of the weapon audio, via the DevTools protocol (no puppeteer).
-// Usage: node tools/audio_browser_test.mjs [--port 5187] [--cdp 9337] [--no-server]
+// Usage: node tools/audio_browser_test.mjs [--port 5187] [--cdp 9337] [--no-server] [--out directory]
 //  1. starts `vite --port 5187` (unless --no-server), launches headless Chrome with autoplay allowed
 //  2. boots the game, records console errors / exceptions / audio fetch statuses
 //  3. fetch + decodeAudioData every weapon sound (duration, channels, peak, leading silence)
 //  4. calls game.weapons.debug.shoot() (and dry-fire) for every gun, checks no exceptions + voices
 //  5. renders through the REAL runtime chain (createChain) in an OfflineAudioContext, with the runtime's
-//     voice rules (per-weapon shot / tail voice caps with 15 ms fades, tail throttling):
-//       - one shot per gun (shot + tail): peak, short-window loudness -> loudness table vs the pistol
+//     per-weapon voice caps and 15 ms fades:
+//       - one shot per gun: peak, short-window loudness -> loudness table vs the pistol
 //       - "5 rapid shots" per semi gun, a 1 s full-auto burst per auto gun (+ clarity: dip between shots)
 //     writes public/audio/weapons/_preview/<id>_5shots_chain.mp3 / <id>_burst1s_chain.mp3
 import { spawn, spawnSync } from 'node:child_process';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -38,7 +38,8 @@ if (!process.argv.includes('--no-server')) {
 const profile = mkdtempSync(join(tmpdir(), 'zf-audio-chrome-'));
 const chrome = spawn(CHROME, [
   '--headless=new', `--remote-debugging-port=${CDP}`, `--user-data-dir=${profile}`, '--no-first-run',
-  '--autoplay-policy=no-user-gesture-required', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
+  '--autoplay-policy=no-user-gesture-required', '--mute-audio',
+  ...(process.platform === 'darwin' ? ['--use-angle=metal'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']),
   '--window-size=1280,720', 'about:blank',
 ], { detached: true, stdio: 'ignore' });
 procs.push(chrome);
@@ -71,9 +72,13 @@ await until(() => evaluate('!!(window.game && window.game.weapons)'), 90000, 'ga
 console.log('game booted');
 
 // ---- decode every weapon sound ----
+const AUDIO_DEFS = `const { gameLoadout } = await import('/src/weapons/defs/index.js');
+  const { MOUNTED_GUN } = await import('/src/weapons/mounted.js');
+  const DEFS = [...gameLoadout(), ...gameLoadout(null, 'legacy').filter(d => d.id === 'fn502'),
+    { ...MOUNTED_GUN, id: 'mg', fireMode: 'auto' }];`;
 const SOUND_SCAN = `(d) => { const out = new Set(); for (const [k, v] of Object.entries(d.sounds)) { if (/Rate|Volume|Delay|Every|Voices|zap/.test(k)) continue; for (const n of Array.isArray(v) ? v : [v]) if (typeof n === 'string' && n) out.add(n); } return [...out]; }`;
 const decodeReport = await evaluate(`(async () => {
-  const { DEFS } = await import('/src/weapons/defs/index.js');
+  ${AUDIO_DEFS}
   const scan = ${SOUND_SCAN};
   const names = new Set();
   for (const d of DEFS) for (const n of scan(d)) names.add(n);
@@ -85,6 +90,7 @@ const decodeReport = await evaluate(`(async () => {
     try {
       const ab = await res.arrayBuffer(); row.bytes = ab.byteLength;
       const b = await oc.decodeAudioData(ab);
+      if (n.includes('_shot_') && b.duration > 0.55) throw new Error('Long shot variant ' + n);
       let pk = 0, lead = -1;
       for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c); for (let i = 0; i < d.length; i++) { const a = Math.abs(d[i]); if (a > pk) pk = a; if (lead < 0 && a > 0.01) lead = i; else if (a > 0.01 && i < lead) lead = i; } }
       Object.assign(row, { ok: true, dur: +b.duration.toFixed(3), ch: b.numberOfChannels, sr: b.sampleRate, peakDb: +(20 * Math.log10(pk)).toFixed(2), leadMs: +(lead / b.sampleRate * 1000).toFixed(2) });
@@ -100,17 +106,47 @@ for (const r of decodeReport) console.log(`  ${r.ok ? 'OK ' : 'ERR'} ${r.name.pa
 const live = await evaluate(`(async () => {
   const w = window.game.weapons, a = w.debug.audio;
   await a.ctx.resume();
+  await window.game.ready;
   await w.debug.loadAll();
+  w.setHolstered(false);
   w.debug.enable(true);
   const res = { state: a.ctx.state, loaded: a.loaded.length, guns: [] };
+  const played = [];
+  const play = a.play;
+  a.play = (name, options) => { played.push(name); play(name, options); };
   for (const g of w.all) {
+    w.unlock(g.id);
     w.switchTo(g.id);
-    await new Promise((r) => setTimeout(r, 1200));
+    const until = performance.now() + 5000;
+    while (w.current.id !== g.id || w.debug.st.phase !== 'ready') {
+      if (performance.now() > until) throw new Error('Failed to equip ' + g.id);
+      await new Promise(requestAnimationFrame);
+    }
+    played.length = 0;
     const before = w.current.clip;
     let maxVoices = 0;
-    for (let k = 0; k < 6; k++) { w.debug.st.cooldown = 0; w.debug.shoot(); maxVoices = Math.max(maxVoices, a.voices); await new Promise((r) => setTimeout(r, 120)); }
+    const count = Math.min(6, before);
+    for (let k = 0; k < count; k++) { w.debug.st.cooldown = 0; w.debug.shoot(); maxVoices = Math.max(maxVoices, a.voices); await new Promise((r) => setTimeout(r, 120)); }
+    if (before - w.current.clip !== count || !maxVoices) throw new Error('No live shots for ' + g.id);
+    if (played.filter(n => g.def.sounds.shot.includes(n)).length !== count || played.some(n => n.includes('_tail')))
+      throw new Error('Unexpected sound layers for ' + g.id);
     res.guns.push({ id: w.current.id, fired: before - w.current.clip, maxVoices });
   }
+  // Use the same remote firing method as a squad packet. Capture only its
+  // sound routing so a tracer or a muzzle light can't affect this check.
+  const { createRemoteGear } = await import('/src/player/remoteGear.js');
+  const root = window.game.camera.clone(false);
+  const remote = createRemoteGear({ camera: window.game.camera, weapons: { services: { audio: a } } }, root, root);
+  const { MOUNTED_GUN } = await import('/src/weapons/mounted.js');
+  for (const gun of [...w.all, { id: 'mg', def: MOUNTED_GUN }]) {
+    played.length = 0;
+    remote.fire({ weapon: gun.id, mounted: gun.id === 'mg' });
+    if (played.length !== 1 || !gun.def.sounds.shot.includes(played[0]))
+      throw new Error('Unexpected teammate audio for ' + gun.id);
+  }
+  remote.dispose();
+  res.teammateShots = w.all.length + 1;
+  a.play = play;
   const c = w.debug.cur; c.clip = 0; c.reserve = 0;
   w.debug.st.cooldown = 0; w.debug.shoot();
   res.dryVoices = a.voices;
@@ -122,33 +158,36 @@ console.log('\nlive shoot():', JSON.stringify(live));
 const renders = await evaluate(`(async () => {
   const { createChain } = await import('/src/weapons/audio.js');
   const { SETTINGS } = await import('/src/weapons/config.js');
-  const { DEFS } = await import('/src/weapons/defs/index.js');
+  ${AUDIO_DEFS}
   const sr = 48000, A = SETTINGS.audio;
+  let seed = 717;
+  const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   const cache = new Map();
   async function buf(oc, n) { if (!cache.has(n)) cache.set(n, await (await fetch('/audio/weapons/' + n + '.mp3')).arrayBuffer()); return oc.decodeAudioData(cache.get(n).slice(0)); }
-  // schedule shots like index.js / audio.js do: per-group voice caps (oldest fades out in 15 ms), tail throttle
+  // schedule shots like index.js / audio.js do: per-group voice caps (oldest fades out in 15 ms)
   async function render(d, times, seconds) {
-    const s = d.sounds, oc = new OfflineAudioContext(2, Math.ceil(seconds * sr), sr);
+    // Let the compressor settle as it does before a player draws a gun.
+    const lead = 0.5;
+    const s = d.sounds, oc = new OfflineAudioContext(2, Math.ceil((seconds + lead) * sr), sr);
     const chain = createChain(oc, A);
     const shots = []; for (const n of s.shot) shots.push(await buf(oc, n));
-    const tails = []; for (const n of (Array.isArray(s.tail) ? s.tail : s.tail ? [s.tail] : [])) tails.push(await buf(oc, n));
-    const voices = []; let lastTail = -10, k = 0;
+    const voices = [];
+    const order = shots.length === 2 ? [0, 1] : [0, 2, 1, 3, 4].slice(0, shots.length);
+    let k = 0;
     const start = (b, t, vol, rate, group, cap) => {
       const live = voices.filter((v) => v.group === group && v.end > t).sort((x, y) => x.t - y.t);
       while (cap && live.length >= cap) { const v = live.shift(); v.g.gain.setValueAtTime(v.vol, t); v.g.gain.linearRampToValueAtTime(0, t + 0.015); v.src.stop(t + 0.02); v.end = t; }
       const src = oc.createBufferSource(); src.buffer = b; src.playbackRate.value = rate;
       const g = oc.createGain(); g.gain.value = vol;
-      const p = oc.createStereoPanner(); p.pan.value = (Math.random() * 2 - 1) * 0.06;
+      const p = oc.createStereoPanner(); p.pan.value = (random() * 2 - 1) * A.runtime.panJitter;
       src.connect(g).connect(p).connect(chain.shotBus); src.start(t);
       voices.push({ src, g, vol, t, end: t + b.duration / rate, group });
     };
     for (const t of times) {
-      const order = [0, 2, 1, 3, 4];
-      start(shots[order[k++ % 5] % shots.length], t, A.shot * (s.shotVolume ?? 1), s.shotRate[0] + Math.random() * (s.shotRate[1] - s.shotRate[0]), 'shot', s.maxShotVoices);
-      if (tails.length && t - lastTail >= (s.tailEvery ?? 0)) { lastTail = t; start(tails[k % tails.length], t, A.shot * (s.tailVolume ?? 1), (s.tailRate ?? 1) * (0.95 + Math.random() * 0.1), 'tail', s.maxTailVoices ?? 3); }
+      start(shots[order[k++ % order.length]], t + lead, (d.id === 'mg' ? 1 : A.shot) * (s.shotVolume ?? 1), s.shotRate[0] + random() * (s.shotRate[1] - s.shotRate[0]), 'shot', s.maxShotVoices);
     }
     const b = await oc.startRendering();
-    return [b.getChannelData(0), b.getChannelData(1)];
+    return [0, 1].map(channel => b.getChannelData(channel).subarray(lead * sr));
   }
   const b64 = (L, R) => {
     const n = L.length, buf = new ArrayBuffer(44 + n * 4), v = new DataView(buf);
@@ -163,11 +202,15 @@ const renders = await evaluate(`(async () => {
   const out = [];
   for (const d of DEFS) {
     const auto = d.fireMode === 'auto';
-    const one = await render(d, [0], 3.8);
+    const one = await render(d, [0], 1);
+    // The longest energy discharge should be silent by 600 ms. Check
+    // decoded output, including resampling and the compressor's release.
+    if (one.some(c => c.subarray(sr * 0.6).some(v => Math.abs(v) > 0.0001)))
+      throw new Error('Late gunshot energy for ' + d.id);
     const row = { id: d.id, rpm: d.rpm, single: { ...stats(...one), wav: b64(...one) } };
     if (auto) {
       const iv = 60 / d.rpm, n = Math.round(1 / iv), times = Array.from({ length: n }, (_, i) => i * iv);
-      const [L, R] = await render(d, times, 3.5);
+      const [L, R] = await render(d, times, 1.75);
       // clarity: peak of the first 12 ms after each shot vs RMS of the 25 ms before the next one
       const dips = [];
       for (let i = 1; i < n; i++) {
@@ -179,7 +222,7 @@ const renders = await evaluate(`(async () => {
       row.burst = { shots: n, ...stats(L, R), dipDb: dips, wav: b64(L, R) };
     } else {
       const iv = Math.max(60 / d.rpm, d.fireMode === 'bolt' ? (d.boltCycle ?? 1) : 0.15);
-      const [L, R] = await render(d, [0, 1, 2, 3, 4].map((i) => i * iv), iv * 4 + 3.6);
+      const [L, R] = await render(d, [0, 1, 2, 3, 4].map((i) => i * iv), iv * 4 + 0.75);
       row.five = { interval: +iv.toFixed(3), ...stats(L, R), wav: b64(L, R) };
     }
     out.push(row);
@@ -194,19 +237,20 @@ function mWin(ch, win) {
   for (let i = 0; i + w <= k[0].length; i += hop) { let q = 0; for (const c of k) for (let j = i; j < i + w; j++) q += c[j] * c[j]; best = Math.max(best, -0.691 + 10 * Math.log10(q / w + 1e-20)); }
   return best;
 }
-const PREV = join(ROOT, 'public/audio/weapons/_preview');
+const PREV = resolve(arg('--out', join(ROOT, 'public/audio/weapons/_preview')));
+mkdirSync(PREV, { recursive: true });
 const toMp3 = (b64, name) => {
-  const wavP = join(tmpdir(), `zf_${name}.wav`), p = join(PREV, `${name}.mp3`);
+  const wavP = join(profile, `zf_${name}.wav`), p = join(PREV, `${name}.mp3`);
   writeFileSync(wavP, Buffer.from(b64, 'base64'));
-  spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', wavP, '-c:a', 'libmp3lame', '-b:a', '192k', p]);
+  const mp3 = spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', wavP, '-c:a', 'libmp3lame', '-b:a', '192k', p]);
+  if (mp3.status !== 0) throw new Error(String(mp3.stderr));
   const ch = decode(wavP, { sr: 48000, ch: 2 });
   rmSync(wavP, { force: true });
   return { p: p.replace(ROOT + '/', ''), ch };
 };
-console.log('\nsingle shot through createChain() (shot + tail, runtime gains):');
+console.log('\nsingle shot through createChain() (runtime gains):');
 for (const r of renders) {
-  const { ch } = toMp3(r.single.wav, `_tmp_${r.id}`);
-  rmSync(join(PREV, `_tmp_${r.id}.mp3`), { force: true });
+  const { ch } = toMp3(r.single.wav, `${r.id}_single_chain`);
   console.log(`  ${r.id.padEnd(8)} peak ${String(r.single.peakDb).padStart(6)} dBFS  overs ${r.single.overs}  M150 ${mWin(ch, 0.15).toFixed(1)}  M400 ${mWin(ch, 0.4).toFixed(1)}`);
 }
 console.log('\nmulti-shot renders through createChain():');
@@ -226,4 +270,5 @@ console.log('exceptions:', exceptions.length ? '\n  ' + exceptions.join('\n  ') 
 ws.close();
 cleanup();
 try { rmSync(profile, { recursive: true, force: true }); } catch { /* */ }
-process.exit(exceptions.length || decodeReport.some((r) => !r.ok) ? 1 : 0);
+const clipped = renders.some(r => r.single.overs || r.burst?.overs || r.five?.overs);
+process.exit(exceptions.length || clipped || decodeReport.some(r => !r.ok || r.status !== 200) ? 1 : 0);

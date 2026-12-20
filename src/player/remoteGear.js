@@ -61,7 +61,7 @@ export function createRemoteGear(ctx, root, bodySpace) {
   const cue = { t: 0, duration: 0, spec: null };
   const local = new T.Matrix4(), aim = new T.Vector3(), from = new T.Vector3(), end = new T.Vector3();
   const relative = new T.Vector3();
-  let def, rig, anchor, disposed = false, since = 1, tailTime = -1;
+  let def, rig, anchor, disposed = false, since = 1;
   const flash = new T.Sprite(new T.SpriteMaterial({
     map: typeof window !== 'undefined' ? getTextures().flashStar : null,
     blending: T.AdditiveBlending, depthWrite: false, toneMapped: false,
@@ -114,10 +114,6 @@ export function createRemoteGear(ctx, root, bodySpace) {
     const { sounds, fx } = d;
     const level = ctx?.weapons?.settings?.audio?.shot ?? 0.9;
     play(sounds.shot, level * 0.68 * (sounds.shotVolume ?? 1), 17, 'squad-shot');
-    if (sounds.tail && clock.time - tailTime >= (sounds.tailEvery ?? 0)) {
-      play(sounds.tail, level * 0.5 * sounds.tailVolume, 24, 'squad-tail');
-      tailTime = clock.time;
-    }
     since = 0;
     if (mount.visible && !event.mounted) {
       from.copy(anchor.tip);

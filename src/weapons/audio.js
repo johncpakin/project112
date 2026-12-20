@@ -1,7 +1,7 @@
 // Web Audio for the weapons: buffer loading, one-shot voices and a small mastering chain.
 //
 // Heavy sound design is baked offline (tools/audio_build_weapons.mjs): every shot file already holds
-// crack + body/sub thump + action + forest tail, so the runtime only has to play buffers.
+// the direct crack, body and short decay, so the runtime only has to play buffers.
 //
 //   voice: BufferSource(rate) -> Gain(vol, +-1 dB jitter) -> StereoPanner(+-0.06) -> shotBus | fxBus
 //   shotBus + fxBus -> DynamicsCompressor (fast glue/limiter) -> trim -> WaveShaper soft-clip -> master -> out
@@ -10,7 +10,7 @@
 // - Round-robin: names ending in _<n> form a group (p9_shot_1..5). Asking for the variant that was
 //   played last in its group swaps to another one, so random picks never machine-gun.
 // - Voice cap: at most `maxVoices` overlapping voices; the oldest is faded out (15 ms) when exceeded,
-//   so tails ring under the next shot instead of being cut by it.
+//   so a crowded mix never cuts a playing sample off abruptly.
 // - Shots briefly duck the foley bus (reload/dry clicks) so the shot owns the moment.
 // The context is created suspended by most browsers and resumed on the first user gesture.
 const BASE = (import.meta.env?.BASE_URL ?? '/') + 'audio/weapons/';
@@ -102,14 +102,13 @@ export function createAudio(settings) {
     g.setTargetAtTime(1, t + 0.03, cfg.duckTime / 3);
   }
 
-  /** group/groupMax: per-weapon voice cap (full-auto shots / tails), oldest of the group fades out first. */
+  /** group/groupMax: per-weapon voice cap for automatic fire, oldest of the group fades out first. */
   function play(name, { volume = 1, rate = 1, delay = 0, pan = null, group = null, groupMax = 0 } = {}) {
     if (!name || ac.state !== 'running') return;
     name = pickVariant(name);
     const buf = buffers.get(name);
     if (!buf) return;
     const isShot = /shot/.test(name);
-    const onShotBus = isShot || /_tail/.test(name);
     const t = ac.currentTime + delay;
     if (group != null && groupMax > 0) {
       let n = 0; for (const v of voices) if (v.group === group) n++;
@@ -128,7 +127,7 @@ export function createAudio(settings) {
       p.pan.value = pan ?? (Math.random() * 2 - 1) * cfg.panJitter;
       out = out.connect(p);
     }
-    out.connect(onShotBus ? shotBus : fxBus);
+    out.connect(isShot ? shotBus : fxBus);
     src.start(t);
     const v = { src, g, start: t, group };
     voices.push(v);

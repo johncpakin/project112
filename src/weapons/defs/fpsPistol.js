@@ -73,13 +73,9 @@ export default {
   },
 
   // ---- audio ---- (files in public/audio/weapons/, built by tools/audio_build_weapons.mjs)
-  // Each p9_shot_N is a complete layered shot (crack + sub/body + slide action + forest tail);
-  // the audio module round-robins them (never the same variant twice in a row).
   sounds: {
-    // Owner-supplied shot (assets/raw/audio/owner/Single Pistol Shot.wav, trimmed + normalised).
-    // The generated set is still on disk: ['p9_shot_1', … 'p9_shot_5'].
-    shot: ['p9_owner_shot'], shotRate: [0.96, 1.04], shotVolume: 1,
-    tail: null,                // tail is baked into the shot files
+    shot: ['p9_shot_1', 'p9_shot_2', 'p9_shot_3', 'p9_shot_4', 'p9_shot_5'],
+    shotRate: [0.98, 1.02], shotVolume: 1.5,
     dry: 'p9_dry',
     magOut: 'reload_mag_out', magIn: 'reload_mag_in', slide: 'reload_slide',
   },

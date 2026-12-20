@@ -62,10 +62,9 @@ export default {
   },
 
   sounds: {
-    // arc_shot_N: .45/12 ga body + charged sub thump + energy snap/zap/crackle + long airy forest tail
+    // arc_shot_N: .45/12 ga body + charged sub thump + energy snap/zap/crackle
     shot: ['arc_shot_1', 'arc_shot_2', 'arc_shot_3', 'arc_shot_4', 'arc_shot_5'], shotRate: [0.97, 1.03], shotVolume: 1,
     zap: false,                // the energy layer is baked into the shot files now
-    tail: null,
     dry: 'arc_dry',            // heavier click + dying-energy fizzle
     magOut: 'reload_mag_out', magIn: 'reload_mag_in', slide: 'reload_slide',
     reloadRate: 0.9,

@@ -1,36 +1,28 @@
 # Weapon audio: sources and licences
 
-Everything here is built by `node tools/audio_build_weapons.mjs`, which is deterministic (seeded RNG).
-Format: **MP3, 192 kb/s CBR, stereo, 48 kHz**. MP3 decodes everywhere, including all Safari versions. Chrome and Firefox
-honour the LAME gapless header, so there is no encoder-delay gap. Shots peak at about −1 dBFS and
-are loudness-matched within each round-robin set. Leading silence is under 0.3 ms.
+Build the current set with `node tools/audio_build_weapons.mjs` using the local source library and FFmpeg.
+Use `ZF_AUDIO_OUT` to choose a separate output directory. The seeded builds produce stereo MP3s at 48 kHz and 192 kb/s.
+Variants within each set are matched over a 150 ms window. The Trail Pistol now uses the five library variants.
 Raw sources are in `assets/raw/audio/` (new) and `assets/raw/weapons/audio/` (earlier downloads).
-Every source is **CC0**, so no attribution is required. A courtesy line is still nice:
+The following credits cover the **CC0** sources used in the current set.
 "Gun sounds: The Free Firearm Sound Library, zer0_sol, pauliuw, SpringySpringo, BMacZero (OpenGameArt, CC0)".
 
-**New guns (FN 502, SMG, AK-74M, Benelli M4, bolt rifle) — outdoor tails.** Owner feedback on the first set: a baked
-tail "sounds more like a room than a forest". These use no early reflections at all: the near recording is gated
-after 60-150 ms (so the range's own reflections are cut), a synthesized body/sustain is added, then the tail is the
-dry shot convolved with a sparse outdoor impulse response: 2-4 separated, low-passed slap-backs off tree lines
-(first at 110-170 ms) plus a darkening, slowly modulated "rolling" decay. Full-auto guns ship the dry shot and the
-tail as separate files (`*_shot_N` 0.14-0.31 s, `*_tail_N`, the tail starts with ~0.12 s of silence on purpose) and
-the runtime plays a tail at most every 0.28-0.3 s with per-weapon voice caps, so 10-14 rounds/s stay articulate.
-No shell-casing sounds.
-
-**Mounted machine gun (`mg_*`).** Same recipe, tighter: 850 rpm leaves 70.6 ms per shot, so the dry shot is 14 dB down
-by 70 ms. Its density comes from saturating the whole mix (crack + body) instead of from the limiter, with a clean
-crack added on top afterwards. Meant to be played like the SMG / AK: shots round-robin, one tail every 4th shot.
+Each trigger event plays one close shot, including on the mounted gun and on teammates.
+The source recording fades before its large reflections. The low-frequency layer and weapon action
+decay independently. There are no generated echo repeats or extra reverb tracks. The mounted gun
+uses a shorter envelope to leave room between rounds at 850 rpm.
 
 | File | Content | Sources used | Licence |
 |---|---|---|---|
-| `p9_shot_1..5.mp3` | 9 mm pistol (XD), 5 round-robin variants, 1.45 s each | **Crack:** The Free Firearm Sound Library: Walther PPQ near `X_39P.wav` (3 shots) and Carl Gustav M45 9 mm near `G_31P.wav` (2 shots). **Tail:** PPQ mid `X_31P.wav` and M45 mid `G_20P.wav`. **Action:** zer0_sol reload (slide slam at 1.18 s). **Synthesized:** sub sweep, noise thump, forest impulse response | CC0 |
-| `arc_shot_1..5.mp3` | Arc Pistol, 5 variants, 2.2 s each | **Body:** library 1911 .45 near `A_42P.wav` and Benelli Nova 12 ga near `O_21P.wav`, both low-passed. **Boom:** Nova mid `O_17P.wav` below 260 Hz. **Tail:** 1911 mid `A_34P.wav` and Nova mid `O_17P.wav`. **Synthesized:** charged thump, snap, zap, crackle, whoosh, forest impulse response | CC0 |
-| `ak_shot_1..4.mp3`, `ak_tail_1..2.mp3` | AK-74M: dry shot (heavy, sharp crack) + outdoor tail | **Crack/body:** library AK-47 near `C_28P.wav` (3 shots) and `C_29P.wav` (first shot of a burst); **crack layer** above 2 kHz from AR-15 near `D_32P.wav` (5.45 is snappier than 7.62x39). **Synthesized:** sub sweep 105->45 Hz, noise thump, sustain shaper, outdoor IR | CC0 |
-| `smg_shot_1..4.mp3`, `smg_tail_1..2.mp3` | SMG (9 mm): short tight shot + light tail | Library Carl Gustav M45 near `G_31P.wav` (3 single shots) + PPSh near `P_30P.wav` (1); synthesized thump, outdoor IR | CC0 |
-| `sg_shot_1..4.mp3` | Benelli M4: big 12 ga boom with low end, tail baked in | Library Winchester Model 12 near `K_22P.wav` (2), Mossberg near `N_30P.wav`, Benelli Nova near `O_21P.wav`; sub sweep 78->32 Hz + low noise thump, outdoor IR | CC0 |
-| `sn_shot_1..4.mp3` | Bolt rifle (the loudest): huge crack + long rolling echo, 3.6 s | Library Tikka T3 .30-06 near `W_29P.wav` (2), Springfield 1917 near `B_24P.wav` (2); Mosin-Nagant near `M_21P.wav` crack layer above 1.5 kHz; sub sweep 88->30 Hz, outdoor IR with 4 echoes up to 1.15 s | CC0 |
-| `fn_shot_1..4.mp3` | FN 502 (.22 LR): light snappy pop, short small tail | Library Ruger Mark III near `R_35P.wav` (2) and Ruger Single Six near `S_14P.wav` (2) | CC0 |
-| `mg_shot_1..4.mp3`, `mg_tail_1..2.mp3` | Mounted belt-fed .30-cal machine gun (850 rpm): short dry shot (0.16 s, 99 % of its energy inside 70 ms; big low thump + hard crack, heavier and lower than the AK) + outdoor tail (slaps at 0.15 / 0.31 / 0.6 s + rolling decay, 2.7 s) | The library has no machine gun. **Crack/body:** Mosin-Nagant 7.62x54R near `M_21P.wav` (all 4 shots: 1.03, 5.02, 9.16, 14.14 s), pitched x0.9. **Low blast** below 420 Hz: Tikka T3 .30-06 near `W_29P.wav` (0.58, 5.67 s) and Springfield 1917 .30-06 near `B_24P.wav` (1.31, 6.73 s). **Clean crack** above 1.8 kHz: Norinco SKS near `U_14P.wav` (3.58, 6.76, 10.21, 13.29 s). **Synthesized:** sub sweep 98->50 Hz, noise thump, sustain shaper, whole-mix saturation, outdoor IR | CC0 |
+| `p9_shot_1..5.mp3` | Trail Pistol, 5 variants | **Crack:** The Free Firearm Sound Library: Walther PPQ near `X_39P.wav` (3 shots) and Carl Gustav M45 9 mm near `G_31P.wav` (2 shots). **Action:** zer0_sol reload (slide slam at 1.18 s). **Synthesized:** sub sweep, noise thump | CC0 |
+| `arc_shot_1..5.mp3` | Ember and Arc Pistol, 5 variants | **Body:** library 1911 .45 near `A_42P.wav` and Benelli Nova 12 ga near `O_21P.wav`, both low-passed. **Boom:** Nova mid `O_17P.wav` below 260 Hz. **Synthesized:** charged thump, snap, zap, crackle, whoosh | CC0 |
+| `ak_shot_1..4.mp3` | AK, Garand and AK-74M | **Crack/body:** library AK-47 near `C_28P.wav` (3 shots) and `C_29P.wav` (first shot of a burst); **crack layer** above 2 kHz from AR-15 near `D_32P.wav` (5.45 is snappier than 7.62x39). **Synthesized:** sub sweep 105->45 Hz, noise thump, sustain shaper | CC0 |
+| `m4_shot_1..2.mp3` | M4A1, two close variants | The Free Firearm Sound Library, AR-15 near `D_32P.wav` (0.704 and 5.647 s), low thump and sweep | CC0 |
+| `smg_shot_1..4.mp3` | SMG (9 mm): short close shot | Library Carl Gustav M45 near `G_31P.wav` (3 single shots) + PPSh near `P_30P.wav` (1); synthesized thump | CC0 |
+| `sg_shot_1..4.mp3` | Shotguns, 12 ga | Library Winchester Model 12 near `K_22P.wav` (2), Mossberg near `N_30P.wav`, Benelli Nova near `O_21P.wav`; sub sweep 78->32 Hz + low noise thump | CC0 |
+| `sn_shot_1..4.mp3` | Watchtower and bolt rifle | Library Tikka T3 .30-06 near `W_29P.wav` (2), Springfield 1917 near `B_24P.wav` (2); Mosin-Nagant near `M_21P.wav` crack layer above 1.5 kHz; sub sweep 88->30 Hz | CC0 |
+| `fn_shot_1..4.mp3` | FN 502 (.22 LR): light snappy pop | Library Ruger Mark III near `R_35P.wav` (2) and Ruger Single Six near `S_14P.wav` (2) | CC0 |
+| `mg_shot_1..4.mp3` | Mounted belt-fed .30-cal machine gun (850 rpm): short dry shot (0.16 s, 99 % of its energy inside 70 ms; big low thump + hard crack, heavier and lower than the AK) | The library has no machine gun. **Crack/body:** Mosin-Nagant 7.62x54R near `M_21P.wav` (all 4 shots: 1.03, 5.02, 9.16, 14.14 s), pitched x0.9. **Low blast** below 420 Hz: Tikka T3 .30-06 near `W_29P.wav` (0.58, 5.67 s) and Springfield 1917 .30-06 near `B_24P.wav` (1.31, 6.73 s). **Clean crack** above 1.8 kHz: Norinco SKS near `U_14P.wav` (3.58, 6.76, 10.21, 13.29 s). **Synthesized:** sub sweep 98->50 Hz, noise thump, sustain shaper, whole-mix saturation | CC0 |
 | `ak_mag_out/in`, `ak_bolt_back/fwd` | AK foley (pitched x0.82-0.86, heavier) | SpringySpringo "Gun reload sounds" `assaultriflereload1.wav` (airsoft AR reload: mag out 0.18-0.52 s, mag in 1.0 s, charging handle 1.17 / 1.25 s) + BMacZero `clipload1.wav` click on the mag-in. https://opengameart.org/content/gun-reload-sounds , https://opengameart.org/content/gun-reload-sound-effects | CC0 |
 | `smg_mag_out/in`, `smg_bolt_back/fwd` | SMG foley | SpringySpringo `gunreload1.wav` + `assaultriflereload1.wav`, BMacZero `clipload2.wav` | CC0 |
 | `sg_shell_1..3`, `sg_bolt_fwd`, `sg_bolt_lock` | Shell pushed into the tube, bolt release slam, bolt locking back | zer0_sol "Shotgun Reload Sound effects" (`4 Shell Reload.mp3` groups, `Shell in Chamber.mp3`, `Rack.mp3`). https://opengameart.org/content/shotgun-reload-sound-effects | CC0 |
@@ -45,19 +37,11 @@ crack added on top afterwards. Meant to be played like the SMG / AK: shots round
 
 Library page: https://opengameart.org/content/the-free-firearm-sound-library (Prepared SFX Library, CC0).
 
-`_preview/` holds audition renders only. The game never loads them, and you can delete them before shipping.
-- `<id>_5shots_chain.mp3` (fn502, shotgun, sniper, pistol, arc) and **`ak_burst1s_chain.mp3`, `smg_burst1s_chain.mp3`**
-  (1 s of full-auto, 10 / 14 rounds): rendered through the real runtime chain with the runtime's voice caps and tail
-  throttling (`node tools/audio_browser_test.mjs`). No sample over 0 dBFS anywhere; bursts peak at -2.9 / -2.6 dBFS.
-- `<id>_5shots_raw.mp3` for the new guns: the baked files summed offline (no chain).
-- `mg_burst20_raw.mp3`: the mounted MG, 20 shots at 850 rpm with a tail every 4th shot, summed offline (no chain).
-  `mg_burst35_chainsim.mp3`: 2.5 s of sustained fire (35 shots, tail every 0.25 s, shotVolume 1.6, tailVolume 1) through
-  `tools/audio_chain_sim.mjs`, a node-only model of the runtime chain (it reproduces the real-chain AK / SMG bursts to
-  within 0.1 dB of peak and loudness). Peak -2.7 dBFS, no sample over 0 dBFS, momentary loudness -9.3 LUFS (AK burst -10.2).
-- `pistol_5shots_chain.mp3`, `arc_5shots_chain.mp3`: 5 rapid shots at each gun's rpm, rendered by headless
-  Chrome through the real runtime chain (`tools/audio_browser_test.mjs`).
-- `p9_5shots_raw.mp3`, `arc_5shots_raw.mp3`: the same 5 shots summed offline without the chain.
-- `ab_old9mm_new9mm_newArc.mp3`: the old 9 mm at 0 s, the new 9 mm at 2 s and the new Arc at 4 s, all at their in-game gains.
+`_preview/` contains historical and generated audition renders, including earlier echo treatments.
+The game never loads them. Run `node tools/audio_browser_test.mjs --out <directory>` to generate
+fresh single shots, rapid sequences and one-second bursts through the browser mixer. The test
+checks live campaign switching and playback, decodes the legacy FN 502 and mounted gun files
+and checks the rendered mixes for late sound and clipping.
 
 ## Removed
 `pistol_shot_1..3`, `pistol_shot_distant`, `dry_fire` (LFA "equipment clicks III") and `reload_full`.

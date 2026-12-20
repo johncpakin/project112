@@ -72,7 +72,6 @@ export default {
 
   sounds: {
     shot: ['smg_shot_1', 'smg_shot_2', 'smg_shot_3', 'smg_shot_4'], shotRate: [0.97, 1.04], shotVolume: 2.3, maxShotVoices: 4,
-    tail: ['smg_tail_1', 'smg_tail_2'], tailVolume: 1, tailEvery: 0.28, maxTailVoices: 3,
     dry: 'p9_dry', dryRate: 0.95,
     magOut: 'smg_mag_out', magIn: 'smg_mag_in', boltBack: 'smg_bolt_back', boltForward: 'smg_bolt_fwd',
   },

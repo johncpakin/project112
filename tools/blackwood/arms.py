@@ -295,6 +295,11 @@ def glove(s):
         (0,30,  0,17.4,50,1.0),(12,30, -1,18,49,1),(22,26, -3,20,47,.95),
         (32,20, -5,25,44,.88),(41,15, -8,29,41,.94),(50,15,-10,29,38,.81),
         (60,16,-12,28,35,.62),(72,17,-13,27,32,.58),(87,18,-14,21,24,.5)]
+    if not s.left:
+        # Extend the palm around the thumb saddle down to the wrist.
+        layers[6:11] = [
+            (32,18,-4,27,45,.88),(41,11,-4,33,42,.94),(50,10,-6,34,40,.81),
+            (60,11,-8,33,36,.75),(72,14,-12,30,33,.64)]
     def handFrame(p,a):
         return (H(p+a)-H(p)).normalized()
     ha = handFrame(V((0,0,0)),X)
@@ -333,7 +338,8 @@ def glove(s):
             raw = [base + (V(p)-base)*length for p in raw]
             scale *= .94
         else:
-            raw = [(x,b,z+delta) for (x,b,z),delta in zip(raw,[0,4,4,1])]
+            # Carry the finger pads around the front corner of the grip.
+            raw = [(x+dx,b,z+dz) for (x,b,z),dx,dz in zip(raw,[0,-2,-4,-4],[0,0,0,1])]
         finger(s,name,[H(p) for p in raw],hb,scale)
     thumb = [(13,5,47),(-15,15,37),(-28,28,20),(-33,33,-7)]
     if s.left: thumb=[(14,4,45),(-10,14,43),(-25,21,34),(-32,28,15)]
@@ -369,6 +375,9 @@ def finger(s,name,knuckles,lateral,scale):
         if t<.18: weight = mix('Palm',bones[0],sat((t+.20)/.38))
         elif t<1.5: weight = mix(bones[0],bones[1],sat((t-.78)/.44))
         else: weight = mix(bones[1],bones[2],sat((t-1.78)/.44))
+        if not s.left and name == 'Thumb':
+            # Reinforce the saddle where the thumb emerges from the palm.
+            r *= 1 + .41 * sat((1.2 - t) / 1.2)
         rows.append((sample(t),a,b,r*scale,r*scale*1.058,weight,shade))
     s.surface(rows,'414341' if name!='Thumb' else '484946',n=12,roundness=.85)
     # Stitch rails run along the outer edge of each finger.

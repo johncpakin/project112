@@ -9,7 +9,10 @@ const smooth = (a, b, t) => T.MathUtils.smoothstep(t, a, b);
 const pulse = (a, b, c, t) => smooth(a, b, t) * (1 - smooth(b, c, t));
 const hold = (a, b, c, d, t) => smooth(a, b, t) * (1 - smooth(c, d, t));
 const V = T.Vector3;
+const chamberReach = (beat, t) => hold(beat - 0.4, beat - 0.105, beat + 0.034, beat + 0.36, t);
+const chamberPinch = (beat, t) => hold(beat - 0.43, beat - 0.29, beat - 0.085, beat + 0.055, t);
 const isExitCue = (e) => e[1] === 'magOut';
+const isSlideCue = (e) => e[1] === 'slide';
 const origin = new V();
 const hinge = new V(0, 0.043, -0.115);
 
@@ -84,7 +87,7 @@ const contacts = {
   ak: [-0.079, -0.143, 0.433, 0.015, -0.021],
   m4a1: [-0.082, -0.13, 0.29, 0.015, -0.021],
   mp5: [-0.094, -0.137, 0.397, 0.001, -0.007],
-  sniper: [-0.042, -0.113, 0, 0.014, -0.014],
+  sniper: [-0.042, -0.113, 0, 0.010, -0.024],
   uzi: [-0.109, 0.011, 0, 0.001, -0.009],
   pistol: [-0.088, 0, 0, 0.004, -0.008],
   ember: [-0.075, 0.005, 0, 0.004, -0.008],
@@ -129,6 +132,18 @@ export function performanceRig(id, model, pose, actor) {
     node.position.copy(p);
     node.rotation.set(rx, ry, rz, 'YXZ');
   }
+  // The glove curls around its Z axis. Nest each shell between index and
+  // thumb, then let it slip forward out of the fingers as it seats.
+  function cradle(position, rotation, reach) {
+    point.set(0, 0, 0.022).applyQuaternion(rotation).add(position);
+    left.position.lerp(point, reach);
+    left.quaternion.slerp(rotation, reach);
+  }
+  // Chamber coordinates rotate with the open barrels. The same frame
+  // guides the hand in, then holds the shell while the barrels close.
+  function chamber(side, depth) {
+    return target.set(side * 0.018, 0.075, -0.116 + depth).sub(hinge).applyQuaternion(rot).add(hinge);
+  }
   function perform(s, since) {
     const r = s.reload,
       spec = r?.spec,
@@ -146,6 +161,7 @@ export function performanceRig(id, model, pose, actor) {
       accent = 0,
       open = 0,
       pinch = 0;
+    let carried = null, seated = 0;
     if (detail) detail.visible = false;
     if (second) second.visible = false;
     if (motion) {
@@ -220,26 +236,15 @@ export function performanceRig(id, model, pose, actor) {
       const skip = r.interrupted;
       const time = skip ? first + 0.17 + (t - close) : t;
       const reach = hold(0.38, 0.705, close + 0.015, close + 0.41, t);
-      const later = next != null && !skip && time > (first + next) / 2;
-      const stamp = later ? next : first;
-      const u = hold(stamp - 0.4, stamp, stamp + 0.026, stamp + 0.38, time);
-      const away = 1 - u;
+      // The second pickup begins before the midpoint of the two beats.
+      // Sample both continuously, so the open fingers never snap shut.
+      const away = 1 - chamberReach(first, time) - (next && !skip ? chamberReach(next, time) : 0);
       const sign = next && !skip ? 2 * smooth(first + 0.24, next - 0.22, time) - 1 : -1;
-      target
-        .set(sign * 0.018, 0.075, -0.116)
-        .sub(hinge)
-        .applyQuaternion(rot)
-        .add(hinge);
-      offset.set(-0.2 * away, 0.026 * away, 0.15 * away).add(target);
-      point.copy(offset);
-      point.x -= 0.021;
-      point.y += 0.003;
-      point.z += 0.028;
-      left.position.lerp(point, reach);
-      wrist.setFromEuler(euler.set(0.42 + 0.4 * u, -0.43, -1.37 - 0.37 * u, 'YXZ'));
-      left.quaternion.slerp(wrist, reach);
+      offset.set(-0.18 * away, 0.032 * away, 0.055 * away).add(chamber(sign, 0.048));
+      wrist.setFromEuler(euler.set(angle + 0.24 * away, 0.16 * away, 1.18 + 0.45 * away, 'YXZ'));
+      cradle(offset, wrist, reach);
       shape = 'pinch';
-      pinch = reach * hold(stamp - 0.43, stamp - 0.29, stamp + 0.01, stamp + 0.16, time);
+      pinch = reach * (chamberPinch(first, time) + (next && !skip ? chamberPinch(next, time) : 0));
       open =
         (1 - pinch) *
         (0.94 * pulse(0.36, 0.595, 0.87, t) +
@@ -248,19 +253,14 @@ export function performanceRig(id, model, pose, actor) {
       for (let i = 0; i < 2; i++) {
         const when = i ? next : first;
         if (!when || (i && skip) || time < when - 0.395 || fold < 0.19) continue;
-        const entry = smooth(when - 0.4, when, time);
-        point
-          .set(i ? 0.018 : -0.018, 0.075, -0.116)
-          .sub(hinge)
-          .applyQuaternion(rot)
-          .add(hinge);
-        const dist = 1 - entry;
-        point.x -= 0.2 * dist;
-        point.y += 0.026 * dist;
-        point.z += 0.15 * dist;
-        point.addScaledVector(offset.set(0, 0, -0.026).applyQuaternion(rot), entry);
         const part = i ? second : detail;
-        present(part, point, angle, 0.31 * dist, -0.17 * dist);
+        part.visible = true;
+        part.position.copy(chamber(i ? 1 : -1, -0.026));
+        part.quaternion.copy(rot);
+        if (time < when) {
+          carried = part;
+          seated = smooth(when - 0.105, when, time);
+        }
         part.scale.setScalar(smooth(when - 0.395, when - 0.315, time));
       }
     } else if (r && (id === 'auto' || id === 'pump')) {
@@ -274,25 +274,24 @@ export function performanceRig(id, model, pose, actor) {
       const duration = beats ? 0.385 : Math.min(0.55, when * 0.87);
       const u = hold(when - duration, when - 0.038, when + 0.034, when + duration, local);
       const isAuto = id === 'auto';
-      target.set(-0.029, -0.035, isAuto ? -0.124 : -0.083);
-      offset.set(-0.09 * (1 - u), -0.2 * (1 - u), 0.095 * (1 - u));
-      point.copy(target).add(offset);
-      point.x -= 0.024;
-      point.y -= 0.012;
-      point.z += 0.038;
-      // Bring the glove back before the final beat. Repeated takes stay
-      // connected at their boundary while the last one settles at rest.
+      // Roll the palm up to expose the shell and keep the cuff below the port.
+      const away = 1 - u;
+      target.set(isAuto ? -0.051 : -0.018, isAuto ? -0.062 : -0.014, isAuto ? -0.113 : -0.092);
+      offset.set(-0.135 * away, -0.19 * away, 0.055 * away).add(target);
+      wrist.setFromEuler(euler.set(0.27 - 0.12 * away, 0.14 + 0.41 * away, 0.79 + 0.24 * away, 'YXZ'));
+      // Repeated takes stay connected at the boundary. The last pump
+      // stroke waits until the fingers have returned to the fore-end.
       const held = !isAuto && r.last ? stage * (1 - smooth(when + 0.11, end - 0.39, t)) : stage;
-      left.position.lerp(point, held);
-      wrist.setFromEuler(euler.set(0.82 + 0.31 * u, -0.64, -1.04 - 0.56 * u, 'YXZ'));
-      left.quaternion.slerp(wrist, held);
+      cradle(offset, wrist, held);
       shape = 'pinch';
       pinch = held * hold(when - duration, when - duration * 0.73, when, when + 0.16, local);
       open = held * (1 - pinch) * (0.42 + 0.54 * pulse(when + 0.02, when + 0.2, when + 0.39, local));
       if (local > when - duration && local < when + 0.105 && stage > 0.1) {
-        point.copy(target).add(offset);
-        point.z -= 0.032 * smooth(when - 0.09, when + 0.11, local);
-        present(detail, point, 0.19, 0.3 * (1 - u), 0);
+        detail.visible = true;
+        carried = detail;
+        seated = smooth(when, when + 0.105, local);
+        detail.quaternion.setFromEuler(euler.set(0.27, 0.14, 0.79, 'YXZ'));
+        detail.position.set(0, 0, -0.048).applyQuaternion(detail.quaternion).add(target);
         detail.scale.setScalar(hold(when - duration, when - duration + 0.09, when + 0.01, when + 0.105, local));
       }
       if (!isAuto && r.last) {
@@ -321,8 +320,10 @@ export function performanceRig(id, model, pose, actor) {
         baseZ - 0.045 * sweep + 0.054 * carry + 0.107 * scoop,
       );
       if (motion) motion.position.z = (walnut ? 0.052 : 0.029) * hold(0.18, 0.51, beat + 0.2, beat + 0.36, t);
+      // Continue the push through release. Hiding the seated clip used
+      // to snap the wrist up 41 mm in a single frame.
+      point.y -= 0.041 * hold(beat - 0.04, beat + 0.15, beat + 0.16, beat + 0.42, t);
       if (t > beat - 0.78 && t < beat + 0.15) {
-        point.y -= 0.041 * smooth(beat - 0.04, beat + 0.15, t);
         present(detail, point, -0.19 * sweep, 0.4 * sweep, 0.26 * sweep);
         detail.scale.setScalar(hold(beat - 0.78, beat - 0.63, beat + 0.07, beat + 0.15, t));
       }
@@ -344,18 +345,25 @@ export function performanceRig(id, model, pose, actor) {
       shape = wide ? 'wrap' : 'narrow';
       open =
         0.98 * pulse(0, out * 0.46, out * 0.94, t) + 0.94 * pulse(release, release + (end - release) * 0.45, end, t);
-      const pull = hold(out, out + (beat - out) * 0.4, beat - (beat - out) * 0.41, beat, t);
-      const wind = pulse(out, (out + beat) * 0.51, beat, t);
-      const rollOut = arc[4] * pull;
+      // Clear the well along its axis first. Only swing and roll the
+      // magazine once it is free, and line it up before seating it.
+      const span = beat - out;
+      const pull = hold(out, out + span * 0.44, beat - span * 0.46, beat, t);
+      const free = smooth(0.2, 0.92, pull);
+      const wind = free * pulse(out, out + span * 0.48, beat, t);
       offset.set(arc[3] * wind, -0.39 * pull, 0.14 * wind);
-      rot.setFromEuler(euler.set(0.19 * pull, 0.23 * wind, rollOut));
+      rot.setFromEuler(euler.set(0.19 * free, 0.23 * wind, arc[4] * free, 'YXZ'));
       if (!side && motion) transform(motion, centre, rot, offset);
-      point.copy(centre).add(offset);
       if (side) {
         left.visible = true;
         left.position.set(-0.28, -0.46, 0.01);
-        if (t > out && t < beat + 0.04) present(detail, point, 0.19 * pull, 0.23 * wind, rollOut);
-        if (motion) motion.position.z = 0.028 * hold(0.07, 0.23, beat + 0.04, beat + 0.19, t);
+        if (t > out && t < beat + 0.04) {
+          detail.visible = true;
+          detail.position.copy(centre).add(offset);
+          detail.quaternion.copy(rot);
+        }
+        const slide = spec?.events?.find(isSlideCue)?.[0];
+        if (motion && slide) motion.position.z = 0.028 * hold(0, 0.07, slide - 0.045, slide + 0.045, t);
       }
       // Sample the same transform as the art, including rotation around
       // its local pivot. The open hand approaches from outside the silhouette.
@@ -380,7 +388,13 @@ export function performanceRig(id, model, pose, actor) {
       left.position.y += sample[8] * mix * 0.00065;
       left.position.z += sample[9] * mix * 0.00055;
     }
-    actor.flex(pose, !!r || inspect > 0, shape, pinch, open, r ? sample : null, 0, id);
+    if (carried) {
+      // Follow the final animated hand, including the free wrist roll.
+      point.set(0, 0, -0.022).applyQuaternion(left.quaternion).add(left.position);
+      carried.position.lerp(point, 1 - seated);
+      carried.quaternion.slerp(left.quaternion, 1 - seated);
+    }
+    actor.flex(pose, !!r || inspect > 0, shape, pinch, open, r ? sample : null, 0, id, stage);
   }
   return { perform, motion, detail, second };
 }

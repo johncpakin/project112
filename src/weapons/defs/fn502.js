@@ -72,7 +72,6 @@ export default {
 
   sounds: {
     shot: ['fn_shot_1', 'fn_shot_2', 'fn_shot_3', 'fn_shot_4'], shotRate: [0.97, 1.04], shotVolume: 2.8, maxShotVoices: 5, // short .22 pops: the bus compressor/soft-clip densifies them
-    tail: null,
     dry: 'p9_dry', dryRate: 1.1,
     magOut: 'fn_mag_out', magIn: 'fn_mag_in', slideBack: 'fn_slide_back', slide: 'fn_slide',
   },

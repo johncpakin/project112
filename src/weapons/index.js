@@ -73,7 +73,7 @@ function surfaceOf(obj) {
   return 'wood';
 }
 
-/** All sound names a def references (shots, tails, foley in sounds.* and in timelines). */
+/** All sound names a def references (shots, foley in sounds.* and in timelines). */
 function soundsOf(d) {
   const s = d.sounds, out = new Set();
   const add = (v) => { for (const n of Array.isArray(v) ? v : [v]) if (typeof n === 'string' && n) out.add(n); };
@@ -247,7 +247,6 @@ export async function createWeapons(ctx) {
     time: 0,
     burst: 0, lastShotT: -1, burstSeed: 0,
     timeline: [],          // [{ at, sound, volume }] fire-clip foley (bolt work)
-    lastTail: -10,
     scope: 0,              // overlay opacity 0..1
     swayPrev: [0, 0],
     lookScale: 1,
@@ -778,10 +777,6 @@ export async function createWeapons(ctx) {
     const s = d.sounds;
     const shotName = s.shot[Math.floor(Math.random() * s.shot.length)];
     audio.play(shotName, { volume: S.audio.shot * (s.shotVolume ?? 1), rate: s.shotRate[0] + Math.random() * (s.shotRate[1] - s.shotRate[0]), group: d.id, groupMax: s.maxShotVoices });
-    if (s.tail && st.time - st.lastTail >= (s.tailEvery ?? 0)) {
-      st.lastTail = st.time;
-      audio.play(pick(s.tail), { volume: S.audio.shot * s.tailVolume, rate: (s.tailRate ?? 1) * (0.95 + Math.random() * 0.1), delay: s.tailDelay ?? 0, group: d.id + '_tail', groupMax: s.maxTailVoices ?? 3 });
-    }
     if (s.zap) audio.zap(0.4 * S.audio.shot);
     // fire-clip foley (bolt work etc.), relative to the shot
     st.timeline.length = 0;

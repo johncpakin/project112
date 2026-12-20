@@ -90,7 +90,6 @@ export default {
 
   sounds: {
     shot: ['sg_shot_1', 'sg_shot_2', 'sg_shot_3', 'sg_shot_4'], shotRate: [0.97, 1.03], shotVolume: 1.8,
-    tail: null,                // tail baked into the shot files
     dry: 'p9_dry', dryRate: 0.78,
     shellIn: ['sg_shell_1', 'sg_shell_2', 'sg_shell_3'],
     boltForward: 'sg_bolt_fwd', boltLock: 'sg_bolt_lock',
