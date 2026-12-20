@@ -62,7 +62,7 @@ export function createWeaponHud(ctx) {
     const d = c.def;
     const size = d.magSize ?? 0;
     if (c.id !== last.id) {
-      name.textContent = c.name;
+      name.textContent = d.ammoType ? c.name + ' · ' + d.ammoType : c.name;
       icon.src = weaponArt(d, true);
       root.dataset.weapon = c.id;
       buildPips(size, d.hud?.pips);

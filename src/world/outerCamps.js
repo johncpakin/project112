@@ -50,11 +50,32 @@ export function createOuterCamp({ scene, camp, getHeightAt, colliders, raycastTa
     batch.add(round ? log : cube, transform, m);
   };
   let lodge;
-  const bulbs = [], slots = [], lanes = [];
+  const bulbs = [], slots = [], lamps = [], lanes = [];
   function lamp(x, y, z, target, intensity, kind = 'spot') {
     box(metal, x, y + 0.19, z, 0.46, 0.11, 0.46);
     box(metal, x, y - 0.16, z, 0.29, 0.07, 0.29);
-    batch.add(log, mat(x, y, z, 0, 0, 0, 0.12, 0.31, 0.12), amber, { shadow: false });
+    // Keep the glass separate from the static frame so hits affect one fixture.
+    const i = lamps.length;
+    const glass = new T.Mesh(log, amber.clone());
+    glass.name = id + '_lamp_' + i;
+    glass.position.set(x, y, z);
+    glass.scale.set(0.14, 0.31, 0.14);
+    glass.userData.lampId = glass.name;
+    group.add(glass);
+    raycastTargets.push(glass);
+    lamps.push({
+      glass,
+      get lit() { return !!levels[i]; },
+      setLit(on) {
+        if (!!levels[i] === on) return;
+        levels[i] = on ? 1 : 0;
+        if (on) glass.material.color.copy(amber.color);
+        else glass.material.color.setHex(0x191719);
+        const colors = glow.mesh.geometry.attributes.aColor;
+        colors.setXYZ(i, ...(on ? bulbs[i].color : [0, 0, 0]));
+        colors.needsUpdate = true;
+      },
+    });
     bulbs.push({ pos: new V(x, y, z), size: 2.6, color: [1.5, 0.55, 0.18], seed: rng() });
     slots.push({ kind, position: world(x, y - 0.23, z), target: target.applyMatrix4(group.matrix),
       color: 0xffc588, intensity, distance: 32, decay: 1.55, angle: 1.08, penumbra: 0.68 });
@@ -137,7 +158,7 @@ export function createOuterCamp({ scene, camp, getHeightAt, colliders, raycastTa
     }
     geo.computeVertexNormals();
     const material = new T.MeshStandardMaterial({
-      color: 0x245161, emissive: 0x071823, roughness: 0.26, metalness: 0.14,
+      color: 0x183b47, emissive: 0x05131a, roughness: 0.52, metalness: 0.025,
     });
     material.onBeforeCompile = shader => {
       shader.uniforms.rippleTime = sharedUniforms.uTime;
@@ -146,10 +167,17 @@ export function createOuterCamp({ scene, camp, getHeightAt, colliders, raycastTa
       shader.fragmentShader = 'varying vec2 waterXZ;\nuniform float rippleTime;\n' + shader.fragmentShader
         .replace('#include <normal_fragment_maps>', `
           #include <normal_fragment_maps>
-          float a = sin(waterXZ.x * 4. + waterXZ.y * 13. + rippleTime);
-          float b = sin(waterXZ.y * 21. - rippleTime * 1.6);
-          normal = normalize(normal + vec3(0.05 * b, 0., 0.08 * a));
-          totalEmissiveRadiance += vec3(0.08, 0.17, 0.2) * pow(max(0., (a+b)*0.5), 16.);
+          float swell = sin(dot(waterXZ, vec2(1.7, 2.1)) - rippleTime * 0.67);
+          float a = sin(dot(waterXZ, vec2(3.2, 12.)) + rippleTime + swell * 2.);
+          float b = sin(dot(waterXZ, vec2(-1.5, 21.)) - rippleTime * 1.6 + 1.8 * a);
+          normal = normalize(normal + mat3(viewMatrix) * vec3(0.035 * b, 0., 0.055 * a));
+          totalEmissiveRadiance += vec3(0.015, 0.035, 0.04) * pow(max(0., (a+b)*0.5), 8.);
+        `)
+        .replace('#include <opaque_fragment>', `
+          // Compress the bright reflection below bloom while retaining its hue.
+          float peak = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b));
+          outgoingLight /= 1.0 + 3.2 * peak;
+          #include <opaque_fragment>
         `);
     };
     const surface = new T.Mesh(geo, material);
@@ -162,7 +190,7 @@ export function createOuterCamp({ scene, camp, getHeightAt, colliders, raycastTa
       const x = u * (lake ? 13.4 : 17.3);
       const z = (lake ? -10.9 : -9.1 + 0.9 * Math.sin(5 * u)) + (i % 4 < 2 ? 1 : -1)
         * (lake ? 7.2 * Math.sqrt(1-u*u) : 3.65) + rng() * 0.85 - 0.42;
-      if (lake && x < -7 && x > -11) continue;
+      if (lake && ((x < -7 && x > -11) || (x > 8.7 && x < 11.3 && z > -7.3))) continue;
       const r = 0.15 + rng() * 0.37;
       batch.add(rock, mat(x, 0.02, z, rng() * 6, 0, 0, r * 1.4, r * 0.66, r), stone);
       if (i % 3 === 0) for (let j = 0; j < 5; j++) {
@@ -198,17 +226,48 @@ export function createOuterCamp({ scene, camp, getHeightAt, colliders, raycastTa
       box(dark, x, 1.97, z, 0.25, 4, 0.25);
       box(pale, x - 0.5, 3.87, z, 1.4, 0.15, 0.21);
       solid(x, z, 0.28, 0.28);
-      lamp(x - 1, 3.57, z, new V(0, 0, -9), 475, x > 0 ? 'main' : 'spot');
+      lamp(x - 1, 3.57, z, new V(0, 0, -9), 160, x > 0 ? 'main' : 'spot');
     }
-    // Beached skiff with wooden benches.
-    for (const s of [-1, 1]) {
-      box(rust, 10 + s * 0.72, 0.43, -4.1, 0.12, 0.72, 3.15, s * 0.22);
-      beam(pale, new V(10 + s * 0.77, 0.77, -5.68), new V(10, 0.96, -7.02), 0.15);
+    // A lapstrake skiff. Each cross section narrows toward the keel,
+    // and the sheer rises at the bow. Close both the bottom and stern.
+    const hull = wood(0x336160);
+    hull.side = T.DoubleSide;
+    const sections = [
+      [-2.55, 0.59, 0.75], [-3.18, 0.75, 0.70], [-4.26, 0.82, 0.69],
+      [-5.15, 0.77, 0.74], [-5.92, 0.59, 0.84], [-6.56, 0.32, 0.96], [-7, 0.015, 1.06],
+    ];
+    const point = ([z, width, top], side, t) => new V(10 + side * width * (0.65 + t * 0.35),
+      0.13 + (top - 0.13) * t, z + (1 - t) * (top - 0.7));
+    const panels = [];
+    const quad = (a, b, c, d) => {
+      for (const p of [a, b, c, a, c, d]) panels.push(p.x, p.y, p.z);
+    };
+    for (let i = 1; i < sections.length; i++) {
+      const a = sections[i-1], b = sections[i];
+      for (const side of [-1, 1]) {
+        quad(point(a, side, 0), point(a, side, 1), point(b, side, 1), point(b, side, 0));
+        for (const t of [0.32, 0.65, 1])
+          beam(t === 1 ? pale : dark, point(a, side, t), point(b, side, t), t === 1 ? 0.075 : 0.03);
+      }
+      quad(point(a, -1, 0), point(a, 1, 0), point(b, 1, 0), point(b, -1, 0));
     }
-    for (let j = 0; j < 4; j++) box(pale, 10, 0.65, -2.8-j*0.85, 1.5, 0.11, 0.29);
-    box(dark, 10, 0.19, -4.1, 1.4, 0.16, 3.14);
-    box(rust, 10, 0.46, -2.55, 1.48, 0.72, 0.12);
-    solid(10, -4.5, 1.55, 4.1);
+    for (const end of [sections[0], sections.at(-1)]) {
+      quad(point(end, -1, 0), point(end, 1, 0), point(end, 1, 1), point(end, -1, 1));
+      beam(pale, point(end, -1, 1), point(end, 1, 1), 0.075);
+    }
+    const skin = new T.BufferGeometry();
+    skin.setAttribute('position', new T.Float32BufferAttribute(panels, 3));
+    skin.computeVertexNormals();
+    batch.add(skin, new T.Matrix4(), hull);
+    for (const [z, width] of [sections[1], sections[2], sections[4]])
+      box(board, 10, 0.57, z, width * 1.77, 0.085, 0.34);
+    for (const side of [-1, 1]) {
+      beam(pale, new V(10 + side * 0.42, 0.67, -3.1), new V(10 - side * 0.18, 0.72, -5.32), 0.045, true);
+      box(pale, 10 - side * 0.25, 0.73, -5.55, 0.15, 0.045, 0.55);
+    }
+    batch.add(new T.TorusGeometry(0.23, 0.077, 8, 24), mat(10.78, 0.57, -4.84, Math.PI / 2), rust);
+    solid(10, -4.36, 1.51, 3.62);
+    solid(10, -6.45, 0.70, 0.83);
   } else if (id === 'bridge') {
     water(false);
     for (let i = 0; i < 40; i++) box(i % 3 ? board : dark, 0, 0.034, -3.7 - i * 0.31, 9.4, 0.09, 0.3);
@@ -247,7 +306,7 @@ export function createOuterCamp({ scene, camp, getHeightAt, colliders, raycastTa
   const levels = slots.map(() => 1);
   pool.register({ id, centre, slots, levels: () => levels });
   return {
-    id, centre, group, features: { assault: { lanes }, lodge },
+    id, centre, group, features: { assault: { lanes }, lodge, lamps },
     stats: { tris: batch.tris, colliders: col.count, lanes: lanes.length },
     update(dt, t, camPos, near) {
       if (!near) return;

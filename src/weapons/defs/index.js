@@ -62,6 +62,9 @@ export const originalRig = (id) => originals.get(id);
 
 export function gameLoadout(preview, mode) {
   if (mode === 'legacy') return LEGACY;
+  // In an expedition these are separate guns with their own ammo and ownership.
+  if (!preview && mode !== 'mixed' && mode !== 'full')
+    return [...DEFS, ...BLACKWOOD.filter(d => !DEFS.some(slot => slot.id === d.id))];
   const shared = preview ? campaignLoadout(preview) : DEFS;
   return mode === 'mixed' ? shared.map((d) => originalRig(d.id) ?? d) : shared;
 }

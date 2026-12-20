@@ -103,7 +103,7 @@ export function createCameraRig(camera, emitter) {
     const hSpeed = Math.hypot(velocity.x, velocity.z);
     const stride = state.crouching ? P.strideCrouch : state.sprinting ? P.strideSprint : P.strideWalk;
     const prevStep = Math.floor(st.bobPhase / Math.PI);
-    st.bobPhase += (frame.hDist / stride) * Math.PI;
+    if (!state.slideTime) st.bobPhase += (frame.hDist / stride) * Math.PI;
     const curStep = Math.floor(st.bobPhase / Math.PI);
     if (curStep !== prevStep && !dead) {
       st.stepIndex++;
@@ -113,7 +113,7 @@ export function createCameraRig(camera, emitter) {
         position: position.clone(),
       });
     }
-    const speedRatio = state.grounded ? hSpeed / P.walkSpeed : 0;
+    const speedRatio = state.grounded && !state.slideTime ? hSpeed / P.walkSpeed : 0;
     st.bobWeight += (Math.min(speedRatio, P.sprintSpeed / P.walkSpeed) - st.bobWeight) * damp(10, dt);
     const sprintRatio = P.sprintSpeed / P.walkSpeed;
     let amp = st.bobWeight <= 1
@@ -134,7 +134,7 @@ export function createCameraRig(camera, emitter) {
     // ---- strafe roll ----
     const sinY = Math.sin(look.yaw), cosY = Math.cos(look.yaw);
     const vRight = velocity.x * cosY - velocity.z * sinY;
-    const rollTarget = dead ? 0 : -THREE.MathUtils.clamp(vRight / P.walkSpeed, -1.2, 1.2) * P.strafeRoll;
+    const rollTarget = dead ? 0 : state.slideTime ? -0.055 : -THREE.MathUtils.clamp(vRight / P.walkSpeed, -1.2, 1.2) * P.strafeRoll;
     st.roll += (rollTarget - st.roll) * damp(P.rollRate, dt);
 
     // ---- FOV kick ----

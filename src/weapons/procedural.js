@@ -79,7 +79,7 @@ export function createProcedural(S) {
     const hSpeed = v ? Math.hypot(v.x, v.z) : 0;
     const sprinting = !!player?.isSprinting;
     const walkSpeed = 4.2;
-    const ampTarget = grounded ? Math.min(hSpeed / walkSpeed, 1) * (sprinting ? B.sprintScale : 1) : 0;
+    const ampTarget = grounded && !player?.isSliding ? Math.min(hSpeed / walkSpeed, 1) * (sprinting ? B.sprintScale : 1) : 0;
     st.bobAmp += (ampTarget - st.bobAmp) * (1 - Math.exp(-8 * dt));
     st.bobPhase += (hSpeed * dt / (sprinting ? B.strideSprint : B.strideWalk)) * Math.PI;
     const ph = st.bobPhase;

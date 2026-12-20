@@ -55,6 +55,11 @@ export function createCatalog(families = LEGACY) {
       feel: { ...base.feel, bob: 0.88, breath: 0.9, kick: 0.78 },
     };
     // Individual test settings do not mutate the source families.
+    if (id === 'm4a1') Object.assign(def, {
+      ammoType: '.223', rpm: 750, damage: 25,
+      recoil: { ...base.recoil, pitch: 0.008, drift: 0.0035 },
+      hud: { ...def.hud, sub: '.223 · AUTO' },
+    });
     if (id === 'garand') {
       const take = {
         clip: 'garand',

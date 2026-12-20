@@ -4,6 +4,7 @@
 // The overlay message shows the progress and the first click-to-play waits for it (player.holdStart), so
 // none of that work lands in play as a freeze. Returns a promise (ctx.ready / game.ready) that resolves
 // when everything is warm — headless tests await it instead of clicking.
+import { warmSquad } from '../player/remoteBody.js';
 import { nextFrame, warmInPlace } from './gpuWarm.js';
 
 export function runWarmup(ctx) {
@@ -13,6 +14,7 @@ export function runWarmup(ctx) {
   const show = (text) => { if (overlayMsg && !player?.isDead) overlayMsg.textContent = text; };
   const steps = [
     ['Loading weapons', (cb) => ctx.weapons?.prewarm?.(cb)],
+    ['Loading squad', () => warmSquad(ctx)],
     ['Loading zombies', (cb) => ctx.zombies?.prewarm?.(cb)],
     // ammo crates at the camps (off-screen at boot: first drawn when the camp comes into view)
     ['Loading camp supplies', () => warmInPlace(ctx.renderer, (ctx.ammoBoxes?.boxes ?? []).map((b) => b.group), ctx.camera, ctx.scene)],

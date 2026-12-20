@@ -832,6 +832,7 @@ export async function createGame(ctx, opts = {}) {
   function restart() {
     resetCampaign();
     ctx.inventory?.reset();
+    world.lamps?.forEach(lamp => lamp.setLit(true));
     expedition?.reset();
     returns = 0;
     st.restarting = true;

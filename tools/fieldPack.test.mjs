@@ -6,7 +6,9 @@ import { createInteractions } from '../src/game/interact.js';
 import { reverseTrailView } from '../src/world/network.js';
 import { weaponArt } from '../src/ui/weaponHud.js';
 import { BLACKWOOD, LEGACY } from '../src/weapons/defs/blackwood.js';
-import { DEFS, rifleVariants } from '../src/weapons/defs/index.js';
+import { routeGear } from '../src/game/routeGear.js';
+import { routes } from '../src/world/routes.js';
+import { DEFS, gameLoadout, rifleVariants } from '../src/weapons/defs/index.js';
 
 const guns = DEFS.map(def => ({ def, id: def.id }));
 
@@ -77,4 +79,36 @@ test('all model variants have transparent pack and line renders', () => {
       assert.ok([3, 6].includes(png[25]));
     }
   }
+});
+
+test('each radio offers a distinct primary and every case has a campaign model', () => {
+  const campaign = gameLoadout();
+  const ids = new Set(campaign.map(d => d.id));
+  assert.equal(ids.size, campaign.length);
+  assert.equal(campaign[0].id, 'pistol');
+  const first = new Set();
+  for (const route of routes) {
+    const { radio, camp } = routeGear[route.id];
+    assert.ok(ids.has(radio) && ids.has(camp));
+    assert.notEqual(campaign.find(d => d.id === radio).group, 'Sidearm');
+    assert.notEqual(radio, camp);
+    first.add(radio);
+  }
+  assert.equal(first.size, 7);
+  assert.equal(routeGear.military.camp, 'm4a1');
+  assert.equal(campaign.find(d => d.id === 'm4a1').ammoType, '.223');
+  assert.equal(gameLoadout(null, 'full').length, 9);
+});
+
+test('the lodge loadout can keep the pump as secondary and stow the pistol', () => {
+  const pack = createFieldPack();
+  const gun = id => guns.find(w => w.id === id);
+  pack.reset([gun('pistol')], gun('pistol'));
+  pack.equip(gun(routeGear.lodge.radio));
+  assert.equal(pack.loadout.primary, 'pump');
+  pack.equip(gun(routeGear.lodge.camp));
+  assert.equal(pack.loadout.primary, 'ak');
+  assert.ok(pack.swap(pack.find('pump'), 'secondary'));
+  assert.equal(pack.loadout.secondary, 'pump');
+  assert.ok(packCells.includes(pack.find('pistol')));
 });

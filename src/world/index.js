@@ -153,6 +153,7 @@ export async function createWorld(ctx) {
     trailFrom(id) { return [...trails.filter((t) => t.from === id), ...reversed.filter((t) => t.from === id)]; },
     campById(id) { return camps.find((c) => c.id === id) ?? null; },
     network, landmarks,
+    lamps: new Map(camps.flatMap(c => (c.features.lamps ?? []).map(l => [l.glass.name, l]))),
     trailMask,
     update(dt, elapsed) {
       // First game frame (every module and light exists by now): compile / upload the camps up front.

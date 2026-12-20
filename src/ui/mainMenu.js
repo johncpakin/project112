@@ -10,6 +10,8 @@
 //   - On Single Player, cleanly despawns menu zombies, restores the watchtower build state,
 //     unholsters the weapon, restores the HUD, and hands control to the player.
 import * as THREE from 'three';
+import { routeGear } from '../game/routeGear.js';
+import { BLACKWOOD } from '../weapons/defs/blackwood.js';
 import { routes } from '../world/routes.js';
 import { renderLobby } from './lobby.js';
 
@@ -131,16 +133,22 @@ const FIELD_NOTES = {
   watchtower: 'Build at the timber stacks. Take the stairs or press E at a ladder. The squad can repair the supports once per wave from the deck.',
 };
 
+const gunName = id => BLACKWOOD.find(def => def.id === id).name;
 const CODEX_ENTRIES = [
   {
     tag: 'FIELD GUIDE // BLACKWOOD',
     name: 'Seven trails',
-    body: 'Press J to open the map. Use a radio for supplies and defeat the patrol leader at the second stop. Cross between A1 and B2 or C2 and D2. After each defense, open the bunker and click the white light to return the squad to the clearing.',
+    body: 'Press J to open the map. Hold E at the first radio to unlock a weapon and defeat the patrol leader at the second stop. Cross between A1 and B2 or C2 and D2. After each defense, open the bunker and click the white light to return the squad to the clearing.',
+  },
+  {
+    tag: 'FIELD GUIDE // MOVEMENT & GEAR',
+    name: 'On the move',
+    body: 'Sprint with Shift and tap C to slide. Jump onto higher rocks with Space. Start with a pistol in slot 2. Tap E to take a gun, then use 1, 2 or the wheel to switch on the run. Press I and drag a gun to either slot.',
   },
   ...routes.map(route => ({
     tag: 'ROUTE ' + route.letter + ' // ' + route.stops.map(stop => stop.name).join(' · '),
     name: route.name,
-    body: FIELD_NOTES[route.id],
+    body: `${route.stops[0].id} · ${gunName(routeGear[route.id].radio)}  /  Camp · ${gunName(routeGear[route.id].camp)}. ${FIELD_NOTES[route.id]}`,
   })),
   {
     tag: 'THREAT // CLASS I–III',

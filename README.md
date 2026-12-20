@@ -32,10 +32,13 @@ Open the local address printed in the terminal, usually [localhost:5173](http://
 | Keys | What they do |
 | --- | --- |
 | WASD · Mouse | Move and look around |
-| Shift · Space · C | Sprint, jump, crouch |
+| Shift · Space · C or Ctrl | Sprint, jump, crouch. Tap crouch at sprint speed to slide |
+| 1 · 2 · Mouse wheel | Select primary, secondary or cycle the two while moving |
 | F · E | Flashlight, interact |
 | J · I · H | Map, inventory, bandage |
 | Esc | Open the menu. Co-op keeps running! |
+
+Start with the Trail Pistol in slot 2. Hold **E** at a route’s first radio, then tap **E** to take your personal weapon case. Drag guns into either slot in **I**. The [co-op guide](docs/MULTIPLAYER.md#playing-the-seven-routes) lists the weapons along each route.
 
 ## Build the game
 

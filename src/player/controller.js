@@ -16,6 +16,7 @@ export function createController(world, emitter) {
   const s = {
     grounded: true,
     crouching: false,
+    slideTime: 0,
     sprinting: false,
     stamina: P.maxStamina,
     exhausted: false,
@@ -36,6 +37,7 @@ export function createController(world, emitter) {
     s.grounded = !climbing;
     s.sprinting = false;
     s.jumpBufferT = 0;
+    s.slideTime = 0;
   }
 
   const heightAt = (x, z) => {
@@ -68,11 +70,6 @@ export function createController(world, emitter) {
    */
   function step(dt, intent) {
     if (climbing) return { hDist: 0, landSpeed: 0, groundDy: 0 };
-    // ---- crouch ----
-    s.crouching = !!intent.crouch;
-    const targetEye = s.crouching ? P.crouchEyeHeight : P.eyeHeight;
-    s.eyeHeight += (targetEye - s.eyeHeight) * damp(P.eyeHeightRate, dt);
-
     // ---- wish direction (camera yaw space) ----
     const sinY = Math.sin(intent.yaw), cosY = Math.cos(intent.yaw);
     let wx = intent.x * cosY - intent.y * sinY;
@@ -87,6 +84,25 @@ export function createController(world, emitter) {
     const hSpeed = Math.hypot(velocity.x, velocity.z);
     const adren = !!intent.adrenaline;
     const staminaOk = adren || (!s.exhausted && s.stamina > 0);
+    // Carry the actual approach velocity through a slide. Looking around
+    // doesn't steer it, and a held crouch can't retrigger it on recovery.
+    const slide = P.slide;
+    s.slideTime = Math.max(0, s.slideTime - dt);
+    if (!s.grounded || intent.jump || intent.locked || hSpeed < 1) s.slideTime = 0;
+    else if (intent.crouchPressed && s.sprinting && hSpeed >= slide.minSpeed &&
+             (adren || s.stamina >= slide.cost)) {
+      s.slideTime = slide.duration;
+      velocity.x *= slide.speed / hSpeed;
+      velocity.z *= slide.speed / hSpeed;
+      if (!adren) {
+        s.stamina -= slide.cost;
+        s.staminaIdle = 0;
+      }
+    }
+    s.crouching = !!intent.crouch || s.slideTime > 0;
+    const targetEye = s.slideTime > 0 ? slide.eye : s.crouching ? P.crouchEyeHeight : P.eyeHeight;
+    s.eyeHeight += (targetEye - s.eyeHeight) * damp(P.eyeHeightRate, dt);
+
     const canSprint = intent.sprint && intent.y > 0 && !s.crouching && !intent.sprintBlocked && staminaOk;
     s.sprinting = canSprint && (s.grounded || s.sprinting);
     if (s.sprinting && hSpeed > 1) {
@@ -114,7 +130,9 @@ export function createController(world, emitter) {
     }
 
     // ---- horizontal acceleration ----
-    if (s.grounded) {
+    if (s.slideTime > 0) {
+      moveToward(0, 0, slide.drag * dt);
+    } else if (s.grounded) {
       moveToward(hasInput ? wx * speed : 0, hasInput ? wz * speed : 0, (hasInput ? P.groundAccel : P.groundFriction) * dt);
     } else if (hasInput) {
       moveToward(wx * speed, wz * speed, P.airAccel * dt);
@@ -153,7 +171,10 @@ export function createController(world, emitter) {
     const yBefore = position.y;
     if (!s.grounded) velocity.y = Math.max(velocity.y - P.gravity * dt, -P.terminalVelocity);
     position.y += velocity.y * dt;
-    const h = heightAt(position.x, position.z);
+    const terrain = heightAt(position.x, position.z);
+    // Test reach before gravity as well. A foot crossing the lip on the
+    // way down still lands even if this frame ends below the reach limit.
+    const h = floor ? terrain : grid.support(position, P.radius, terrain, Math.max(yBefore, position.y));
     let landSpeed = 0;
     const snap = P.groundSnap + travel * 1.5; // cover steep downhill without leaving the ground
     if (position.y <= h) {
@@ -166,6 +187,7 @@ export function createController(world, emitter) {
     }
     s.airTime = s.grounded ? 0 : s.airTime + dt;
 
+    if (!s.grounded || Math.hypot(velocity.x, velocity.z) < 1) s.slideTime = 0;
     if (landSpeed > P.minLandSpeed) emitter.emit('land', { speed: landSpeed, position: position.clone() });
 
     const hDist = s.grounded ? Math.hypot(position.x - startX, position.z - startZ) : 0;

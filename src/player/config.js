@@ -13,6 +13,9 @@ export const PLAYER = {
   walkSpeed: 4.2,
   sprintSpeed: 7.0,
   crouchSpeed: 2.1,
+  slide: { duration: 0.78, speed: 8, drag: 6.7, minSpeed: 5.6, cost: 12, eye: 0.81 },
+  stepHeight: 0.65,           // auto-step over trail rocks and logs
+  mantleReach: 0.36,          // extra height within reach at the top of a jump
   backpedalFactor: 0.95,       // multiplier when moving backwards
   groundAccel: 40,            // m/s^2 toward target velocity while pressing keys
   groundFriction: 32,         // m/s^2 deceleration with no input

@@ -2,6 +2,13 @@
 // Built lazily on first query and rebuilt only if the colliders array changes
 // (new reference or different length), so thousands of trees cost one build.
 
+import { PLAYER as P } from './config.js';
+
+// Only scatter rocks and fallen logs supply tops. Buildings, barricades,
+// trees and the lodge's passAbove rules keep their original collision.
+const canStep = (c, y) => c.walkTop != null &&
+  (c.walkTop - c.base <= P.stepHeight || y >= c.walkTop - P.mantleReach);
+
 export function createColliderGrid(getColliders, { cellSize = 4, padding = 0.5 } = {}) {
   let cells = new Map();
   let builtFrom = null;
@@ -42,6 +49,21 @@ export function createColliderGrid(getColliders, { cellSize = 4, padding = 0.5 }
     return cells.get(key(Math.floor(x / cellSize), Math.floor(z / cellSize))) || empty;
   }
 
+  function support(pos, r, terrain, footY) {
+    let height = terrain;
+    for (const c of query(pos.x, pos.z)) {
+      if (c.disabled || !canStep(c, footY)) continue;
+      const reach = c.radius + r;
+      const d2 = (pos.x - c.x) ** 2 + (pos.z - c.z) ** 2;
+      if (d2 >= reach ** 2) continue;
+      // Round over the crown. Keep the lip of a tall rock within reach
+      // until the feet leave it so the next substep can't eject the player.
+      const edge = c.walkTop - c.base <= P.stepHeight ? terrain : c.walkTop - P.mantleReach;
+      height = Math.max(height, c.walkTop + (edge - c.walkTop) * d2 / (reach ** 2));
+    }
+    return height;
+  }
+
   /**
    * Push a circle at pos (x/z) of radius r out of all colliders, sliding velocity
    * along their surfaces. Mutates pos and vel (THREE.Vector3-like). Returns true on contact.
@@ -53,7 +75,7 @@ export function createColliderGrid(getColliders, { cellSize = 4, padding = 0.5 }
       const list = query(pos.x, pos.z);
       for (let i = 0; i < list.length; i++) {
         const c = list[i];
-        if (c.disabled || (c.passAbove != null && pos.y >= c.passAbove)) continue;
+        if (c.disabled || (vel && canStep(c, pos.y)) || (c.passAbove != null && pos.y >= c.passAbove)) continue;
         const dx = pos.x - c.x, dz = pos.z - c.z;
         const min = c.radius + r;
         const d2 = dx * dx + dz * dz;
@@ -74,5 +96,5 @@ export function createColliderGrid(getColliders, { cellSize = 4, padding = 0.5 }
     return hit;
   }
 
-  return { query, resolve, rebuild: () => { builtFrom = null; } };
+  return { query, support, resolve, rebuild: () => { builtFrom = null; } };
 }

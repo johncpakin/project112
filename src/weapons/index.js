@@ -4,7 +4,7 @@
 // Tunables: ./config.js (shared) and ./defs/*.js (per gun). Asset notes: docs/WEAPONS.md.
 //
 // Controls: LMB fire (semi / hold for auto), RMB aim down sights / scope (hold), R reload, T inspect,
-// 1-9 or mouse wheel switch. Sprinting lowers the gun (or plays the rig's run clip): you cannot fire or
+// 1/2 and the wheel select equipped guns. Sprinting lowers the gun (or plays the rig's run clip): you cannot fire or
 // aim while sprinting.
 //
 // Data-driven mechanics (see defs/*.js for the fields):
@@ -106,7 +106,7 @@ export async function createWeapons(ctx) {
   // ---- inventory: every def gets a slot; view-models load lazily ----
   const params = new URLSearchParams(globalThis.location?.search);
   const preview = params.get('prop');
-  const loadout = gameLoadout(preview, params.get('arsenal'));
+  const loadout = gameLoadout(preview, params.get('arsenal') ?? (params.has('demo') ? 'full' : null));
   const weapons = loadout.map((def) => ({
     def, vm: null, loading: null, failed: false,
     clip: def.magSize, reserve: def.reserveStart,
@@ -297,14 +297,14 @@ export async function createWeapons(ctx) {
   }
   function onKeyDown(e) {
     if (!active() || e.repeat) return;
-    if (e.code === 'Digit4' && st.index === 3 && !['legacy', 'mixed'].includes(params.get('arsenal'))) {
-      cycleVariant();
+    if (ctx.inventory && !ctx.inventory.full && e.code.startsWith('Digit')) {
+      const { primary, secondary } = ctx.inventory.loadout;
+      const id = e.code === 'Digit1' ? primary : e.code === 'Digit2' ? secondary : null;
+      if (id) switchTo(id);
       return;
     }
-    if (ctx.inventory && (e.code === 'Digit1' || e.code === 'Digit2')) {
-      const { primary, secondary } = ctx.inventory.loadout;
-      const id = e.code === 'Digit1' ? primary : secondary;
-      if (id) switchTo(id);
+    if (e.code === 'Digit4' && st.index === 3 && !['legacy', 'mixed'].includes(params.get('arsenal'))) {
+      cycleVariant();
       return;
     }
     if (e.code === 'KeyR') startReload();
@@ -312,12 +312,17 @@ export async function createWeapons(ctx) {
     for (let i = 0; i < weapons.length; i++) if (weapons[i].owned && weapons[i].def.key === e.code) switchTo(i);
   }
   function onWheel(e) {
-    if (!active() || Math.abs(e.deltaY) < 1) return;
-    const owned = weapons.map((w, i) => (w.owned ? i : -1)).filter((i) => i >= 0);
+    // Shift-wheel can arrive as horizontal scroll while sprinting.
+    const delta = e.deltaY || (e.shiftKey || player()?.isSprinting ? e.deltaX : 0);
+    if (!active() || Math.abs(delta) < 1) return;
+    const pack = ctx.inventory;
+    const owned = pack && !pack.full
+      ? [pack.loadout.primary, pack.loadout.secondary].map(id => weapons.findIndex(w => w.owned && w.def.id === id)).filter(i => i >= 0)
+      : weapons.map((w, i) => (w.owned ? i : -1)).filter(i => i >= 0);
     if (owned.length < 2) return;
     const target = st.phase === 'lowering' ? st.nextIndex : st.pendingSwitch >= 0 ? st.pendingSwitch : st.index;
     const k = owned.indexOf(target);
-    const next = owned[(Math.max(0, k) + (e.deltaY > 0 ? 1 : -1) + owned.length) % owned.length];
+    const next = owned[(Math.max(0, k) + (delta > 0 ? 1 : -1) + owned.length) % owned.length];
     switchTo(next);
   }
   const onContext = (e) => e.preventDefault();
@@ -841,6 +846,12 @@ export async function createWeapons(ctx) {
     // world impacts (pellets: each one leaves a small mark)
     for (const l of lines) {
       if (!l.world) continue;
+      const lampId = l.world.object?.userData?.lampId;
+      const lamp = lampId && ctx.world.lamps.get(lampId);
+      if (lamp?.lit) {
+        lamp.setLit(false);
+        (info.lamps ??= []).push(lampId);
+      }
       effects.impact(d, l.world.point, l.world.normal, _aimDir, l.world.surface, { small: n > 1 });
       if (!info.hit) info.hit = { type: 'world', point: l.world.point.clone(), surface: l.world.surface, object: l.world.object, distance: l.world.distance };
     }
@@ -933,7 +944,6 @@ export async function createWeapons(ctx) {
   function update(dt, elapsed = 0) {
     const p = player();
     camera.updateMatrixWorld();
-    const d = cur.def;
     const isActive = active();
     st.time += dt;
 
@@ -941,17 +951,19 @@ export async function createWeapons(ctx) {
     st.fireQueued -= dt;
     if (!isActive) { st.fireQueued = 0; if (!st.debugActive) st.triggerHeld = false; }
 
-    // ---- draw / switch ----
+    // The gun is already at low ready during a sprint. Shorten the handoff
+    // without interrupting movement or bypassing the fire/ADS lock.
+    const drawDt = p?.isSprinting ? dt * 2 : dt;
     if (p?.isDead && st.phase !== 'down') st.phase = 'down';
     if (st.phase === 'down') requestedVariant = null;
     if (st.phase === 'lowering') {
-      st.draw += dt / S.draw.lower;
+      st.draw += drawDt / S.draw.lower;
       if (st.draw >= 1) { st.draw = 1; finishSwitch(); }
     } else if (st.phase === 'raising') {
       if (st.drawClip) {
-        if (st.drawClip.t + dt >= st.drawClip.duration * (d.rig?.drawReadyAt ?? 0.85)) st.phase = 'ready';
+        if (st.drawClip.t + dt >= st.drawClip.duration * (cur.def.rig?.drawReadyAt ?? 0.85)) st.phase = 'ready';
       } else {
-        st.draw -= dt / S.draw.raise;
+        st.draw -= drawDt / S.draw.raise;
         if (st.draw <= 0) { st.draw = 0; st.phase = 'ready'; }
       }
     } else if (st.phase === 'down') {
@@ -960,6 +972,7 @@ export async function createWeapons(ctx) {
     }
     if (st.drawClip) { st.drawClip.t += dt; if (st.drawClip.t >= st.drawClip.duration) st.drawClip = null; }
 
+    const d = cur.def;
     updateReload(dt);
 
     // non-reload one-shot actions (fire_last, inspect)

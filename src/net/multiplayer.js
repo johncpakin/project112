@@ -3,6 +3,7 @@ import { createRemoteBody } from '../player/remoteBody.js';
 import { createWaypoint } from '../ui/waypoint.js';
 import { captureEnemy, createHorde, validNumber } from './horde.js';
 
+const POSE_MS = 1000 / 30;
 const round = n => Math.round(n * 1000) / 1000;
 
 export function createMultiplayer(ctx) {
@@ -125,6 +126,7 @@ export function createMultiplayer(ctx) {
     remote.pose = pose;
     remote.position.copy(pose);
     remote.isDead = pose.hp <= 0;
+    remote.isSliding = !!pose.slide;
     remote.isCrouching = !!pose.crouch;
     remote.isSprinting = !!pose.sprint;
   }
@@ -218,8 +220,8 @@ export function createMultiplayer(ctx) {
     session.send('camp', { camp, action });
   }
 
-  function broadcastShot({ weapon, mounted = false, origin, direction, end }) {
-    if (active) session.send('shot', { weapon, mounted, origin, direction, end });
+  function broadcastShot({ weapon, mounted = false, origin, direction, end, lamps }) {
+    if (active) session.send('shot', { weapon, mounted, origin, direction, end, lamps });
   }
   ctx.weapons.on('fire', broadcastShot);
 
@@ -237,6 +239,8 @@ export function createMultiplayer(ctx) {
       currentCamp()?.remoteAction?.(id, data.action, remote);
       nextWorld = 0;
     } else if (type === 'shot' && remote && validWeapon(data.weapon)) {
+      // Shots are reliable events, unlike the droppable pose snapshots.
+      if (Array.isArray(data.lamps)) for (const key of data.lamps) ctx.world.lamps.get(key)?.setLit(false);
       const point = p => validPoint(p) ? new Vector3().copy(p) : undefined;
       remote.body.fire({ weapon: data.weapon, mounted: !!data.mounted,
         origin: point(data.origin), direction: point(data.direction), end: point(data.end) });
@@ -255,7 +259,7 @@ export function createMultiplayer(ctx) {
       x: round(p.x), y: round(p.y), z: round(p.z), yaw: round(player.yaw % (2 * Math.PI)),
       pitch: round(player.pitch), speed: round(Math.hypot(v.x, v.z)), hp: Math.ceil(player.health),
       forward: round(-v.x * s - v.z * c), strafe: round(v.x * c - v.z * s),
-      sprint: player.isSprinting, crouch: player.isCrouching, grounded: player.isGrounded,
+      sprint: player.isSprinting, slide: player.isSliding, crouch: player.isCrouching, grounded: player.isGrounded,
       weapon: item.id, ads: round(item.ads), reloading: item.reloading, reloadProgress: round(item.reloadProgress ?? 0),
       mounted: !!camp?.mg?.mounted, climbing: !!camp?.climbing, stairs: !!camp?.takingStairs,
     });
@@ -270,7 +274,8 @@ export function createMultiplayer(ctx) {
         name: r.name, isDead: r.isDead, healthFrac: r.pose.hp / player.maxHealth,
         distanceM: player.position.distanceTo(r.position),
       })));
-      nextPose = now + 50;
+      // Preserve the fractional frame remainder, but never burst after a stall.
+      nextPose = nextPose + POSE_MS > now ? nextPose + POSE_MS : now + POSE_MS;
     }
     if (!guest && now >= nextWorld) {
       sendWorld();
@@ -280,9 +285,9 @@ export function createMultiplayer(ctx) {
       hud.toast('Waiting for host · keep the host window visible');
       lastWorld = now;
     }
-    // Draw between two timestamped samples so a 20 Hz sender moves
+    // Draw between two timestamped samples so a 30 Hz sender moves
     // smoothly even on a high refresh rate display. AI uses the latest pose.
-    const at = now - 80;
+    const at = now - 55;
     for (const remote of remotes.values()) {
       const { samples, body, tag, anchor, name, isDead } = remote;
       while (samples.length > 1 && samples[1].at <= at) samples.shift();

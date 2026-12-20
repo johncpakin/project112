@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createInventoryHud } from '../ui/inventoryHud.js';
+import { routeGear } from './routeGear.js';
 import { CAPACITY, HEAL, createFieldPack, hands, packCells } from './fieldPack.js';
 
 const COLORS = { gear: '#fbc681', bandage: '#8ff3ce', ammo: '#b8e67b' };
@@ -65,8 +66,10 @@ export function createInventory(ctx) {
     }),
   ];
 
+  const available = item => !item.taken && (!item.stop || game.expedition?.hasVisited(item.stop));
+  const ammoType = w => w.def.ammoType ?? w.def.family ?? w.id;
   function canTake(item) {
-    if (item.taken) return false;
+    if (!available(item)) return false;
     if (item.kind === 'bandage') return bandages() + (item.drop?.count ?? 1) <= CAPACITY;
     if (item.drop) return !!pack.free() || (!slots[item.drop.kind] && item.drop.kind !== 'ammo' && item.drop.kind !== 'weapon');
     if (item.kind === 'gear') return !!pack.free() || !slots.primary || !slots.secondary;
@@ -91,14 +94,14 @@ export function createInventory(ctx) {
       if (!weapons.unlock(item.id, { equip: true })) return;
       // At capacity the last vacant hand can still accept a pickup.
       if (!pack.find(item.id)) slots[slots.primary ? 'secondary' : 'primary'] = { kind: 'weapon', id: item.id };
-      for (const other of pickups) if (other.slot === item.slot) other.taken = true;
+      for (const other of pickups) if (other.id === item.id) other.taken = true;
       toast(item.name + ' equipped');
     } else {
       const w = weapons.current;
       const added = weapons.addAmmo(w.def.magSize);
       if (added) toast('+' + added + ' reserve · ' + w.name);
       else {
-        const family = w.def.family ?? w.id;
+        const family = ammoType(w);
         const type = family === 'shotgun' ? 'shotgun' : ['pistol', 'arc', 'fn502'].includes(family) ? 'pistol' : 'rifle';
         slots[pack.free()] = { kind: 'ammo', id: 'ammo-' + type, name: w.name + ' ammo', family, count: w.def.magSize };
         toast('Spare ammo · I to use');
@@ -114,12 +117,10 @@ export function createInventory(ctx) {
   }
 
   let nextPickup = 0;
-  function add(what, x, z, angle, drop = null) {
-    const slot = typeof what === 'number' ? what : null;
-    if (slot && full) return;
-    const gear = slot && weapons.all[slot - 1];
-    if (slot && !gear) return;
-    const kind = slot ? 'gear' : what;
+  function add(what, x, z, angle, drop = null, stop = null) {
+    const kind = ['ammo', 'bandage', 'gear'].includes(what) ? what : 'gear';
+    const gear = kind === 'gear' && !drop && weapons.all.find(w => w.id === what);
+    if (kind === 'gear' && !drop && (full || !gear)) return;
     const name = drop?.name ?? gear?.name ?? (kind === 'bandage' ? 'Bandage' : 'Ammo pack');
     if (!templates.has(kind)) templates.set(kind, buildCase(kind));
     const mesh = templates.get(kind).clone();
@@ -128,18 +129,18 @@ export function createInventory(ctx) {
     mesh.rotation.y = angle;
     mesh.visible = false;
     scene.add(mesh);
-    const item = { kind, name, slot, drop, id: gear?.id, mesh, position: mesh.position, taken: false };
+    const item = { kind, name, stop, drop, id: gear?.id, mesh, position: mesh.position, taken: false };
     item.marker = {
       key: nextPickup++, pos: mesh.position.clone(), label: name,
-      color: COLORS[kind], glyph: slot ?? (kind === 'bandage' ? '+' : '•'),
+      color: COLORS[kind], glyph: kind === 'gear' ? '◆' : kind === 'bandage' ? '+' : '•',
     };
     item.marker.pos.y += 0.66;
     item.off = game.interact.add({
       id: 'pickup-' + item.marker.key, position: item.position, range: 2.35,
-      visible: () => !item.taken && Math.abs(item.position.y - player.position.y) < 1.6,
+      visible: () => available(item) && Math.abs(item.position.y - player.position.y) < 1.6,
       label: () => item.taken ? null : !canTake(item) ? (kind === 'bandage' ? 'Bandages full' : 'Field pack full')
         : drop ? 'Recover ' + name
-        : slot ? 'Equip ' + name : kind === 'bandage' ? 'Take bandage' : 'Ammo · ' + weapons.current.name,
+        : gear ? 'Equip ' + name : kind === 'bandage' ? 'Take bandage' : 'Ammo · ' + weapons.current.name,
       enabled: () => canTake(item), onUse: () => take(item),
     });
     pickups.push(item);
@@ -153,26 +154,26 @@ export function createInventory(ctx) {
     const x = p.x - side * p.dirZ, z = p.z + side * p.dirX;
     add(what, x, z, Math.atan2(p.dirX, p.dirZ));
   }
-  // The first two cases are visible from the starting clearing.
+  // The approaches carry supplies only. Each radio opens a personal case.
   for (const [s, side, item] of [
-    [6, -0.95, 3], [10, 0.95, 'bandage'], [22, -1, 'ammo'], [39, 1, 2],
-    [64, -1, 'bandage'], [86, 1, 6], [109, -1, 'ammo'], [132, 1, 'bandage'],
+    [10, 0.95, 'bandage'], [22, -1, 'ammo'],
+    [64, -1, 'bandage'], [109, -1, 'ammo'], [132, 1, 'bandage'],
   ]) trailItem(world.trail, s * Math.min(1, world.trail.length / 150), side, item);
   for (const trail of world.trails ?? []) {
     if (trail === world.trail) continue;
-    if (trail.from === 'spawn') {
-      const route = world.network?.spider?.routes.find(r => r.id === trail.to);
-      const gear = { B: 6, C: 4, D: 2, E: 7, F: 5, G: 8 };
-      trailItem(trail, 15, -1, gear[route?.letter] ?? 3);
-    }
     trailItem(trail, trail.length * 0.34, 1, 'bandage');
     trailItem(trail, trail.length * 0.7, -1, 'ammo');
   }
-  const caches = { survivor: [4, 7], generator: [5], military: [8], watchtower: [9], lakeside: [6], bridge: [3], lodge: [9] };
+  for (const { id, stops: [stop] } of world.network?.spider?.routes ?? []) {
+    const trail = world.trails.find(t => t.from === 'spawn' && t.to === id);
+    const p = trail.sample(trail.closest(stop.x, stop.z).s);
+    add(routeGear[id].radio, stop.x - p.dirZ * 1.1, stop.z + p.dirX * 1.1,
+      Math.atan2(p.dirX, p.dirZ), null, stop.id);
+  }
   for (const camp of world.camps ?? []) {
     const center = camp.position;
     const supplies = camp.features?.lodge?.supplies;
-    for (const what of [...(caches[camp.id] ?? []), 'bandage']) {
+    for (const what of [routeGear[camp.id].camp, 'bandage']) {
       if (supplies) {
         const p = what === 'bandage' ? supplies.bandage : supplies.weapon;
         add(what, p.x, p.z, camp.features.lodge.yaw);
@@ -231,7 +232,7 @@ export function createInventory(ctx) {
     if (use && item.kind === 'flashlight' && slots.flashlight) return player.flashlight.toggle();
     if (item.kind === 'ammo') {
       const w = weapons.current;
-      if ((w.def.family ?? w.id) !== item.family) return toast('Equip a compatible weapon · ' + item.name);
+      if (ammoType(w) !== item.family) return toast('Equip a compatible weapon · ' + item.name);
       const added = weapons.addAmmo(item.count);
       item.count -= added;
       if (!item.count) slots[slot] = null;
@@ -292,7 +293,7 @@ export function createInventory(ctx) {
     markers.length = 0;
     const p = player.position;
     for (const item of pickups) {
-      item.mesh.visible = !item.taken && ctx.mainMenu?.mode !== 'title' && closeEnough(item.position, p, 42);
+      item.mesh.visible = available(item) && ctx.mainMenu?.mode !== 'title' && closeEnough(item.position, p, 42);
       if (!playing || !item.mesh.visible || Math.abs(p.y - item.position.y) > 4) continue;
       if (closeEnough(item.position, p, 14) && !closeEnough(item.position, p, 2.35)) markers.push(item.marker);
     }
@@ -300,7 +301,7 @@ export function createInventory(ctx) {
   }
 
   return {
-    update, reset, pickups, useBandage, recoverKey, loadout: pack.loadout, keyring: pack.keys,
+    update, reset, pickups, full, useBandage, recoverKey, loadout: pack.loadout, keyring: pack.keys,
     get bandages() { return bandages(); },
     get open() { return open; },
     dispose() {

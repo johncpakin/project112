@@ -234,7 +234,8 @@ export function scatterWorld({ scene, settings, terrain, trees, props, layout = 
         if (keep) insertKept(o);
       }
       const isCol = opts.collider ?? scale > 0.45;
-      if (isCol && keep) colliders.push({ x: +x.toFixed(3), z: +z.toFixed(3), radius: +(footR * 0.85).toFixed(3) });
+      if (isCol && keep) colliders.push({ x: +x.toFixed(3), z: +z.toFixed(3), radius: +(footR * 0.85).toFixed(3),
+        base: getHeightAt(x, z), walkTop: y + bb.max.y * sy });
       return { vi, top: y + bb.max.y * sy, footR };
     };
     const placeRock = (x, z, scale) => !!placeRockAt(x, z, scale);
@@ -271,7 +272,8 @@ export function scatterWorld({ scene, settings, terrain, trees, props, layout = 
         hash.insert(o);
         if (keep) {
           if (hash !== hashK) hashK.insert(o);
-          colliders.push({ x: +cx.toFixed(3), z: +cz.toFixed(3), radius: +(rad * 0.95).toFixed(3) });
+          colliders.push({ x: +cx.toFixed(3), z: +cz.toFixed(3), radius: +(rad * 0.95).toFixed(3),
+            base: getHeightAt(cx, cz), walkTop: yMid + (h2 - h1) * t + rad });
         }
       }
       return true;

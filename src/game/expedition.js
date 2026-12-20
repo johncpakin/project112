@@ -28,6 +28,7 @@ export function createExpedition(ctx, interact) {
   const prompts = ['Send distress signal', 'Restore relay', 'Call for supplies', 'Tune weather radio',
     'Transmit survey data', 'Disable lure', 'Light signal beacon'];
 
+  const reward = stop => ctx.inventory?.pickups.find(item => item.stop === stop.id && !item.taken)?.name;
   function complete(stop) {
     if (!stop || visits.has(stop.id)) return;
     visits.add(stop.id);
@@ -35,7 +36,8 @@ export function createExpedition(ctx, interact) {
     if (stop.id.endsWith('1')) {
       player.heal(30);
       ctx.weapons.addAmmo(24);
-      hud.toast(stop.name + ' · Squad resupplied and healed');
+      const gun = reward(stop);
+      hud.toast(stop.name + (gun ? ' · ' + gun + ' case unlocked' : ' · Squad resupplied and healed'));
     } else {
       ctx.weapons.addAmmo(48);
       hud.toast(stop.name + ' · Patrol leader down · Ammo recovered');
@@ -55,7 +57,7 @@ export function createExpedition(ctx, interact) {
   const offs = routes.map(({ stops: [s] }, i) => interact.add({
     id: s.id, position: s, range: 4, hold: 1.4,
     visible: () => traveling() && !visits.has(s.id),
-    label: () => prompts[i] + ' · Squad resupply',
+    label: () => prompts[i] + ' · ' + (reward(s) ?? 'Squad resupply'),
     onUse() {
       if (guest()) ctx.multiplayer.requestCamp('trail', { stop: s.id });
       else radio(s.id, player);
@@ -116,6 +118,7 @@ export function createExpedition(ctx, interact) {
     announce,
     get leader() { return Array.from(patrols.values()).at(-1)?.id; },
     radio, update, clearPatrols, junction,
+    hasVisited: id => visits.has(id),
     get visited() { return [...visits]; },
     sync(ids) { for (const id of ids) if (!visits.has(id)) complete(all.find(s => s.id === id)); },
     reset() { announced = crossing = null; visits.clear(); patrols.clear(); ctx.waystations?.setVisited([]); },

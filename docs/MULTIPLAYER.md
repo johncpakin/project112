@@ -26,17 +26,20 @@ The townhouse at Ash Hollow, service station and car at Relay Shack, and corruga
 
 ![The seven trails and both crossovers on the field map](multiplayer/trails.jpg)
 
-| Route | First stop | Second stop | End camp |
-| --- | --- | --- | --- |
-| A | Ranger Post | Ash Hollow | Survivor Camp · five waves with an Apex |
-| B | Relay Shack | Fuse Yard | Blackwood Generator Camp · restore power during blackouts |
-| C | Roadblock | Motor Pool | Checkpoint Echo · hold the field against runners |
-| D | Creel Station | Reed Blind | Lakeside Camp · enemies rise from the shallows |
-| E | Survey Camp | Toll Gate | Bridge Camp · cover three lanes as barricades break |
-| F | Trap Line | Hide Rack | Hunting Lodge · guard the windows and door |
-| G | Signal Post | Firebreak | Fire Watchtower · build, climb and repair |
+| Route | First stop | Second stop | End camp | Radio → camp weapon |
+| --- | --- | --- | --- | --- |
+| A | Ranger Post | Ash Hollow | Survivor Camp · five waves with an Apex | MP5 → Auto |
+| B | Relay Shack | Fuse Yard | Blackwood Generator Camp · restore power during blackouts | Double Barrel → AK |
+| C | Roadblock | Motor Pool | Checkpoint Echo · hold the field against runners | P90 → M4A1 |
+| D | Creel Station | Reed Blind | Lakeside Camp · enemies rise from the shallows | Uzi → Ember |
+| E | Survey Camp | Toll Gate | Bridge Camp · cover three lanes as barricades break | Auto → M4A1 |
+| F | Trap Line | Hide Rack | Hunting Lodge · guard the windows and door | Pump → AK |
+| G | Signal Post | Firebreak | Fire Watchtower · build, climb and repair | Garand → Watchtower |
 
-- Hold **E** at an amber radio for a one-time squad resupply and healing. Signals alert nearby wanderers, except at Trap Line where you shut off a lure. A patrol leader and escorts guard the second stop. Defeat the leader for extra supplies. Completed stations turn green. Both stops are optional.
+- Start with the Trail Pistol in slot **2**. Hold **E** for 1.4 seconds at an amber radio for a one-time squad resupply, healing and personal weapon cases. Tap **E** to equip yours. Taking a gun removes duplicate cases of that model for you until the next run. Signals alert nearby wanderers, except at Trap Line where you shut off a lure. A patrol leader and escorts guard the second stop. Defeat the leader for extra supplies. Completed stations turn green. Both stops are optional.
+- Press **1** or **2** or scroll to switch between equipped guns, even while sprinting. Drag any gun to either slot in **I**. Spare guns stay in the pack. At the [lodge](screenshots/lodge-kit.jpg), try putting the AK in slot 1 and the pump in slot 2.
+- Run forward with **Shift**, then tap **C** or **Ctrl** for a 0.78-second slide. It costs 12 stamina outside an adrenaline burst. Hold crouch to stay low, or jump to cancel. Step over low rocks and fallen logs automatically. Jump toward higher boulders to get on top.
+- Shoot the glass of a Lakeside, Bridge or Lodge lamp to put it out for the squad. A new run restores the lights. Trail markers stay lit.
 - Switch between A1 and B2 or C2 and D2 along the marked connectors. The host leads navigation. A guest reaching the chosen end camp first can start it.
 - Press **E** to collect gear or supplies. **I** shows personal inventory. **H** spends one bandage to restore up to 35 health. Carry up to five. Equipment stays unlocked through deaths. A fresh run restores loot and the starting loadout. Use `?arsenal=full` for the sandbox loadout.
 - At Checkpoint Echo the four waves have 52, 76, 92 and 128 runners solo. Any squad gets 78, 114, 138 and 192. A cap of 36 live runners controls rendering cost. They spawn in front of the checkpoint. Stalled runners return to a clear lane with their remaining health. The last runner gets a marker.
@@ -47,7 +50,7 @@ The townhouse at Ash Hollow, service station and car at Relay Shack, and corruga
 
 ## Implementation and test limits
 
-Vite dev and preview serve an in-memory WebSocket relay at `/__lobby`. Each client sends movement and animation state up to 20 times per second. The host runs the campaign, enemies and shared camp logic and sends snapshots up to 12.5 times per second. Shots are separate events. Inventory cases are personal. Special equipment ownership and completed stops are shared.
+Vite dev and preview serve an in-memory WebSocket relay at `/__lobby`. Each client sends movement and animation state up to 30 times per second. The host runs the campaign, enemies and shared camp logic and sends snapshots up to 12.5 times per second. Shots are separate events. Inventory cases are personal. Special equipment ownership and completed stops are shared.
 
 Use a trusted local network. The build trusts guest movement and hit reports. There is no public matchmaking, persistence, host migration or mid-run reconnect. A static copy of `dist` alone cannot host a room. For a built playtest use `npm run build` followed by `npm run preview`.
 

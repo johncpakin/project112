@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
-import { createRemoteGear } from './remoteGear.js';
+import { warmInPlace } from '../game/gpuWarm.js';
+import { createRemoteGear, loadSquadPistol } from './remoteGear.js';
 
 let template;
 function loadBody() {
@@ -20,6 +21,20 @@ function loadBody() {
   });
 }
 
+// Compile the actual teammate materials before a lobby can start. Both
+// templates are shared by subsequent clones, including the pistol textures.
+export async function warmSquad(ctx) {
+  const [body, gun] = await Promise.all([loadBody(), loadSquadPistol(ctx)]);
+  if (!body) return;
+  const holder = new THREE.Group();
+  holder.position.z = 50;
+  holder.add(body);
+  if (gun) holder.add(gun.scene);
+  ctx.camera.add(holder);
+  try { await warmInPlace(ctx.renderer, [holder], ctx.camera, ctx.scene); }
+  finally { holder.removeFromParent(); holder.clear(); }
+}
+
 export function createRemoteBody(ctx) {
   const root = new THREE.Group();
   const pose = new THREE.Group();
@@ -31,7 +46,7 @@ export function createRemoteBody(ctx) {
   pose.add(proxy);
   let disposed = false, skeleton, bones, sides;
   const gear = createRemoteGear(ctx, root, pose);
-  const gait = { speed: 0, run: 0, drop: 0, pitch: 0, ads: 0, low: 0, sway: 0 };
+  const gait = { slide: 0, speed: 0, run: 0, drop: 0, pitch: 0, ads: 0, low: 0, sway: 0 };
   let time = 0, phase = 0, fall = 0, air = 0, forward = 0, sideways = 0;
   function releaseProxy() {
     if (!proxy.parent) return;
@@ -53,7 +68,8 @@ export function createRemoteBody(ctx) {
     const hands = animate(dt, state);
     if (!bones) return;
     const bob = Math.sin(time * 2.4) * (1 - fall);
-    const lean = 0.07 + 0.43 * gait.low + 0.2 * gait.run - 0.21 * fall;
+    const slide = gait.slide;
+    const lean = 0.07 + 0.43 * gait.low + 0.2 * gait.run - 0.21 * fall - 0.78 * slide;
     const { drop, low, sway, pitch, run, speed } = gait;
     bones.Hips.position.set(-0.032 * sway, 1.17 - drop, -0.305 - 0.17 * low);
     bones.Spine.rotation.set(lean + 0.015 * bob - 0.28 * pitch,
@@ -68,10 +84,18 @@ export function createRemoteBody(ctx) {
       const y = -0.855 + drop + (0.16 + run * 0.18) * swing * swing * amount;
       const z = -0.07 + low * 0.17 + forward * stride;
       side.target.set(x, y, z);
+      // Running Slide reference: lead heel forward, trailing knee tucked.
+      // The soldier uses shorter limbs and keeps both hands on the live prop.
+      if (slide > 0.001) {
+        side.target.x += (0.07 * side.sign - x) * slide;
+        side.target.y += (0.035 * side.sign - 0.855 + drop - y) * slide;
+        side.target.z += ((side.sign > 0 ? 0.78 : 0.28) - z) * slide;
+      }
       if (state.climbing && !state.stairs) side.target.set(x, -0.61 + 0.21 * wave, 0.13);
       if (state.dead) side.target.z -= 0.08 * fall;
       solve(side.leg, side.target, side.pole.set(side.sign * 0.14, 0, 1));
       side.leg.end.quaternion.copy(side.leg.absolute).invert();
+      if (side.sign > 0) side.leg.end.rotateX(-slide * 0.88);
 
       const hand = side.target;
       if (hands) {
@@ -109,6 +133,7 @@ export function createRemoteBody(ctx) {
     const direction = v => Number.isFinite(v) && moving ? THREE.MathUtils.clamp(v / pace, -1, 1) : 0;
     forward = damp(forward, direction(state.forward ?? pace), 14, dt);
     sideways = damp(sideways, direction(state.strafe), 14, dt);
+    gait.slide = damp(gait.slide, state.slide && !dead ? 1 : 0, 14, dt);
     gait.low = damp(gait.low, crouch && !dead ? 1 : 0, 12, dt);
     gait.ads = damp(gait.ads, THREE.MathUtils.clamp(state.ads || 0, 0, 1), 18, dt);
     gait.run = damp(gait.run, sprint && moving ? 1 : 0, 9, dt);
@@ -117,8 +142,8 @@ export function createRemoteBody(ctx) {
     fall = damp(fall, dead ? 1 : 0, 7, dt);
     phase += dt * (climbing ? 6.5 : Math.min(12, 3 + gait.speed * 1.4) * (1 - air));
     const amount = Math.min(1, gait.speed / 2.4);
-    gait.drop = 0.48 * gait.low + 0.11 * air + amount * (0.013 + 0.063 * Math.cos(phase) ** 2);
-    gait.sway = amount * Math.sin(phase);
+    gait.drop = 0.48 * gait.low + 0.19 * gait.slide + 0.11 * air + amount * (1 - gait.slide) * (0.013 + 0.063 * Math.cos(phase) ** 2);
+    gait.sway = amount * Math.sin(phase) * (1 - gait.slide);
     pose.rotation.x = -fall * Math.PI / 2;
     pose.position.y = fall * 0.215;
     if (!bones) {

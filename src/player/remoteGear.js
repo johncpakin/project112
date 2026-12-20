@@ -41,6 +41,10 @@ function load(def, services) {
   return templates.get(def.id);
 }
 
+export function loadSquadPistol(ctx) {
+  return load(catalog.get('pistol'), ctx.weapons.services);
+}
+
 const vector = p => p && Number.isFinite(p.x) && Number.isFinite(p.y) && Number.isFinite(p.z);
 const pick = a => Array.isArray(a) ? a[Math.floor(Math.random() * a.length)] : a;
 
@@ -180,7 +184,9 @@ export function createRemoteGear(ctx, root, bodySpace) {
     mount.position.set(0, -0.1 + 0.19 * ads - 0.05 * run, -reach).applyQuaternion(mount.quaternion);
     mount.position.x += short ? -0.09 + 0.055 * ads : -0.175;
     mount.position.y += 1.45 - drop - 0.04 * low;
-    mount.position.z += 0.025 * low + 0.06 * run;
+    // Follow the hips and reclining shoulder through crouch and slide so
+    // the wrist targets stay inside the arm span.
+    mount.position.z += 0.06 * run - 0.035 * low - 0.15 * gait.slide;
     mount.updateMatrix();
     gesture.updateMatrix();
     local.multiplyMatrices(mount.matrix, gesture.matrix);
