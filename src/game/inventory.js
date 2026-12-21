@@ -38,12 +38,19 @@ export function createInventory(ctx) {
   const query = new URLSearchParams(globalThis.location?.search);
   const full = ['full', 'legacy', 'mixed'].includes(query.get('arsenal')) || query.has('prop') || query.has('demo');
   const pickups = [], templates = new Map();
-  const pack = createFieldPack();
+  const pack = createFieldPack({ sized: !full });
   const { slots } = pack;
-  const ui = createInventoryHud(ctx, { pack, move, activate, close });
+  const ui = createInventoryHud(ctx, { pack, move, activate, close, refusal });
   let open = false;
   const toast = text => open ? ui.notify(text) : ctx.hud_api?.toast(text);
   const bandages = () => slots[pack.find('bandage')]?.count ?? 0;
+  const slotsText = n => n + (n === 1 ? ' slot' : ' slots');
+  const itemName = item => weapons.all.find(w => w.id === item.id)?.name ?? item.name;
+  function refusal({ reason, item, need, free }) {
+    if (reason === 'last') return 'Keep one weapon in hand';
+    if (reason !== 'room') return 'Does not fit that slot';
+    return 'No room · ' + itemName(item) + ' needs ' + slotsText(need) + ', ' + free + ' free';
+  }
   const closeEnough = (a, b, distance) => (a.x - b.x) ** 2 + (a.z - b.z) ** 2 < distance ** 2;
 
   function recoverKey(id) {
@@ -62,7 +69,7 @@ export function createInventory(ctx) {
       const slot = pack.find(weapon);
       if (owned === false) {
         if (slot) slots[slot] = null;
-      } else if (!slot && pack.free()) slots[pack.free()] = { kind: 'weapon', id: weapon };
+      } else if (!slot) pack.add({ kind: 'weapon', id: weapon });
     }),
   ];
 
@@ -71,10 +78,18 @@ export function createInventory(ctx) {
   function canTake(item) {
     if (!available(item)) return false;
     if (item.kind === 'bandage') return bandages() + (item.drop?.count ?? 1) <= CAPACITY;
-    if (item.drop) return !!pack.free() || (!slots[item.drop.kind] && item.drop.kind !== 'ammo' && item.drop.kind !== 'weapon');
-    if (item.kind === 'gear') return !!pack.free() || !slots.primary || !slots.secondary;
+    if (item.drop) return pack.fits(item.drop) || !!vacantFor(item.drop);
+    if (item.kind === 'gear') return pack.checkEquip(item.gear).ok;
     const { reserve, def } = weapons.current;
-    return reserve < def.reserveMax || !!pack.free();
+    return reserve < def.reserveMax || pack.free > 0;
+  }
+  const vacantFor = item => (item.kind === 'weapon' ? hands : [item.kind]).find(s => slots[s] === null);
+  function blockedLabel(item) {
+    if (item.kind === 'bandage') return 'Bandages full';
+    if (item.drop) return item.name + ' · Needs ' + slotsText(pack.sizeOf(item.drop)) + ', ' + pack.free + ' free';
+    if (item.kind !== 'gear') return 'Field pack full';
+    const { item: held, need, free } = pack.checkEquip(item.gear);
+    return item.name + ' · Stowing ' + itemName(held) + ' needs ' + slotsText(need) + ', ' + free + ' free';
   }
 
   function take(item) {
@@ -87,13 +102,17 @@ export function createInventory(ctx) {
     } else if (item.drop) {
       const { kind, id } = item.drop;
       if (kind === 'weapon') {
-        if (!weapons.unlock(id)) return;
-      } else slots[kind === 'ammo' ? pack.free() : kind] = item.drop;
+        if (weapons.isOwned(id)) return;
+        // A full pack still leaves room in an empty hand.
+        if (!pack.add({ kind, id })) slots[vacantFor(item.drop)] = { kind, id };
+        weapons.unlock(id);
+      } else if (vacantFor(item.drop)) slots[kind] = item.drop;
+      else pack.add(item.drop);
       toast(item.name + ' recovered');
     } else if (item.kind === 'gear') {
-      if (!weapons.unlock(item.id, { equip: true })) return;
-      // At capacity the last vacant hand can still accept a pickup.
-      if (!pack.find(item.id)) slots[slots.primary ? 'secondary' : 'primary'] = { kind: 'weapon', id: item.id };
+      // Place it before unlocking, so only the gun leaving the hand needs pack space.
+      if (weapons.isOwned(item.id) || !pack.equip(item.gear)) return;
+      weapons.unlock(item.id, { equip: true });
       for (const other of pickups) if (other.id === item.id) other.taken = true;
       toast(item.name + ' equipped');
     } else {
@@ -103,7 +122,7 @@ export function createInventory(ctx) {
       else {
         const family = ammoType(w);
         const type = family === 'shotgun' ? 'shotgun' : ['pistol', 'arc', 'fn502'].includes(family) ? 'pistol' : 'rifle';
-        slots[pack.free()] = { kind: 'ammo', id: 'ammo-' + type, name: w.name + ' ammo', family, count: w.def.magSize };
+        pack.add({ kind: 'ammo', id: 'ammo-' + type, name: w.name + ' ammo', family, count: w.def.magSize });
         toast('Spare ammo · I to use');
       }
     }
@@ -129,7 +148,7 @@ export function createInventory(ctx) {
     mesh.rotation.y = angle;
     mesh.visible = false;
     scene.add(mesh);
-    const item = { kind, name, stop, drop, id: gear?.id, mesh, position: mesh.position, taken: false };
+    const item = { kind, name, stop, drop, gear, id: gear?.id, mesh, position: mesh.position, taken: false };
     item.marker = {
       key: nextPickup++, pos: mesh.position.clone(), label: name,
       color: COLORS[kind], glyph: kind === 'gear' ? '◆' : kind === 'bandage' ? '+' : '•',
@@ -138,7 +157,7 @@ export function createInventory(ctx) {
     item.off = game.interact.add({
       id: 'pickup-' + item.marker.key, position: item.position, range: 2.35,
       visible: () => available(item) && Math.abs(item.position.y - player.position.y) < 1.6,
-      label: () => item.taken ? null : !canTake(item) ? (kind === 'bandage' ? 'Bandages full' : 'Field pack full')
+      label: () => item.taken ? null : !canTake(item) ? blockedLabel(item)
         : drop ? 'Recover ' + name
         : gear ? 'Equip ' + name : kind === 'bandage' ? 'Take bandage' : 'Ammo · ' + weapons.current.name,
       enabled: () => canTake(item), onUse: () => take(item),
@@ -215,11 +234,11 @@ export function createInventory(ctx) {
     toast(item.name + ' dropped · E to recover');
   }
 
-  function move(from, to) {
-    if (!open || !slots[from] || from === to) return;
+  function move(from, to, grab) {
+    if (!open || !slots[from] || (from === to && !packCells.includes(to))) return;
     const item = slots[from];
     if (to === 'drop') dropItem(from);
-    else if (!pack.swap(from, to)) return toast('Incompatible slot or last equipped weapon');
+    else if (!pack.swap(from, to, grab)) return toast(refusal(pack.check(from, to, grab)));
     else if (hands.includes(to)) weapons.switchTo(item.id);
     else if (hands.includes(from)) weapons.switchTo(slots[from]?.id ?? slots.primary?.id ?? slots.secondary.id);
     if (!slots.flashlight) player.flashlight.set(false);
@@ -240,12 +259,12 @@ export function createInventory(ctx) {
     }
     if (packCells.includes(slot)) {
       if (item.kind === 'weapon') {
-        pack.equip(weapons.list.find(w => w.id === item.id));
+        const w = weapons.list.find(w => w.id === item.id);
+        if (!pack.equip(w)) return toast(refusal(pack.checkEquip(w)));
         weapons.switchTo(item.id);
       } else move(slot, item.kind);
     } else if (hands.includes(slot) && !use) weapons.switchTo(item.id);
-    else if (pack.free()) move(slot, pack.free());
-    else toast('Field pack full');
+    else move(slot, 'pack');
   }
 
   function close() {

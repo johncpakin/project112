@@ -115,6 +115,7 @@ All approved references live in the repo under `docs/brand-kit/`:
        - `quickSlots`: `bandage` (`[H]`, stackable up to 5, `+35 HP`), `grenade` (`[G]`, ready for frag pickup/throw), `flashlight` (`[F]`, synced with `player.flashlight`), `flare` (`[Q]`, ready for tactical accessory)
      - **Minimal Field Pack (`12` slots, 3×4 grid):**
        - Holds spare unlocked weapons not currently in Primary/Secondary, spare ammo boxes, extra bandages, flares, grenades, and future expedition items.
+       - Guns span cells as one tile: pistols 1, compact guns 2, rifles, shotguns and the sniper 3. Supplies take 1.
        - Supports **drag-and-drop** (HTML5 / Pointer Events) between Field Pack cells and Primary / Secondary / Quick Slots, plus **left-click equip**, **right-click use/move**, and drop!
      - **End-Boss Keyring (`7` fixed route slots, `A`–`G`):**
        - Each route (`A` Survivor, `B` Generator, `C` Checkpoint Echo, `D` Lakeside, `E` Bridge Camp, `F` Hunting Lodge, `G` Watchtower) has a keyring entry `{ route, campId, label, recovered: false }`.

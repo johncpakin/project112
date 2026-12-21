@@ -23,7 +23,7 @@ function renderKeys(plate, keys) {
     <div class="key-bed">${sorted.slice(2).map(key).join('')}</div>`;
 }
 
-export function createInventoryHud(ctx, { pack, move, activate, close }) {
+export function createInventoryHud(ctx, { pack, move, activate, close, refusal }) {
   const root = document.createElement('div');
   root.className = 'pack';
   root.hidden = true;
@@ -37,7 +37,7 @@ export function createInventoryHud(ctx, { pack, move, activate, close }) {
           ${[...hands, 'rig'].map(tray).join('')}
           <div class="quick-slots">${Object.keys(quickSlots).map(tray).join('')}</div>
         </div></section>
-        <section><h2>Field Pack <span class="pack-total"></span></h2><div class="pack-grid">${packCells.map(tray).join('')}</div></section>
+        <section><h2>Field Pack <span class="pack-total"></span></h2><div class="pack-grid">${packCells.map(tray).join('')}<div class="pack-ghost" hidden></div></div></section>
         <section><h2>Keyring <span class="key-total"></span></h2><div class="key-plate"></div></section>
       </div>
       <output aria-live="polite"></output>
@@ -53,7 +53,21 @@ export function createInventoryHud(ctx, { pack, move, activate, close }) {
   const marks = createWaypointSet(get('.pack-markers'), ctx.camera, { appearRate: 12 });
   const trays = panel.querySelectorAll('.tray');
   const output = get('output');
-  let lastCount = -1, signature = '', timer, dragging, target;
+  const grid = get('.pack-grid'), ghost = get('.pack-ghost');
+  const COLUMNS = 3, ROWS = packCells.length / COLUMNS;
+  // Pin a tray or the drag preview over one or more cells.
+  function place(el, cells) {
+    const first = +cells[0], last = +cells.at(-1);
+    const area = [Math.floor(first / COLUMNS) + 1, first % COLUMNS + 1, Math.floor(last / COLUMNS) + 2, last % COLUMNS + 2].join(' / ');
+    if (el.style.gridArea !== area) el.style.gridArea = area;
+  }
+  // A gun covers several cells, so read the exact one from the pointer position.
+  function cellAt(e) {
+    const r = grid.getBoundingClientRect();
+    const x = Math.floor((e.clientX - r.left) / r.width * COLUMNS), y = Math.floor((e.clientY - r.top) / r.height * ROWS);
+    return x < 0 || y < 0 || x >= COLUMNS || y >= ROWS ? null : String(y * COLUMNS + x);
+  }
+  let lastCount = -1, signature = '', timer, dragging, target, grab = 0, hover = null;
   function notify(text) {
     output.textContent = text;
     clearTimeout(timer);
@@ -63,45 +77,78 @@ export function createInventoryHud(ctx, { pack, move, activate, close }) {
     const { slots, keys } = pack;
     const list = ctx.weapons.list;
     const current = ctx.weapons.current.id;
-    const next = JSON.stringify([slots, keys, current, ctx.player.flashlight.on, list.map(w => [w.clip, w.reserve])]);
+    const next = JSON.stringify([slots, packCells.filter(pack.isUpright), keys, current, ctx.player.flashlight.on, list.map(w => [w.clip, w.reserve])]);
     if (next === signature) return;
     signature = next;
+    const covered = new Set(packCells.flatMap(s => pack.cellsOf(s).slice(1)));
     for (const button of trays) {
       const slot = button.dataset.slot, item = slots[slot];
       const w = item?.kind === 'weapon' && list.find(w => w.id === item.id);
       const label = w?.name ?? item?.name;
+      const size = item ? pack.sizeOf(item) : 1;
+      const wide = packCells.includes(slot) && size > 1;
+      if (packCells.includes(slot)) {
+        button.hidden = covered.has(slot);
+        place(button, item ? pack.cellsOf(slot) : [slot]);
+        button.classList.toggle('wide', wide);
+        button.classList.toggle('long', size > 2);
+        button.classList.toggle('upright', pack.isUpright(slot));
+      }
       const [caption, img, amount, name] = button.children;
       const src = w ? weaponArt(w.def) : item ? art(item.id) : quickSlots[slot] ? art(slot) : null;
       if (src && img.getAttribute('src') !== src) img.src = src;
       img.hidden = !src;
       button.draggable = !!item;
-      button.title = label ? label + (item.kind === 'bandage' ? ' · +' + HEAL + ' HP' : '') : 'Empty';
+      button.title = label ? label + (item.kind === 'bandage' ? ' · +' + HEAL + ' HP' : '') + (size > 1 ? ' · ' + size + ' slots' : '') : 'Empty';
       button.setAttribute('aria-label', (labels[slot] ?? 'Pack ' + (+slot + 1)) + ' · ' + button.title);
       button.classList.toggle('vacant', !item);
       button.classList.toggle('selected', current === item?.id);
-      name.textContent = caption.textContent && !quickSlots[slot] ? label ?? '' : '';
+      name.textContent = wide || (caption.textContent && !quickSlots[slot]) ? label ?? '' : '';
       amount.textContent = w ? w.clip + '/' + w.reserve : item?.count ? '×' + item.count
         : item?.kind === 'flashlight' && ctx.player.flashlight.on ? 'On' : '';
     }
-    get('.pack-total').textContent = '[ ' + packCells.filter(s => slots[s]).length + ' / 12 ]';
+    get('.pack-total').textContent = '[ ' + pack.used + ' / ' + packCells.length + ' ]';
     get('.key-total').textContent = '[ ' + keys.filter(k => k.recovered).length + ' / 7 ]';
     renderKeys(get('.key-plate'), keys);
   }
 
-  function highlight(el) {
-    if (el === target) return;
-    target?.classList.remove('target');
-    target = el;
-    target?.classList.add('target');
+  // Show where the held item would land, or why it can't.
+  function preview(to, el) {
+    if (to === hover) return;
+    hover = to;
+    target?.classList.remove('target', 'invalid');
+    target = null;
+    ghost.hidden = true;
+    output.textContent = '';
+    clearTimeout(timer);
+    if (to === null) return;
+    const from = dragging.dataset.slot;
+    const result = to === 'drop' || (to === from && !packCells.includes(to)) ? { ok: true } : pack.check(from, to, grab);
+    if (packCells.includes(to)) {
+      place(ghost, result.cells.length ? result.cells : [to]);
+      ghost.classList.toggle('invalid', !result.ok);
+      ghost.hidden = false;
+    } else {
+      target = el;
+      target.classList.add('target');
+      target.classList.toggle('invalid', !result.ok);
+    }
+    if (!result.ok) output.textContent = refusal(result);
+  }
+  function slotAt(e) {
+    const el = e.target.closest('[data-slot]');
+    return e.target.closest('.pack-grid') ? [cellAt(e)] : [el?.dataset.slot ?? null, el];
   }
   function endDrag() {
+    preview(null);
     dragging?.classList.remove('dragging');
     dragging = null;
-    highlight(null);
   }
   panel.addEventListener('dragstart', e => {
     dragging = e.target.closest('.tray');
     if (!dragging) return e.preventDefault();
+    const cells = pack.cellsOf(dragging.dataset.slot);
+    grab = Math.max(0, cells.indexOf(cellAt(e)));
     e.dataTransfer.setData('text/plain', dragging.dataset.slot);
     e.dataTransfer.effectAllowed = 'move';
     requestAnimationFrame(() => dragging?.classList.add('dragging'));
@@ -109,13 +156,13 @@ export function createInventoryHud(ctx, { pack, move, activate, close }) {
   panel.addEventListener('dragover', e => {
     if (!dragging) return;
     e.preventDefault();
-    highlight(e.target.closest('[data-slot]'));
+    preview(...slotAt(e));
   });
   panel.addEventListener('drop', e => {
     e.preventDefault();
-    const to = e.target.closest('[data-slot]');
-    if (dragging && to) move(dragging.dataset.slot, to.dataset.slot);
-    endDrag();
+    const from = dragging?.dataset.slot, [to] = slotAt(e);
+    endDrag(); // clears the preview text, so a refusal from the move stays up
+    if (from && to !== null) move(from, to, grab);
     render();
   });
   panel.addEventListener('dragend', endDrag);
