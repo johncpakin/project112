@@ -51,6 +51,7 @@ const slides = { pistol: 0.034, ember: 0.03, garand: 0.052, pump: 0.071 };
 const gate = new V(0, 0.036, -0.1), hinge = new V(0, 0.043, -0.115);
 // Off-screen places, in camera space.
 const pouch = { pistol: [-0.13, -0.42, -0.3], ember: [-0.13, -0.42, -0.3], p90: [-0.24, -0.5, -0.36], default: [-0.17, -0.47, -0.36] };
+const shows = { pistol: [-0.05, -0.23, -0.4], ember: [-0.05, -0.23, -0.4], default: [-0.1, -0.22, -0.46] };
 const elbow = { L: new V(-0.36, -0.56, 0.02), R: new V(0.34, -0.5, 0.06) };
 
 // ---- tracks --------------------------------------------------------------------
@@ -131,6 +132,12 @@ export function reloadRig(id, model, pose, actor, anchor) {
       // Hanging from the fist, nose tipped in toward the gun.
       outQ.copy(q).multiply(new Q().setFromEuler(e.set(shells ? 0.5 : id === 'p90' ? 0.4 : 0.3, 0.35, shells ? 0 : -0.3, 'YXZ')));
       if (!shells && !sidearm && id !== 'garand') outQ.slerp(seatQ, 0.35);
+      return;
+    }
+    if (name === 'show') {
+      // Held up beside the well for a look, rounds toward the gun.
+      outP.set(...(shows[id] ?? shows.default)).applyMatrix4(camera);
+      outQ.setFromRotationMatrix(camera).multiply(q.setFromEuler(e.set(0.35, 0.5, -0.3, 'YXZ'))).slerp(seatQ, 0.45);
       return;
     }
     if (id === 'double') {
@@ -387,12 +394,29 @@ export function reloadRig(id, model, pose, actor, anchor) {
     gun: [[0, [0, 0, 0], [0, 0, 0]], [0.45, [-0.03, 0.015, -0.03], [0.04, 0.12, 0.1]], [0.95, [-0.03, 0.015, -0.03], [0.04, 0.12, 0.08]], [1.25, [0, 0, 0], [0, 0, 0]]] };
 
   /** Point both forearms at their elbows, from the final pose of the gun. */
-  const target = new V();
+  const target = new V(), drift = new V(), toEye = new M(), home = { L: new V(), R: new V() };
+  function homes() {
+    // Both wrists in the player's frame while the gun is at rest.
+    if (!actor.base) pose.parent.updateMatrix();
+    const base = actor.base ?? pose.parent.matrix;
+    home.L.copy(anchor.left).applyMatrix4(base);
+    home.R.copy(anchor.right).applyMatrix4(base);
+  }
   function arms() {
+    homes();
     pose.updateMatrix();
     if (!actor.base) pose.parent.updateMatrix();
     camera.multiplyMatrices(actor.base ?? pose.parent.matrix, pose.matrix).invert();
-    for (const side of ['L', 'R']) actor.flex.arm(side, target.copy(elbow[side]).applyMatrix4(camera), 1);
+    toEye.copy(camera).invert();
+    for (const side of ['L', 'R']) {
+      const node = side === 'L' ? actor.left : actor.right;
+      // The whole arm shifts over with the hand, elbow included.
+      drift.copy(node.position).applyMatrix4(toEye).sub(home[side]);
+      target.copy(elbow[side]);
+      target.x += 0.55 * drift.x - (side === 'L' ? 0.5 : 0) * Math.max(0, drift.z);
+      target.y += 0.3 * drift.y;
+      actor.flex.arm(side, target.applyMatrix4(camera), 1);
+    }
   }
 
   /** Ease out of a pose that was cut off, instead of snapping. */

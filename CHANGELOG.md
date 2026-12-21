@@ -189,3 +189,21 @@ This log starts with the December 13, 2026 playtests. New patches go at the **bo
 - **Checks** Production build, weapon and tool tests passed. Six guns were held and reloaded in headless Chrome without console errors.
 - **Limits** The arm model still has a bulky sleeve and a short wrist. A rebuilt model is in progress. The co-op regression was not rerun for this change.
 - **Codex** Review `system-blackwood-armory`, `weapon-shared-pistol` and `weapon-shared-ember`.
+
+## 2026-12-21 · Reload poses matched to real footage
+
+- **Changed** Rifles, SMGs, sidearms and the Auto now come up steep with the left side toward you while you reload, as they do in real first-person footage. They used to stay almost flat.
+- **Changed** The elbow follows the hand, so the whole arm shifts across instead of the wrist doing the turning. Fresh rifle, MP5, Watchtower and Auto magazines are [held up in view](docs/screenshots/reload-auto.jpg) before they go in. The AK rolls to show its handle for the rack. [Watch all twelve](docs/screenshots/reloads.mp4).
+- **Files** [Takes](src/weapons/defs/reloads.js), [playback](src/weapons/viewmodel/reload.js)
+- **Checks** Production build and 58 weapon and tool tests passed. All twelve guns reloaded in headless Chrome with the right ammo and no console errors.
+- **Limits** Footage was studied for pose and timing only. None of it is stored here. The Garand, Double Barrel, Pump and P90 keep their earlier gun angles. The rebuilt arm model is still in progress.
+- **Codex** Review `system-blackwood-armory` and the `weapon-shared` entries.
+
+## 2026-12-21 · Guns take up different amounts of pack space
+
+- **Changed** The Trail Pistol and Ember take 1 pack slot, the Uzi, MP5 and P90 take 2, and rifles, shotguns and the Watchtower take 3. Supplies take 1. The pack still has [12 slots](docs/screenshots/pack-mixed.jpg).
+- **Added** A gun is one continuous tile. Dragging shows its [footprint](docs/screenshots/pack-drag.jpg), and a refused move [says why](docs/screenshots/pack-no-room.jpg). The pack rearranges itself when there is enough free space in total.
+- **Files** [Pack rules](src/game/fieldPack.js), [inventory](src/game/inventory.js), [pack screen](src/ui/inventoryHud.js), [tests](tools/fieldPack.test.mjs)
+- **Checks** Pack tests cover every full mix of sizes and 2,400 random moves. The production build and two-client regression passed on the pack branch.
+- **Limits** Browser checks used scripted input. The `?arsenal=full` mode still uses one slot per gun. Real mouse feel needs a playtest.
+- **Codex** Review `system-blackwood-armory`, `system-multiplayer` and the field pack topic.
