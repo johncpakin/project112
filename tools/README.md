@@ -155,3 +155,17 @@ weights go to the parent; `+Leaf` adds a leaf bone at the top of the vertices we
 Special characters (not regular skins; files in `public/models/characters/`, index `characters.json`):
 `tools/char_hooded.py` (hooded apparition) and `tools/char_soldier.py` (soldier mutation encounter) — their
 re-run commands are in docs/CHARACTERS.md.
+
+## Shooting range props
+
+`tools/range/build_range.py` models every range prop, paints wear and contact shade into vertex colours,
+makes its own tiling textures and writes `public/models/range/range.glb`. Positions and the target outline
+come from `src/range/layout.json`, which the game also reads. It takes a few seconds and stops if the
+range passes 60,000 triangles.
+
+```sh
+$B -b --factory-startup --python-exit-code 1 -P tools/range/build_range.py -- --proof /tmp/range
+node --test tools/range/range.test.mjs
+```
+
+`--proof` renders eight close and wide checks. Add `--draft` to skip the export.

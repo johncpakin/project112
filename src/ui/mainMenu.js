@@ -167,6 +167,8 @@ export function createMainMenu(ctx) {
   let hasStartedRun = false;
   let inSquad = false;
   let enteringForest = false;
+  let enteringRange = false;
+  let rangeLoading = false;
   let activeIndex = 0;
   let activeDrawer = null; // null | 'multiplayer' | 'codex' | 'settings'
   let menuZombies = [];
@@ -389,6 +391,14 @@ export function createMainMenu(ctx) {
   // ---- Menu items builder ----
   function getMenuItems() {
     if (mode === 'pause') {
+      if (ctx.range?.active) {
+        return [
+          { id: 'resume', label: enteringRange ? 'Enter Range' : 'Resume Shooting', action: () => resumeGameplay() },
+          { id: 'reset', label: 'Reset Range', action: () => { ctx.range.reset(); resumeGameplay(); } },
+          { id: 'settings', label: 'Settings', action: () => openDrawer('settings') },
+          { id: 'title', label: 'Return to Title', action: () => returnToTitle() },
+        ];
+      }
       if (inSquad) {
         return [
           { id: 'resume', label: enteringForest ? 'Enter Forest' : 'Resume Run', action: () => player.requestLock() },
@@ -406,6 +416,7 @@ export function createMainMenu(ctx) {
     return [
       { id: 'single', label: 'Single Player', action: () => startSinglePlayer() },
       { id: 'multi', label: 'Multiplayer', action: () => openDrawer('multiplayer') },
+      { id: 'range', label: 'Shooting Range', action: () => startRange() },
       { id: 'codex', label: 'Codex', action: () => openDrawer('codex') },
       { id: 'settings', label: 'Settings', action: () => openDrawer('settings') },
       { id: 'quit', label: 'Quit', action: () => replayIntroStandby() },
@@ -434,7 +445,7 @@ export function createMainMenu(ctx) {
       return { btn, item };
     });
     pauseTag.classList.toggle('is-visible', mode === 'pause');
-    pauseTag.textContent = inSquad ? 'SQUAD LIVE // GAME CONTINUES' : 'PAUSED // BLACKWOOD SECTOR';
+    pauseTag.textContent = ctx.range?.active ? 'PAUSED // SHOOTING RANGE' : inSquad ? 'SQUAD LIVE // GAME CONTINUES' : 'PAUSED // BLACKWOOD SECTOR';
   }
 
   function setActiveIndex(idx) {
@@ -781,6 +792,31 @@ export function createMainMenu(ctx) {
     setTimeout(() => fadeVeil.classList.remove('is-flash'), 420);
   }
 
+  /** Every gun, no campaign. From the URL there is no click yet, so the pause menu asks for one. */
+  async function startRange({ fromURL = false } = {}) {
+    // At boot this runs in the same tick that ends the warm-up hold, before the hold clears itself.
+    if ((player.startHeld && !fromURL) || rangeLoading) return;
+    rangeLoading = true;
+    closeDrawer();
+    fadeVeil.classList.add('is-flash');
+    try {
+      await ctx.range.prepare();
+      exitTitleScene();
+      ctx.game.restart();
+      ctx.range.enter();
+      hasStartedRun = true;
+      if (fromURL) {
+        enteringRange = true;
+        showPauseMenu();
+      } else resumeGameplay();
+    } catch (e) {
+      console.error('[menu] range failed to load', e);
+    } finally {
+      rangeLoading = false;
+      setTimeout(() => fadeVeil.classList.remove('is-flash'), 420);
+    }
+  }
+
   function resumeGameplay() {
     if (player.startHeld) return;
     closeDrawer();
@@ -803,6 +839,8 @@ export function createMainMenu(ctx) {
 
   function returnToTitle() {
     closeDrawer();
+    ctx.range?.exit();
+    enteringRange = false;
     ctx.game?.restart?.();
     hasStartedRun = false;
     enterTitleScene();
@@ -846,6 +884,7 @@ export function createMainMenu(ctx) {
       inSquad = true;
       enteringForest = true;
       closeDrawer();
+      ctx.range.exit();
       exitTitleScene();
       ctx.game.restart();
       ctx.multiplayer.begin();
@@ -874,7 +913,7 @@ export function createMainMenu(ctx) {
         overlay.classList.remove('hidden');
         return;
       }
-      enteringForest = false;
+      enteringForest = enteringRange = false;
       mode = 'game';
       overlay.dataset.mode = 'game';
       overlay.classList.add('hidden');
@@ -953,6 +992,8 @@ export function createMainMenu(ctx) {
     readyP.then(() => {
       if (mode !== 'boot') return;
       enterTitleScene();
+      if (params.get('range') === '1') startRange({ fromURL: true });
+      else setTimeout(() => ctx.range.prepare().catch(() => {}), 1500); // ready before the click
     });
   }
 
@@ -991,6 +1032,7 @@ export function createMainMenu(ctx) {
     pause: showPauseMenu,
     enterTitle: enterTitleScene,
     startSinglePlayer,
+    startRange,
     openDrawer,
     closeDrawer,
     update,

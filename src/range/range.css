@@ -1,0 +1,34 @@
+/* Shooting range overlay (src/range/hud.js). Campaign panels have nothing to say here. */
+#hud.is-range :is(.hud-objective, .hud-lives, .hud-wp, .pack-quick, .trail-map, .wpn__slot, .hud-squad) { display: none; }
+#hud.is-range .wpn__reserve { font-size: 0; }
+#hud.is-range .wpn__reserve::after { content: '∞'; font-size: clamp(22px, 3vh, 34px); }
+
+.range { position: absolute; inset: 0; pointer-events: none; font: 500 clamp(11px, 1.45vh, 15px)/1 var(--mono);
+  color: var(--silver); text-shadow: 0 1px 4px #000; }
+body.cm-menu-open .range { display: none; }
+.range__top { position: absolute; left: 50%; top: calc(var(--inset) * .6); transform: translateX(-50%); text-align: center; }
+.range__title { display: flex; justify-content: center; align-items: baseline; gap: .8em; }
+.range__name { font: 700 clamp(20px, 3vh, 32px)/1.1 var(--p112-font-editorial); }
+.range__count { font-size: 1.2em; color: var(--amber); font-variant-numeric: tabular-nums; }
+.range__strip { display: flex; gap: 3px; margin-top: 9px; padding: 4px; background: #0b0f13a8; border-radius: 4px; }
+.range__gun { position: relative; width: clamp(44px, 5vw, 78px); height: clamp(38px, 5.6vh, 58px); opacity: .62; border-radius: 3px; }
+.range__gun img { width: 100%; height: 100%; object-fit: contain; padding: 2px 4px 13px; }
+.range__gun kbd { position: absolute; left: 0; right: 0; bottom: 2px; font: inherit; font-size: 10px; }
+.range__gun.is-active { opacity: 1; background: #d39a3730; box-shadow: inset 0 -2px var(--amber); }
+
+.range__help { position: absolute; left: var(--inset); top: 50%; transform: translateY(-50%); padding: 12px 14px;
+  background: #0b0f13a8; border-radius: 4px; }
+.range__help.is-hidden { display: none; }
+.range__row { display: grid; grid-template-columns: 6.6em 10.5em 4em; align-items: center; min-height: 1.9em; }
+.range__row kbd { font: inherit; color: var(--amber); white-space: pre; }
+.range__row em { font-style: normal; text-align: right; color: #f3f6f9; }
+
+.range__hit { position: absolute; left: 50%; top: calc(50% - 15vh); transform: translateX(-50%); font-size: 1.15em;
+  padding: 6px 10px; background: #0b0f13a8; border-radius: 3px;
+  white-space: nowrap; opacity: 0; transition: opacity .2s; }
+.range__hit.is-on { opacity: 1; }
+.range__hit.is-head { color: #ffb347; }
+.range__hit.is-kill { color: #ff8a7d; }
+.range__pop { position: absolute; left: 0; top: 0; font: 700 1.3em/1 var(--mono); opacity: 0; will-change: transform; }
+.range__pop.is-head { color: #ffb347; }
+.range__pop.is-kill { color: #ff655c; }

@@ -17,6 +17,7 @@ import { createTuning } from './ui/tuning.js';
 import { createPerfMonitor } from './ui/perfMonitor.js';
 import { createSession } from './net/session.js';
 import { createMultiplayer } from './net/multiplayer.js';
+import { createRange } from './range/index.js';
 import { createMainMenu } from './ui/mainMenu.js';
 import { createPacer } from './core/pacer.js';
 import { createZombieVoices } from './audio/zombieVoices.js';
@@ -38,7 +39,7 @@ scene.add(camera); // camera is in the scene so view-model children (weapons, fl
 const ctx = { renderer, scene, camera, canvas, overlay, overlayMsg, hud: document.getElementById('hud') };
 const systems = []; // anything with update(dt, elapsed)
 let warmed = false;
-const systemNames = ['world', 'player', 'zombies', 'weapons', 'game flow', 'ammo boxes', 'weapon panel', 'zombie voices', 'main menu', 'multiplayer', 'inventory', 'trail map', 'waystations'];
+const systemNames = ['world', 'player', 'zombies', 'weapons', 'game flow', 'ammo boxes', 'weapon panel', 'zombie voices', 'main menu', 'multiplayer', 'inventory', 'trail map', 'waystations', 'range'];
 
 async function boot() {
   ctx.world = await createWorld(ctx);
@@ -59,10 +60,11 @@ async function boot() {
   ctx.session = createSession();
   ctx.multiplayer = createMultiplayer(ctx);
   ctx.trailMap = createTrailMap(ctx);
+  ctx.range = createRange(ctx); // shooting range (menu entry or ?range=1)
   ctx.mainMenu = createMainMenu(ctx); // live 3D Canopy & Monolith watchtower title + pause menu
   renderer.info.autoReset = false; // the perf monitor resets it once per frame so all passes are counted
   ctx.perf = createPerfMonitor(ctx); // performance monitor (top-left, F2)
-  systems.push(ctx.world, ctx.player, ctx.zombies, ctx.weapons, ctx.game, ctx.ammoBoxes, ctx.weaponHud, ctx.zombieVoices, ctx.mainMenu, ctx.multiplayer, ctx.inventory, ctx.trailMap, ctx.waystations); // order matters: weapons read the final camera, game runs last
+  systems.push(ctx.world, ctx.player, ctx.zombies, ctx.weapons, ctx.game, ctx.ammoBoxes, ctx.weaponHud, ctx.zombieVoices, ctx.mainMenu, ctx.multiplayer, ctx.inventory, ctx.trailMap, ctx.waystations, ctx.range); // order matters: weapons read the final camera, game runs last
 
   overlayMsg.textContent = 'Entering the timberline…';
   // Dev aid: ?demo=zombies puts a few zombies in front of the spawn point (used for headless screenshots).
@@ -97,12 +99,14 @@ function frame(now) {
     !overlay.classList.contains('hidden') && !document.body.classList.contains('tune-open');
   if (!pacer.shouldRender(now, idle)) return;
   if (renderScale !== pacer.renderScale) applyRenderScale();
+  timer.setTimescale(ctx.range.timeScale);
   timer.update(now);
   const dt = Math.min(timer.getDelta(), 0.05);
   const t = timer.getElapsed();
   const perf = ctx.perf;
   perf.begin(now);
   for (let i = 0; i < systems.length; i++) {
+    if (ctx.range.suspends(systems[i])) continue; // no campaign flow while practising
     const t0 = performance.now();
     systems[i].update?.(dt, t);
     perf.mark(systemNames[i] ?? 'system ' + i, performance.now() - t0);

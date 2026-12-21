@@ -396,7 +396,7 @@ export function createEffects(ctx, S) {
       const k = 6;
       sparks.spawn(px, py, pz, 0, 0, 0, { life: 0.12, size: 0.35, grow: 1.8, alpha: 1, r: sc[0] * k, g: sc[1] * k, b: sc[2] * k });
     }
-    decal(point, normal);
+    if (!opts.noDecal) decal(point, normal);
   }
 
   function decal(point, normal) {

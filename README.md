@@ -40,6 +40,10 @@ Open the local address printed in the terminal, usually [localhost:5173](http://
 
 Start with the Trail Pistol in slot 2. Hold **E** at a route’s first radio, then tap **E** to take your personal weapon case. Drag guns into either slot in **I**. The [co-op guide](docs/MULTIPLAYER.md#playing-the-seven-routes) lists the weapons along each route.
 
+## Shooting range
+
+Pick **Shooting Range** on the title screen, or open `/?range=1`. You carry all twelve guns with unlimited reserve ammo. Scroll or press 1-9, 0, - and = to change guns. Press B for inspection or night light, V for quarter speed, Z for five zombies, X to clear them, G to turn protection off and H to hide the controls. Pause and choose **Return to Title** to leave.
+
 ## Build the game
 
 Run `npm run build` to create the browser game in `dist/`. The developer Codex and Creature Lab stay in the workspace. The in-game field guide stays in the menu. For co-op, the lobby server runs separately. Use `npm run preview` to test the built game with the lobby on your local network.

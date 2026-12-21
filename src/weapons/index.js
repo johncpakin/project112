@@ -831,7 +831,8 @@ export async function createWeapons(ctx) {
         } catch (e) { console.warn('[weapons] takeDamage failed', e); }
       }
       const killed = !wasDead && !!(z?.isDead || (z && z.health <= 0));
-      effects.blood(g.first.point, g.first.dir, { headshot: head, kill: killed, scale: n > 1 ? Math.min(1.6, 0.8 + g.n * 0.12) : 1 });
+      if (z?.hitFx) z.hitFx(d, acc.filter(h => h.z === z)); // steel range targets
+      else effects.blood(g.first.point, g.first.dir, { headshot: head, kill: killed, scale: n > 1 ? Math.min(1.6, 0.8 + g.n * 0.12) : 1 });
       const kind = killed ? 'kill' : head ? 'head' : 'hit';
       if (!marker || rank[kind] > rank[marker]) marker = kind;
       const hit = { type: 'zombie', zombie: z, point: g.first.point.clone(), part: head ? 'head' : g.first.part, damage: dealt, killed, distance: g.first.distance, pellets: g.n };
