@@ -188,14 +188,14 @@ const ember = {
     duration: 1.75, ammoAt: 1.3, events: [[0.34, 'magOut'], [1.3, 'magIn']],
     gun: ends(1.75, [0.28, ...emberHold], [1.32, ...emberHold]),
     ammo: emberAmmo, kicks: emberKicks,
-    left: [[0, 'support', 0.03], [0.3, 'pat', 0.36], [0.5, 'mag', 1.14], [1.25, 'pat', 1.36], [1.68, 'support']],
+    left: [[0, 'support', 0.03], [0.3, 'pat', 0.36], [0.5, 'mag', 1.09], [1.27, 'pat', 1.36], [1.68, 'support']],
   },
   empty: {
     duration: 2.2, ammoAt: 1.3, events: [[0.34, 'magOut'], [1.3, 'magIn'], [1.78, 'slide']],
     gun: ends(2.2, [0.28, ...emberHold], [1.32, ...emberHold], [1.62, [-0.06, 0.05, -0.06], [0.08, 0.36, 0.02]], [1.82, [-0.06, 0.05, -0.06], [0.07, 0.35, 0.02]]),
     ammo: emberAmmo,
     kicks: [...emberKicks, [1.66, [0, 0, 0.01], [0.04, 0, 0]], [1.78, [0, 0, -0.012], [-0.07, 0, 0]]],
-    left: [[0, 'support', 0.03], [0.3, 'pat', 0.36], [0.5, 'mag', 1.14], [1.25, 'pat', 1.35], [1.62, 'rack', 1.77], [2.13, 'support']],
+    left: [[0, 'support', 0.03], [0.3, 'pat', 0.36], [0.5, 'mag', 1.09], [1.27, 'pat', 1.35], [1.62, 'rack', 1.77], [2.13, 'support']],
     slide: [[1.64, 0], [1.74, 1], [1.765, 1], [1.795, 0]],
   },
 };
@@ -286,6 +286,9 @@ const double = { type: 'shell', full: doubleTake(false), single: doubleTake(true
 export const RELOADS = Object.fromEntries(
   Object.entries({ ak, m4a1, mp5, uzi, p90, sniper, pistol, ember, garand, auto, pump, double }).map(([id, r]) => {
     for (const k of ['tactical', 'empty']) if (r[k]) r[k].clip = id;
+    // Names the solved hand path of each take (viewmodel/paths.js).
+    for (const k of ['empty', 'tactical', 'full', 'single']) if (r[k]) r[k].key = k;
+    for (const o of r.one ?? []) { o.key = 'one'; o.last.key = 'last'; }
     return [id, { type: 'mag', ...r }];
   }),
 );

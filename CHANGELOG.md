@@ -238,3 +238,13 @@ This log starts with the December 13, 2026 playtests. New patches go at the **bo
 - **Checks** The merged build and 118 Node tests passed. Every boss arrived, reached its target, came back after a death and was killed, in simulation and in headless Chrome. The extended two-client regression passed.
 - **Limits** Browser runs used scripted damage. Balance needs a playtest, and boss health does not scale with squad size.
 - **Codex** Review `camp-generator`, `camp-watchtower`, `camp-hunting-lodge`, `camp-bridge`, `camp-lakeside`, `voice-shambler`, `voice-boss`, `system-multiplayer` and add a camp bosses topic.
+
+## 2026-12-21 · New arms, straight wrists and hands that go around the gun
+
+- **Changed** Rebuilt both first-person arms with a scripted Blender model. They have a real wrist, a tapered forearm, cleaner fingers and a slimmer sleeve. Rolling the hand now twists the whole forearm instead of kinking at the cuff.
+- **Fixed** Wrists no longer fold during reloads. The [AK](docs/screenshots/reload-ak.jpg) used to ask for a 91° bend and now stays near 35°. Hands line up with the forearm, and the elbow always hangs below the hand.
+- **Fixed** Fingers used to pass up to 33 mm through the gun between grips. Every move now has a solved path around it. Most stay within 5 mm.
+- **Files** [Arm model](tools/blackwood/arms.py), [path solver](tools/blackwood/bake_paths.mjs), [paths](src/weapons/viewmodel/paths.js), [arm control](src/weapons/viewmodel/gloves.js), [holds](tools/blackwood/bake_grasps.mjs), [motion check](tools/blackwood/motion_check.mjs), [rig notes](docs/blackwood/arms.md)
+- **Checks** Production build, 124 Node tests and the two-client regression passed. One earlier co-op run timed out waiting for zombie damage to sync, and two later runs got past that step. All twelve guns [reloaded in headless Chrome](docs/screenshots/reloads.mp4) with the right ammo and no console errors.
+- **Limits** The Double Barrel still bends the wrist to 63° and a fingertip dips up to 15 mm into the breech. The Garand dips up to 10 mm. The optional fingerless gloves use the new holds but were not reviewed again.
+- **Codex** Review `system-blackwood-armory` and the `weapon-shared` entries.

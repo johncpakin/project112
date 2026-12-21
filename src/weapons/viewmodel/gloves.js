@@ -144,26 +144,57 @@ export function gloveControls(scene) {
   // Point the forearm at an elbow instead of keeping the rest angle, so the
   // sleeve always leaves the frame the way an attached arm would. The wrist
   // gives up to `bend` radians and the rest of the turn is refused.
-  const wristAxis = { L: new Vector3(-0.84, -0.09, 0.54), R: new Vector3(0.15, 0, 1) };
+  const wristAxis = { L: new Vector3(-1, -0.05, 0.05), R: new Vector3(0.05, 0.141, 0.989) };
+  const twist = Object.fromEntries(['L', 'R'].map((side) => [side, ['Mid', 'Elbow'].map((k) => scene.getObjectByName('Forearm_' + k + '_' + side))]));
+  const along = new Vector3(), inner = new Vector3(), level = new Vector3(), facing = new Quaternion();
   const outward = new Vector3(), straight = new Vector3(), turnTo = new Quaternion();
-  flex.arm = (side, elbow, weight, bend = 1.05) => {
+  flex.arm = (side, elbow, weight, up = y, bend = 1.1) => {
     if (weight <= 0) return;
     const s = sleeves[side === 'L' ? 0 : 1];
     const { control, joint } = s;
     // Both in the glove's frame. The palm bone is the sleeve's parent.
     dir.copy(elbow).sub(control.position).applyQuaternion(parent.copy(control.quaternion).invert());
-    dir.sub(outward.copy(joint.parent.position)).normalize();
+    dir.sub(outward.copy(joint.position).applyQuaternion(s.palm).add(joint.parent.position)).normalize();
     straight.copy(wristAxis[side]).normalize();
-    const angle = dir.angleTo(straight);
-    s.angle = angle;
-    if (angle > bend) {
+    // The elbow gives way to the hand for part of the turn and the wrist takes
+    // what is left. An arm hangs from the shoulder, so the forearm may only
+    // give way while it still runs downhill to the elbow.
+    level.copy(up).applyQuaternion(parent);
+    const angle = dir.angleTo(straight), hang = Math.max(-0.42, dir.dot(level));
+    if (angle > 1e-4) {
       scratch.setFromUnitVectors(straight, dir);
-      dir.copy(straight).applyQuaternion(turnTo.identity().slerp(scratch, bend / angle));
-    }
+      dir.copy(straight).applyQuaternion(turnTo.identity().slerp(scratch, 0.6));
+      const drop = dir.dot(level);
+      if (drop > hang) {
+        // Keep its heading and lower it until it hangs.
+        dir.addScaledVector(level, -drop).normalize().multiplyScalar(Math.sqrt(1 - hang * hang)).addScaledVector(level, hang);
+      }
+      s.angle = dir.angleTo(straight);
+      if (s.angle > bend) {
+        scratch.setFromUnitVectors(straight, dir);
+        dir.copy(straight).applyQuaternion(turnTo.identity().slerp(scratch, bend / s.angle));
+        s.angle = bend;
+      }
+    } else s.angle = angle;
     dir.applyQuaternion(parent.copy(s.palm).invert());
     const sign = s.out ??= Math.sign(outward.copy(s.axis).applyQuaternion(s.palm).dot(straight)) || 1;
     turnTo.copy(s.bind).premultiply(scratch.setFromUnitVectors(outward.copy(s.axis).multiplyScalar(sign), dir));
     joint.quaternion.slerp(turnTo, weight);
+    // The radius crosses the ulna: the cuff keeps the whole roll of the hand,
+    // the middle of the forearm half of it and the elbow none.
+    if (twist[side][0]) {
+      facing.copy(control.quaternion).multiply(s.palm).multiply(joint.quaternion);
+      along.copy(y).applyQuaternion(facing);
+      inner.copy(x).applyQuaternion(facing);
+      level.copy(up).addScaledVector(along, -up.dot(along)).normalize();
+      let roll = Math.atan2(outward.crossVectors(level, inner).dot(along), level.dot(inner));
+      // A hand turned right over has no nearer way round, so relax toward none
+      // instead of flipping from one full turn to the other.
+      const past = Math.min(1, Math.max(0, (Math.abs(roll) - 1.4) / (Math.PI - 1.4)));
+      roll *= 1 - past * past * (3 - 2 * past);
+      twist[side][0].quaternion.setFromAxisAngle(y, -0.5 * roll * weight);
+      twist[side][1].quaternion.setFromAxisAngle(y, -roll * weight);
+    }
     dirty = true;
   };
   flex.bend = (side) => sleeves[side === 'L' ? 0 : 1].angle ?? 0;

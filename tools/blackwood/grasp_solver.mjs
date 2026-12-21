@@ -114,7 +114,7 @@ export function handModel(actor, side) {
       let best = 0;
       for (let c = 1; c < 4; c++) if (skinWeight.getComponent(i, c) > skinWeight.getComponent(i, best)) best = c;
       const bone = m.skeleton.bones[skinIndex.getComponent(i, best)];
-      if (!bone.name.endsWith('_' + side) || bone.name.startsWith('Sleeve')) continue;
+      if (!bone.name.endsWith('_' + side) || /^(Sleeve|Forearm)/.test(bone.name)) continue;
       m.getVertexPosition(i, v).applyMatrix4(m.matrixWorld);
       if (bone.name.startsWith('Palm') && Math.abs(v.dot(S.i)) > 0.05) continue;
       v.applyMatrix4(inv.copy(bone.matrixWorld).invert());
@@ -215,7 +215,7 @@ export function solve(actor, hand, sdf, spec) {
       if (base < -0.003) continue;
       const mid = near(T3[1]), tip = near(T3[2]);
       if (mid < -0.0018 || tip < -0.0018) continue;
-      const score = Math.abs(tip) * 260 + Math.max(0, mid - 0.004) * 60 + 0.18 * (a - 0.2) ** 2 + 0.22 * (b - want) ** 2 + 0.35 * (c + 0.05) ** 2 + 9 * T3[2].getWorldPosition(v).distanceTo(tips);
+      const score = spec.openThumb ? (a - 0.7) ** 2 + (b - 0.1) ** 2 + 0.5 * (c + 0.1) ** 2 : Math.abs(tip) * 260 + Math.max(0, mid - 0.004) * 60 + 0.18 * (a - 0.2) ** 2 + 0.22 * (b - want) ** 2 + 0.35 * (c + 0.05) ** 2 + 9 * T3[2].getWorldPosition(v).distanceTo(tips);
       if (score < best) { best = score; pick = angles.slice(13); }
     }
     if (!pick) pick = [0.9, -0.2, -0.1, -0.1];

@@ -99,6 +99,8 @@ node tools/weapons_cransh_build.mjs ak
 
 [bake_grasps.mjs](../../tools/blackwood/bake_grasps.mjs) places each hand against the exported art, slides the palm in until it lands and closes every finger until its skin touches. It writes [grasps.js](../../src/weapons/viewmodel/grasps.js) for both glove sets. Rerun it after changing a prop, the arms or a hold, with gun ids to limit it.
 
+[bake_paths.mjs](../../tools/blackwood/bake_paths.mjs) then solves each move between holds so the hand goes around the gun, and writes [paths.js](../../src/weapons/viewmodel/paths.js). Run it after every change to the holds or the takes. [motion_check.mjs](../../tools/blackwood/motion_check.mjs) prints how deep the hand sinks into the gun and how far the wrist bends over whole reloads.
+
 [reloads.js](../../src/weapons/defs/reloads.js) holds one take per gun. The same times drive the sound, ammo, magazine and hands. [reload.js](../../src/weapons/viewmodel/reload.js) plays them. Review with the contact sheet, for example [Auto](http://localhost:5173/tools/models/reload-sheet.html?prop=auto&n=16). Add `&crop=.55,.62,1.9` to magnify or `&view=under` to look from below. `node tools/models/shoot-sheets.mjs OUT "auto|prop=auto"` saves sheets.
 
 [Grip offsets](../../src/weapons/viewmodel/grips.js) store three rotations per finger in centiradians. The fitted thumb uses independent opposition and bends. To review a fit, pause an orbit take before contact, during the hold and on return. The [reload tests](../../tools/blackwood/reloads.test.mjs) check contact depth, slipping, timing and sudden jumps. Small intersections can remain between sampled poses and on other silhouettes. First-person arm meshes end at the forearm or shoulder and can show open ends in orbit.

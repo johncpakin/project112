@@ -8,6 +8,7 @@ import { SETTINGS } from '../../src/weapons/config.js';
 import { createBlackwoodViewModel, sharedActor } from '../../src/weapons/viewmodel/blackwood.js';
 import { grasps } from '../../src/weapons/viewmodel/grasps.js';
 import { setup, specs, targets } from './bake_grasps.mjs';
+import { bench, takesOf as named } from './motion_check.mjs';
 
 const loader = new GLTFLoader();
 const load = (url) => loader.loadAsync('http://local/' + url);
@@ -41,7 +42,7 @@ function skinDepth(actor, side, sdf) {
       let b = 0;
       for (let c = 1; c < 4; c++) if (skinWeight.getComponent(i, c) > skinWeight.getComponent(i, b)) b = c;
       const name = m.skeleton.bones[skinIndex.getComponent(i, b)].name;
-      if (name.startsWith('Sleeve')) continue;
+      if (/^(Sleeve|Forearm)/.test(name)) continue;
       m.getVertexPosition(i, v).applyMatrix4(m.matrixWorld).applyMatrix4(inv);
       const d = sdf(v.x, v.y, v.z), part = name.split('_')[0];
       deepest[part] = Math.min(deepest[part] ?? 1, d);
@@ -82,6 +83,35 @@ test('resting wrists stay within a comfortable bend', async () => {
   }
 });
 
+test('fingers go around the gun, never through it, and wrists stay within reach', async () => {
+  for (const { id, reload } of BLACKWOOD) {
+    const b = await bench(id, 0.0025), seen = new Set();
+    for (const [name, spec] of Object.entries(named(reload))) {
+      if (!spec || seen.has(spec)) continue;
+      seen.add(spec);
+      for (let t = 0; t <= lengthOf(spec); t += 1 / 30) {
+        const d = b.depth(spec, t) * 1000, bend = b.actor.flex.bend('L');
+        assert.ok(d < (id === 'double' ? 17 : 12), `${id} ${name} hand is ${d.toFixed(0)} mm inside the gun at ${t.toFixed(2)}`);
+        assert.ok(bend < 1.12, `${id} ${name} wrist bends ${(bend * 57.3).toFixed(0)}° at ${t.toFixed(2)}`);
+      }
+    }
+  }
+});
+
+test('forearms and sleeves turn smoothly', async () => {
+  for (const { def, sample, actor } of await rigs())
+    for (const spec of takesOf(def.reload)) {
+      const bones = ['Sleeve_L', 'Sleeve_R', 'Forearm_Mid_L', 'Forearm_Elbow_L'].map((n) => actor.scene.getObjectByName(n));
+      let last;
+      for (let t = 0; t <= lengthOf(spec); t += 1 / 120) {
+        sample(spec, t);
+        const now = bones.map((x) => x.quaternion.clone());
+        if (last) now.forEach((q, i) => assert.ok(q.angleTo(last[i]) < 0.3, `${def.id} ${bones[i].name} jumps ${q.angleTo(last[i]).toFixed(2)} at ${t.toFixed(2)}`));
+        last = now;
+      }
+    }
+});
+
 test('the magazine never slips in the hand and is home on its own click', async () => {
   for (const { def, sample, actor, play } of await rigs()) {
     for (const spec of takesOf(def.reload)) {
@@ -94,10 +124,11 @@ test('the magazine never slips in the hand and is home on its own click', async 
         assert.ok(now.elements.every((v, i) => Math.abs(v - grip.elements[i]) < 1e-5), `${def.id} slipped at ${t.toFixed(2)}`);
       }
       if (def.reload.type !== 'mag') continue;
+      const art = () => { play.mag.updateMatrix(); return play.mag.matrix.clone(); };
       sample(spec, spec.ammoAt);
-      const seated = play.magM.clone();
+      const seated = art();
       sample(spec, spec.duration);
-      assert.ok(play.magM.elements.every((v, i) => Math.abs(v - seated.elements[i]) < 1e-4), def.id + ' is not seated on the cue');
+      assert.ok(art().elements.every((v, i) => Math.abs(v - seated.elements[i]) < 1e-4), def.id + ' is not seated on the cue');
       for (const [t] of spec.events) assert.ok(t < spec.duration);
       assert.ok(spec.ammoAt === spec.events.find((e) => e[1] === 'magIn')[0], def.id);
     }

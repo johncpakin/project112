@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { grasps } from './grasps.js';
 import { grips } from './grips.js';
+import { paths } from './paths.js';
 import { part, splitIslands } from './props.js';
 import { handles, loose } from './reloadParts.js';
 import { boltWork } from '../defs/reloads.js';
@@ -12,6 +13,8 @@ const clamp = T.MathUtils.clamp, lerp = T.MathUtils.lerp;
 // Minimum jerk: how a hand actually starts and stops.
 const reachEase = (x) => { x = clamp(x, 0, 1); return x * x * x * (x * (6 * x - 15) + 10); };
 const ramp = (a, b, t) => reachEase((t - a) / Math.max(1e-6, b - a));
+// Rises from a, peaks at b and is gone by c, with soft ends.
+const hump = (x, a, b, c) => (x <= a || x >= c ? 0 : x < b ? reachEase((x - a) / (b - a)) : 1 - reachEase((x - b) / (c - b)));
 const ONE = new V(1, 1, 1), X = new V(1, 0, 0), Z = new V(0, 0, 1);
 const frame = (p, q) => new M().compose(p, q, ONE);
 
@@ -41,9 +44,9 @@ const wells = {
   p90: { down: [-0.35, 0.9, 0.2], clear: 0.085, tail: -0.16, pivot: [0, 0.08, -0.09] },
   pistol: { down: [0, -0.964, 0.265], clear: 0.12, mouth: 0.1 },
   ember: { down: [0, -0.964, 0.265], clear: 0.12, mouth: 0.1 },
-  garand: { down: [-0.12, 1, 0], clear: 0.09, mouth: 0.075 },
-  pump: { down: [0, -0.75, 0.66], clear: 0.05, mouth: 0.05 },
-  double: { down: [0, 0, 1], clear: 0.1, mouth: 0.085 },
+  garand: { down: [-0.12, 1, 0], clear: 0.09, mouth: 0.075, stop: 0.036 },
+  pump: { down: [0, -0.75, 0.66], clear: 0.05, mouth: 0.05, stop: 0.05 },
+  double: { down: [0, 0, 1], clear: 0.1, mouth: 0.09, stop: 0.042 },
 };
 // Travel of the handle, the slide and any lift the hand takes before a hit.
 const pulls = { ak: 0.062, mp5: 0.05, uzi: 0.045, auto: 0.06, sniper: 0.07 };
@@ -52,7 +55,7 @@ const gate = new V(0, 0.036, -0.1), hinge = new V(0, 0.043, -0.115);
 // Off-screen places, in camera space.
 const pouch = { pistol: [-0.13, -0.42, -0.3], ember: [-0.13, -0.42, -0.3], p90: [-0.24, -0.5, -0.36], default: [-0.17, -0.47, -0.36] };
 const shows = { pistol: [-0.05, -0.23, -0.4], ember: [-0.05, -0.23, -0.4], default: [-0.1, -0.22, -0.46] };
-const elbow = { L: new V(-0.36, -0.56, 0.02), R: new V(0.34, -0.5, 0.06) };
+const elbow = { L: new V(-0.42, -0.58, 0.04), R: new V(0.34, -0.5, 0.06) };
 
 // ---- tracks --------------------------------------------------------------------
 function scalar(track, t) {
@@ -85,7 +88,7 @@ export function reloadRig(id, model, pose, actor, anchor) {
   const motion = model.getObjectByName('Motion'), well = wells[id];
   const holds = grasps[actor.fitted ? 'fingerless' : 'arms'];
   const shells = id === 'pump' || id === 'double';
-  const table = shells ? { ...holds[id], mag: holds.shell.mag, mag2: holds.shell.mag } : holds[id];
+  const table = shells ? { ...holds[id], mag: holds[id === 'double' ? 'breech' : 'shell'].mag, ...(id === 'double' ? { mag2: holds.breech.mag } : {}) } : holds[id];
   const restL = table.support[2], restR = restPose(actor, id, 'R'), indexed = restR.map((v, k) => v + INDEXED[k]);
   const sidearm = id === 'pistol' || id === 'ember';
   const spare = shells ? { part: 'shell' } : loose[id];
@@ -131,7 +134,7 @@ export function reloadRig(id, model, pose, actor, anchor) {
       q.setFromRotationMatrix(camera);
       // Hanging from the fist, nose tipped in toward the gun.
       outQ.copy(q).multiply(new Q().setFromEuler(e.set(shells ? 0.5 : id === 'p90' ? 0.4 : 0.3, 0.35, shells ? 0 : -0.3, 'YXZ')));
-      if (!shells && !sidearm && id !== 'garand') outQ.slerp(seatQ, 0.35);
+      if (!shells && !sidearm) outQ.slerp(seatQ, id === 'garand' ? 0.8 : 0.35);
       return;
     }
     if (name === 'show') {
@@ -189,6 +192,17 @@ export function reloadRig(id, model, pose, actor, anchor) {
     return from;
   }
 
+  /** When the fingers stop at the port and only the thumb follows the round in. */
+  function lastTouch(track, take, index) {
+    if (!well.stop) return Infinity;
+    const k = track.findIndex((e) => e[1] === 'seat');
+    if (k < 1) return Infinity;
+    place(track[k - 1][1], track[k][0], take, index, pa, qa);
+    place('seat', track[k][0], take, index, pb, qb);
+    const u = clamp(1 - well.stop / pa.distanceTo(pb), 0, 1);
+    return track[k - 1][0] + (track[k][0] - track[k - 1][0]) * ((Math.sqrt(0.1225 + 2.6 * u) - 0.35) / 1.3);
+  }
+
   // ---- hands ----
   const magM = new M(), mag2M = new M(), handleM = new M(), slideM = new M();
   const makeHold = (g) => ({ m: frame(new V(...g[0]), new Q(...g[1]).normalize()), a: g[2] });
@@ -196,7 +210,7 @@ export function reloadRig(id, model, pose, actor, anchor) {
   if (id === 'double') {
     // A round shell can be held from any side. Tip the hand so the arm clears
     // the open breech.
-    const roll = new M().makeRotationZ(-1.7);
+    const roll = new M().makeRotationZ(-2.85);
     for (const k of ['mag', 'mag2']) solved[k].m.premultiply(roll);
   }
   const supportQ = new Q();
@@ -254,13 +268,23 @@ export function reloadRig(id, model, pose, actor, anchor) {
     const span = handP[0].distanceTo(handP[1]);
     node.position.lerpVectors(handP[0], handP[1], u);
     node.quaternion.slerpQuaternions(handQ[0], handQ[1], reachEase(clamp(x * 1.18, 0, 1)));
-    // Leave and arrive along the back of the hand, so fingers clear the metal.
-    const swing = Math.min(0.055, span * 0.3) * Math.sin(Math.PI * clamp(u, 0, 1)) ** 0.8;
-    const back = side === 'L' ? a.set(0, -1, 0) : a.set(1, 0, 0);
-    node.position.addScaledVector(back.applyQuaternion(node.quaternion), swing);
+    // Back off the surface, go around the gun and settle in from outside. The
+    // amounts are solved per move so no finger passes through the metal.
+    const route = side === 'L' ? paths[id]?.[take.key]?.[i] : null;
+    if (route) {
+      const [off, on, mx, my, mz] = route;
+      node.position.addScaledVector(a.set(0, -1, 0).applyQuaternion(handQ[0]), off * hump(x, 0, 0.26, 0.7));
+      node.position.addScaledVector(a.set(0, -1, 0).applyQuaternion(handQ[1]), on * hump(x, 0.3, 0.74, 1));
+      node.position.addScaledVector(a.set(mx, my, mz), hump(x, 0, 0.5, 1));
+    } else {
+      const swing = Math.min(0.055, span * 0.3) * Math.sin(Math.PI * clamp(u, 0, 1)) ** 0.8;
+      const back = side === 'L' ? a.set(0, -1, 0) : a.set(1, 0, 0);
+      node.position.addScaledVector(back.applyQuaternion(node.quaternion), swing);
+    }
     const near = to[1] === 'mag' && from[1] === 'pouch';
     const release = reachEase(x / 0.34), close = reachEase((x - 0.66) / 0.34);
-    const reach = Math.min(1, span / 0.09);
+    // A wind-up and its slap share one shape.
+    const reach = from[1] === to[1] + 'Off' ? 0 : Math.min(1, span / 0.09);
     for (let k = 0; k < 17; k++) {
       const mid = lerp(lerp(A[k], B[k], u), SHAPES.open[k], reach * (side === 'R' ? 0.6 : 0.9));
       // The little finger lets go last and lands first.
@@ -351,6 +375,8 @@ export function reloadRig(id, model, pose, actor, anchor) {
         mag.visible = t > (sidearm ? first : 0) && t < last + (id === 'garand' ? 0.3 : 0) && !(id === 'garand' && from === 'pouch' && t < 0.4);
         if (id === 'double') mag.visible = t < take.closeFrom + 0.42;
         mag.position.copy(p); mag.quaternion.copy(q);
+        const touch = lastTouch(take.ammo, take, 0);
+        if (t > touch) ammoPose(take.ammo, touch, take, 0, p, q);
         magM.compose(p, q, ONE);
       } else {
         magM.compose(p, q, ONE).multiply(toRest);
@@ -361,6 +387,8 @@ export function reloadRig(id, model, pose, actor, anchor) {
       ammoPose(take.second, t, take, 1, p, q);
       mag2.visible = t < take.closeFrom + 0.42;
       mag2.position.copy(p); mag2.quaternion.copy(q);
+      const touch = lastTouch(take.second, take, 1);
+      if (t > touch) ammoPose(take.second, touch, take, 1, p, q);
       mag2M.compose(p, q, ONE);
     }
     if (hulls.length && take.toss) {
@@ -394,7 +422,7 @@ export function reloadRig(id, model, pose, actor, anchor) {
     gun: [[0, [0, 0, 0], [0, 0, 0]], [0.45, [-0.03, 0.015, -0.03], [0.04, 0.12, 0.1]], [0.95, [-0.03, 0.015, -0.03], [0.04, 0.12, 0.08]], [1.25, [0, 0, 0], [0, 0, 0]]] };
 
   /** Point both forearms at their elbows, from the final pose of the gun. */
-  const target = new V(), drift = new V(), toEye = new M(), home = { L: new V(), R: new V() };
+  const target = new V(), drift = new V(), upright = new V(), toEye = new M(), home = { L: new V(), R: new V() };
   function homes() {
     // Both wrists in the player's frame while the gun is at rest.
     if (!actor.base) pose.parent.updateMatrix();
@@ -408,6 +436,7 @@ export function reloadRig(id, model, pose, actor, anchor) {
     if (!actor.base) pose.parent.updateMatrix();
     camera.multiplyMatrices(actor.base ?? pose.parent.matrix, pose.matrix).invert();
     toEye.copy(camera).invert();
+    upright.set(0, 1, 0).transformDirection(camera);
     for (const side of ['L', 'R']) {
       const node = side === 'L' ? actor.left : actor.right;
       // The whole arm shifts over with the hand, elbow included.
@@ -415,7 +444,7 @@ export function reloadRig(id, model, pose, actor, anchor) {
       target.copy(elbow[side]);
       target.x += 0.55 * drift.x - (side === 'L' ? 0.5 : 0) * Math.max(0, drift.z);
       target.y += 0.3 * drift.y;
-      actor.flex.arm(side, target.applyMatrix4(camera), 1);
+      actor.flex.arm(side, target.applyMatrix4(camera), 1, upright);
     }
   }
 
@@ -444,5 +473,5 @@ export function reloadRig(id, model, pose, actor, anchor) {
   const idle = () => { for (let k = 0; k < 17; k++) { fingers.L[k] = restL[k]; fingers.R[k] = restR[k]; } };
   // Geometry is shared between rigs. Only the materials belong to this one.
   const dispose = () => { for (const m of extras) m.material.dispose(); if (H?.part) handle.material.dispose(); };
-  return { perform, blend, idle, arms, fingers, dispose, reset: () => { held.live = false; held.age = 1; held.key = null; }, mag, mag2, motion, handle, magM, mag2M, handleM, slideM, solved };
+  return { perform, blend, idle, arms, camera, elbow, fingers, dispose, reset: () => { held.live = false; held.age = 1; held.key = null; }, mag, mag2, motion, handle, magM, mag2M, handleM, slideM, solved };
 }
