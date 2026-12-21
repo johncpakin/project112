@@ -259,3 +259,15 @@ This log starts with the December 13, 2026 playtests. New patches go at the **bo
 - **Checks** All twelve guns were held, aimed and reloaded, both part full and empty, in the real range in headless Chrome. Ammo was right and there were no console errors. The production build, Node tests and two-client regression passed.
 - **Limits** Gloves and sleeves differ between packs. Teammates and pickups still show the earlier gun models. The arms by bumstrum in some Cransh packs may be non-commercial, so check with the author before selling the game. Nobody has played it by hand yet.
 - **Codex** Review `system-blackwood-armory` and the `weapon-shared` entries, including the Saiga-9 and Battle Rifle replacements.
+
+## 2026-12-21 · Original guns back, one pair of hands, animator movement
+
+- **Fixed** The previous patch swapped every gun and gave each one different arms. All twelve original guns are back with their own models, names, ammo and damage, including the P90, the Garand and the magazine-fed Auto.
+- **Changed** Every gun is held by the [same pair of hands](docs/screenshots/reload-hands.jpg): dark gloves and a green jacket. Only the animators' movement is kept, moved onto those hands and refitted so they grip our magazines, handles, shells and fore-ends. [Watch all twelve](docs/screenshots/reloads.mp4).
+- **Added** The P90 lifts its top magazine off and presses a new one down. The Garand takes a clip pushed in from above. Both are adapted from other guns' movement, because no usable originals were found.
+- **Fixed** The AK's alternate reload counted its ammo 0.6 s after the magazine clicked in.
+- **Removed** The replacement guns, their arms and their pictures.
+- **Files** [Gun setup](src/weapons/defs/animated.js), [hands and gun assembly](src/weapons/viewmodel/acted.js), [movement tools](tools/retarget/bake.mjs), [hands and movement files](public/models/weapons/hands), [sources and licences](docs/WEAPONS.md#animated-reloads), [checks](tools/animated.test.mjs)
+- **Checks** All twelve guns were held, aimed and reloaded, both part full and empty, in the real range in headless Chrome with the right ammo and no console errors. New tests check that magazines are seated on the ammo cue and that the visible hand never jumps. The production build and 127 Node tests passed. The two-client regression timed out once waiting for zombie damage to sync while two other browsers were recording, then passed when run alone.
+- **Limits** Nobody has played it by hand yet. Fingertips are fitted to simple slices of each gun, so small gaps or overlaps remain. Sleeves can look long while aiming.
+- **Codex** Review `system-blackwood-armory` and the `weapon-shared` entries. Ignore the Saiga-9 and Battle Rifle replacements from the previous note.

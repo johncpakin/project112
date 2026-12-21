@@ -42,7 +42,7 @@ export function createRiggedViewModel(def, gltf, S) {
   base.position.set(R.eye[0], -R.eye[1], R.eye[2]).add(_v.fromArray(def.view.hipNudge ?? [0, 0, 0]));
   base.add(gltf.scene);
   mount.add(base);
-  prepareViewModel(gltf.scene, S.vm);
+  prepareViewModel(gltf.scene, S.vm, !!R.softKey);
 
   const gun = findBone(gltf.scene, R.gunBone);
   const slide = findBone(gltf.scene, R.slideBone);

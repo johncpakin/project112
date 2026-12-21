@@ -23,6 +23,7 @@ import { gameLoadout, actorFile, rifleVariants } from './defs/index.js';
 import { createBlackwoodViewModel, sharedActor } from './viewmodel/blackwood.js';
 import { vmUniforms, apparentWorldPosition } from './viewmodel/common.js';
 import { createRiggedViewModel } from './viewmodel/rigged.js';
+import { actedRig } from './viewmodel/acted.js';
 import { createPartsViewModel } from './viewmodel/parts.js';
 import { createProcedural } from './procedural.js';
 import { createEffects } from './effects.js';
@@ -118,7 +119,7 @@ export async function createWeapons(ctx) {
   const variants = new Map([[originalVariant.def.id, originalVariant]]);
   let requestedVariant = null;
   const loader = new GLTFLoader();
-  let actor;
+  let actor, hands;
   const loadedSounds = new Set();
   function loadSounds(def) {
     const names = soundsOf(def).filter((n) => !loadedSounds.has(n));
@@ -130,11 +131,13 @@ export async function createWeapons(ctx) {
     if (w.loading) return w.loading;
     const def = w.def;
     if (def.kind === 'shared') actor ??= loader.loadAsync(BASE + 'models/blackwood/' + actorFile(params) + '.glb').then(g => sharedActor(g.scene, S.vm));
-    w.loading = Promise.all([loader.loadAsync(BASE + def.url), loadSounds(def), def.kind === 'shared' ? actor : null]).then(([gltf, , hands]) => {
-      const vm = def.kind === 'shared' ? createBlackwoodViewModel(def, gltf, S, hands)
+    if (def.kind === 'acted') hands ??= loader.loadAsync(BASE + 'models/weapons/hands/hands.glb');
+    w.loading = Promise.all([loader.loadAsync(BASE + def.url), loadSounds(def), def.kind === 'shared' ? actor : def.kind === 'acted' ? hands : null, def.motion ? loader.loadAsync(BASE + def.motion) : null]).then(([gltf, , own, motion]) => {
+      const vm = def.kind === 'shared' ? createBlackwoodViewModel(def, gltf, S, own)
+        : def.kind === 'acted' ? createRiggedViewModel(def, actedRig(def, gltf, own, motion), S)
         : def.kind === 'rigged' ? createRiggedViewModel(def, gltf, S) : createPartsViewModel(def, gltf, S);
       // Remote players clone the prop only, sharing the loaded geometry and texture maps.
-      if (def.kind === 'shared' && !def.imported) w.prop = gltf.scene;
+      if ((def.kind === 'shared' && !def.imported) || def.kind === 'acted') w.prop = gltf.scene;
       vm.mount.visible = false;
       root.add(vm.mount);
       w.vm = vm;

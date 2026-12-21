@@ -1,29 +1,37 @@
 # Weapons — assets, licences, rig notes
 
-The campaign uses the [animated packs](#animated-packs). The [Blackwood models](blackwood/README.md), with one shared set of arms, are what teammates are seen carrying. The model viewer offers five more for testing. Tap 4 again in the normal game to cycle slot 4. The following source and licensing notes document the earlier seven-model set, available with `?arsenal=legacy`. The new models reuse the sound and gameplay families.
+The campaign uses the [Blackwood models](blackwood/README.md) with [animator-made movement on one shared pair of hands](#animated-reloads). The model viewer offers five more for testing. Tap 4 again in the normal game to cycle slot 4. The following source and licensing notes document the earlier seven-model set, available with `?arsenal=legacy`. The new models reuse the sound and gameplay families.
 
-## Animated packs
+## Animated reloads
 
-The campaign guns use arms, guns and clips made by animators. Nothing is re-posed: `tools/weapons_packs_build.mjs` only removes unused bones and props, cuts and renames clips, fixes units, moves the eye to the origin and compresses textures. The settings for each pack are in `tools/weapons_packs.mjs`, and the game side is in `src/weapons/defs/animated.js`.
+Every campaign gun keeps its own Blackwood model. One shared pair of hands holds all of them, and the movement comes from animators. Only the joints' movement is taken from each source: its gun and arms are not in the game.
 
-| Slot | Source | Author | Licence |
+- **Hands:** `public/models/weapons/hands/hands.glb`, from [sawnoff animated](https://sketchfab.com/3d-models/sawnoff-animated-806f8327bed34fc3b0e3911d01f0566d) by [DJMaesen (bumstrum)](https://sketchfab.com/bumstrum), CC BY 4.0. Rescaled, arms only.
+- **Movement:** one file per gun in the same folder.
+
+| Gun | Movement from | Author | Licence |
 |---|---|---|---|
-| Trail Pistol, AK, Auto, Watchtower | The Cransh packs described below | [Cransh](https://sketchfab.com/ccransh) | CC BY 4.0, with the arms caveat below |
-| Ember | [Desert Eagle, First Person Animations](https://sketchfab.com/3d-models/desert-eagle-first-person-animations-09a213d8510a42d1b747135e85712eff) (gun by ELIZION, arms by Blue-Spirit) | [1Matzh](https://sketchfab.com/1Matzh) | CC BY 4.0 |
-| Uzi | [UZI, First Person Animations (2026 Remake)](https://sketchfab.com/3d-models/uzi-first-person-animations-2026-remake-73266e9f1eb949b69a3ab11d8f636048) (gun by Gintoki1234, arms by Blue-Spirit) | [1Matzh](https://sketchfab.com/1Matzh) | CC BY 4.0 |
-| MP5 | [FPS Animations LowPoly MP5](https://sketchfab.com/3d-models/fps-animations-lowpoly-mp5-568f00dd76944baaa5eae1a1cc871423) (gun by TastyTony; gloves and sleeve coloured here) | [Cransh](https://sketchfab.com/ccransh) | CC BY 4.0 |
-| Saiga-9 (`p90`) | [FPS Arms saiga animations remake](https://sketchfab.com/3d-models/fps-arms-saiga-animations-remake-74e30b71e4a049b2a82b9d18f58e623c) (arms by bumstrum) | [Cransh](https://sketchfab.com/ccransh) | CC BY 4.0, with the arms caveat below |
+| Trail Pistol, AK, Watchtower | The Cransh packs described below | [Cransh](https://sketchfab.com/ccransh) | CC BY 4.0 |
+| Ember | [Desert Eagle, First Person Animations](https://sketchfab.com/3d-models/desert-eagle-first-person-animations-09a213d8510a42d1b747135e85712eff) | [1Matzh](https://sketchfab.com/1Matzh) | CC BY 4.0 |
+| Uzi, P90 | [UZI, First Person Animations (2026 Remake)](https://sketchfab.com/3d-models/uzi-first-person-animations-2026-remake-73266e9f1eb949b69a3ab11d8f636048) | [1Matzh](https://sketchfab.com/1Matzh) | CC BY 4.0 |
+| MP5 | [FPS Animations LowPoly MP5](https://sketchfab.com/3d-models/fps-animations-lowpoly-mp5-568f00dd76944baaa5eae1a1cc871423) | [Cransh](https://sketchfab.com/ccransh) | CC BY 4.0 |
 | M4A1 | [M4 FPS Weapon Animations Pack v.1](https://sketchfab.com/3d-models/m4-fps-weapon-animations-pack-v1-662fc74dda2646cfb48fc610705768ef) | [BarcodeGames](https://sketchfab.com/barcodegames) | CC BY 4.0 |
-| Battle Rifle (`garand`) | [battle rifle animated](https://sketchfab.com/3d-models/battle-rifle-animated-83307e082fe14162960712d22d25b5e4) | [DJMaesen (bumstrum)](https://sketchfab.com/bumstrum) | CC BY-SA 4.0. The converted file stays under the same licence |
-| Pump | [FPS Arms remington (shotgun)](https://sketchfab.com/3d-models/fps-arms-remington-shotgun-e68ef617fe8a48cca8610d016ffd5881) (gun by tris09, arms by bumstrum) | [Cransh](https://sketchfab.com/ccransh) | CC BY 4.0 |
-| Double Barrel | [sawnoff animated](https://sketchfab.com/3d-models/sawnoff-animated-806f8327bed34fc3b0e3911d01f0566d) | [DJMaesen (bumstrum)](https://sketchfab.com/bumstrum) | CC BY 4.0 |
+| Auto | [FPS Arms saiga animations remake](https://sketchfab.com/3d-models/fps-arms-saiga-animations-remake-74e30b71e4a049b2a82b9d18f58e623c) | [Cransh](https://sketchfab.com/ccransh) | CC BY 4.0 |
+| Pump | [FPS Arms remington (shotgun)](https://sketchfab.com/3d-models/fps-arms-remington-shotgun-e68ef617fe8a48cca8610d016ffd5881) | [Cransh](https://sketchfab.com/ccransh) | CC BY 4.0 |
+| Double Barrel, Garand | [sawnoff animated](https://sketchfab.com/3d-models/sawnoff-animated-806f8327bed34fc3b0e3911d01f0566d) | [DJMaesen (bumstrum)](https://sketchfab.com/bumstrum) | CC BY 4.0 |
 
-- **Eye and units:** every built pack is in metres and looks down +Z from (0, 0, 0).
-- **Cue times:** `node tools/weapons_packs_events.mjs FILE GUN CLIP PART` prints when a magazine, bolt or slide leaves and returns. `tools/animated.test.mjs` checks every clip, bone and cue against the files.
-- **Sights:** `node tools/weapons_packs_measure.mjs FILE GUN` prints the gun's outline in its own bone space.
-- **Live check:** `node tools/weapons_live.mjs OUTDIR` plays every gun in the range and photographs it.
-- **Icons:** `PAGE=gun-icons node tools/models/shoot-sheets.mjs public/ui/items "sheet|"`.
-- **Comparison:** `?arsenal=blackwood` brings back the shared arms and hand-solved reloads.
+No animated P90 or Garand with a usable licence was found, so theirs are adapted. The P90 uses the Uzi's reach over the top. The Garand uses the double barrel's shell push, tipped over to press down.
+
+How `tools/retarget` works:
+1. `donors.mjs` reads the joints of each source pack (`assets/raw/weapons/packs`, not in the repository).
+2. `core.mjs` copies every bone's direction onto the shared hands and lands the fingertips where the animator had them.
+3. `bake.mjs` moves the hand so it holds our magazine, fore-end or handle instead of the source gun's. `touch.mjs` presses the fingertips onto our surfaces.
+4. `guns.mjs` holds the settings for each gun. `src/weapons/viewmodel/acted.js` puts the prop, hands and movement together in the game.
+
+- **Rebuild:** `node tools/retarget/bake.mjs [hands] [gun ids]`.
+- **Look:** `PAGE=hands-sheet node tools/models/shoot-sheets.mjs OUTDIR "ak|gun=ak&clip=reload_full&view=left"`.
+- **Check:** `node --test tools/animated.test.mjs` and `node tools/weapons_live.mjs OUTDIR`.
+- **Compare:** `?arsenal=blackwood` brings back the hand-solved reloads and the earlier arms.
 
 ## Previous models
 
