@@ -1,6 +1,7 @@
 // First entry in each slot is the default. The model viewer can try an
 // alternate in the same slot without adding extra hotkeys or wheel stops.
 import { BLACKWOOD, LEGACY } from './blackwood.js';
+import { animated } from './animated.js';
 
 const slots = [
   ['pistol'],
@@ -62,11 +63,13 @@ export const originalRig = (id) => originals.get(id);
 
 export function gameLoadout(preview, mode) {
   if (mode === 'legacy') return LEGACY;
+  // ?arsenal=blackwood keeps the shared arms and hand-solved reloads for comparison.
+  const art = (list) => (mode === 'blackwood' ? list : list.map(animated));
   // In an expedition these are separate guns with their own ammo and ownership.
   if (!preview && mode !== 'mixed' && mode !== 'full')
-    return [...DEFS, ...BLACKWOOD.filter(d => !DEFS.some(slot => slot.id === d.id))];
+    return art([...DEFS, ...BLACKWOOD.filter((d) => !DEFS.some((slot) => slot.id === d.id))]);
   const shared = preview ? campaignLoadout(preview) : DEFS;
-  return mode === 'mixed' ? shared.map((d) => originalRig(d.id) ?? d) : shared;
+  return mode === 'mixed' ? shared.map((d) => originalRig(d.id) ?? d) : art(shared);
 }
 
 function importedAK(catalog) {
@@ -89,9 +92,10 @@ function importedAK(catalog) {
     reload: { type: 'mag', empty: take('reload', 1.55), tactical: take('reload_alt', 1.27) },
   };
 }
-export const rifleVariants = slots[3].map((id) => campaignLoadout(id)[3]);
+const rifles = slots[3].map((id) => campaignLoadout(id)[3]);
+export const rifleVariants = rifles.map(animated);
 export const AK47 = rifleVariants.find((d) => d.id === 'ak47');
-export const AK74M = rifleVariants.find((d) => d.id === 'ak74m');
+export const AK74M = rifles.find((d) => d.id === 'ak74m');
 export function actorFile(params) {
   const choice = params.get('gloves');
   return choice === 'fingerless' || (!choice && params.get('prop') === 'ak47') ? 'fingerless' : 'arms';

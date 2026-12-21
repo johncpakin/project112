@@ -248,3 +248,14 @@ This log starts with the December 13, 2026 playtests. New patches go at the **bo
 - **Checks** Production build, 124 Node tests and the two-client regression passed. One earlier co-op run timed out waiting for zombie damage to sync, and two later runs got past that step. All twelve guns [reloaded in headless Chrome](docs/screenshots/reloads.mp4) with the right ammo and no console errors.
 - **Limits** The Double Barrel still bends the wrist to 63° and a fingertip dips up to 15 mm into the breech. The Garand dips up to 10 mm. The optional fingerless gloves use the new holds but were not reviewed again.
 - **Codex** Review `system-blackwood-armory` and the `weapon-shared` entries.
+
+## 2026-12-21 · Every reload is now made by an animator
+
+- **Changed** All twelve guns use first-person arms, guns and reloads [made by real animators](docs/screenshots/reload-hands.jpg). The hand-solved reloads and their arms are no longer used in first person. [Watch all twelve](docs/screenshots/reloads.mp4).
+- **Changed** The Auto is a Benelli M4. It holds 7 shells, loads them by hand and fires once per click. The Pump loads shell by shell and then racks. The Double Barrel breaks open and takes one or two shells.
+- **Changed** Two guns were replaced because no freely licensed animated version was found. The P90 is now a Saiga-9. The Garand is now a Battle Rifle with a 20-round magazine and 42 damage, up from 8 rounds and 30 damage.
+- **Added** New inventory and HUD pictures for the eight new guns. `?arsenal=blackwood` brings back the old set for comparison.
+- **Files** [Gun setup](src/weapons/defs/animated.js), [pack builder](tools/weapons_packs_build.mjs), [pack settings](tools/weapons_packs.mjs), [sources and licences](docs/WEAPONS.md#animated-packs), [file checks](tools/animated.test.mjs), [live check](tools/weapons_live.mjs)
+- **Checks** All twelve guns were held, aimed and reloaded, both part full and empty, in the real range in headless Chrome. Ammo was right and there were no console errors. The production build, Node tests and two-client regression passed.
+- **Limits** Gloves and sleeves differ between packs. Teammates and pickups still show the earlier gun models. The arms by bumstrum in some Cransh packs may be non-commercial, so check with the author before selling the game. Nobody has played it by hand yet.
+- **Codex** Review `system-blackwood-armory` and the `weapon-shared` entries, including the Saiga-9 and Battle Rifle replacements.

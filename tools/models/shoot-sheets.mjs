@@ -34,6 +34,13 @@ try {
     await send('Page.navigate', { url: base + '/tools/models/' + (process.env.PAGE ?? 'reload-sheet') + '.html?' + query });
     let title = '';
     for (let i = 0; i < 200 && !title?.startsWith('ready'); i++) { await sleep(100); title = await run('document.title'); }
+    // A page can hand over finished pictures instead of being photographed.
+    const files = await run('window.files');
+    if (files) {
+      for (const [file, data] of Object.entries(files)) writeFileSync(join(out, file), Buffer.from(data.split(',')[1], 'base64'));
+      console.log(name, Object.keys(files).join(' '));
+      continue;
+    }
     const [width, height] = (await run('[document.querySelector("canvas").clientWidth, document.querySelector("canvas").clientHeight]')) ?? [800, 600];
     await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
     await sleep(120);

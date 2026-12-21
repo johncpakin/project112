@@ -458,6 +458,11 @@ export async function createWeapons(ctx) {
         if (giveRound()) emitter.emit('reload', { weapon: d.id, kind: 'one', phase: 'shell', clip: cur.clip });
         r.last = cur.clip >= d.magSize || cur.reserve <= 0;
       }
+      // A take filmed with several shells: the last one continues from the matching pose near its end.
+      if (r.last && O.tail && !r.jumped && r.clipT >= O.tail.at) {
+        r.clipT += O.tail.skip; r.jumped = true;
+        while (r.ev < O.events.length && O.events[r.ev][0] < r.clipT) r.ev++;
+      }
       // The last shell may carry a tail, such as working the pump.
       const dur = r.last ? O.lastDuration ?? O.duration : O.duration;
       // firing interrupts at once, unless the shell is just going in (then right after it)
@@ -511,7 +516,7 @@ export async function createWeapons(ctx) {
         const O = r.spec, bo = O.blendOut ?? 0.2;
         const first = r.n === 0;
         let w = first ? Math.min(1, r.clipT / (O.blendIn ?? 0.15)) : 1;
-        if (r.last) w *= Math.min(1, Math.max(0, (O.duration - r.clipT) / bo));
+        if (r.last) w *= Math.min(1, Math.max(0, ((O.lastDuration ?? O.duration) - r.clipT) / bo));
         return { clip: r.clipKey, t: r.clipT, w };
       }
       const F = r.spec;

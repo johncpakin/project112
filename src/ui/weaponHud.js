@@ -1,6 +1,6 @@
 // Both views use the actual model URL. Legacy and shared models sometimes share an ID.
 export function weaponArt(def, line = false) {
-  const model = def.url.replace(/^\/?models\//, '').replace('/', '-').replace(/\.glb$/, '');
+  const model = def.url.replace(/^\/?models\//, '').replaceAll('/', '-').replace(/\.glb$/, '');
   return '/ui/items/' + model + (line ? '-line' : '') + '.png';
 }
 
