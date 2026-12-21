@@ -217,3 +217,24 @@ This log starts with the December 13, 2026 playtests. New patches go at the **bo
 - **Checks** The merged production build, 68 weapon, range and tool tests and the two-client regression passed. Headless Chrome scrolled through all twelve guns without console errors. Leaving the range for a normal run was checked before the merge.
 - **Limits** Browser checks used scripted input and emulated pointer lock. Slow motion does not slow sounds. The night view is dimmer on low and medium quality. The `?arsenal` modes show fewer guns here.
 - **Codex** Add a shooting range topic. Review `system-blackwood-armory`.
+
+## 2026-12-21 · Zombies find their way, spawn in the right places and walk differently
+
+- **Fixed** Zombies path around tents, bunkers and posts, and step over logs and rocks up to 0.65 m high. In tests, arrivals past a tent went from 3 of 16 to 16 of 16, and past logs from 6 of 16 to 16 of 16.
+- **Fixed** Crawlers rise only inside a camp's clearing, never out in the forest or on trails. Nothing spawns inside or behind a bunker, inside a tent, or anywhere without a way to reach you.
+- **Added** [Twenty walks](docs/screenshots/zombie-walks.jpg), each left- and right-handed. No two living zombies share the same one. Co-op players see matching walks.
+- **Files** [Pathing](src/enemies/nav.js), [walks](src/enemies/gaits.js), [spawning](src/enemies/index.js), [director](src/enemies/director.js), [camp routes](src/game/camps/approach.js), [tests](tools/pathing.test.mjs)
+- **Checks** About 4,200 spawns across all camps and trails had no bad placement. In headless Chrome, 20 of 20 zombies crossed the Survivor Camp tents.
+- **Limits** One walk slides its feet about 14% more than before. Checkpoint Echo can still move a stalled runner back up the field in view. No one has playtested it by hand.
+- **Codex** Review `place-spider-a2`, `camp-hunting-lodge`, `camp-lakeside`, `system-multiplayer` and add zombie walks and pathing topics.
+
+## 2026-12-21 · A boss at every camp
+
+- **Added** The final wave at all seven camps now ends in a boss with its own name and trick. Survivor Camp keeps [The Bloodthirsty](docs/screenshots/boss-survivor.jpg). New are [The Blackout](docs/screenshots/boss-generator.jpg) at the generator, [Ironhide](docs/screenshots/boss-military.jpg) at Checkpoint Echo, [The Drowned](docs/screenshots/boss-lakeside.jpg) at Lakeside, [The Toll Taker](docs/screenshots/boss-bridge.jpg) at the bridge, [The Houndmaster](docs/screenshots/boss-lodge.jpg) at the lodge and [The Feller](docs/screenshots/boss-watchtower.jpg) at the watchtower.
+- **Changed** Final waves at the six new boss camps have fewer regular zombies. Dying to a boss in solo restarts only the final wave.
+- **Removed** The “something big is coming” text and both brains and hungry voice files. The loader also skips any future file with those names.
+- **Fixed** The boss simulation starts a new run for each camp, so its scripted deaths no longer use up the three lives.
+- **Files** [Boss types](src/enemies/bossKinds.js), [combat](src/enemies/boss.js), [final waves](src/game/camps/bossWave.js), [boss guide](docs/CHARACTERS.md), [voices](src/audio/zombieVoices.js), [simulation](tools/game_sim/bosses.mjs)
+- **Checks** The merged build and 118 Node tests passed. Every boss arrived, reached its target, came back after a death and was killed, in simulation and in headless Chrome. The extended two-client regression passed.
+- **Limits** Browser runs used scripted damage. Balance needs a playtest, and boss health does not scale with squad size.
+- **Codex** Review `camp-generator`, `camp-watchtower`, `camp-hunting-lodge`, `camp-bridge`, `camp-lakeside`, `voice-shambler`, `voice-boss`, `system-multiplayer` and add a camp bosses topic.

@@ -88,6 +88,8 @@ for (const { id } of world.camps) {
   if (only && only !== id) continue;
   const kind = kinds[id], K = BOSS_KINDS[kind];
   player.god = true;
+  game.restart(); // each camp costs one of the run's three lives
+  step(0.1);
   game.debug.goto(id);
   const c = world.campById(id), f = c.features;
   const home = f.lodge?.entry ?? (id === 'military' ? f.gun.position : c.position);
