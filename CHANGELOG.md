@@ -207,3 +207,13 @@ This log starts with the December 13, 2026 playtests. New patches go at the **bo
 - **Checks** Pack tests cover every full mix of sizes and 2,400 random moves. The production build and two-client regression passed on the pack branch.
 - **Limits** Browser checks used scripted input. The `?arsenal=full` mode still uses one slot per gun. Real mouse feel needs a playtest.
 - **Codex** Review `system-blackwood-armory`, `system-multiplayer` and the field pack topic.
+
+## 2026-12-21 · Shooting range with every gun
+
+- **Added** Pick [Shooting Range](docs/screenshots/range-menu.jpg) on the title menu, or open `?range=1`. You get all twelve guns with endless reserve ammo. Scroll or press 1–9, 0, - and = to switch.
+- **Added** The [range](docs/screenshots/range.jpg) has pop-up targets at 10, 25, 50 and 75 m and two moving ones, with [hit zone, damage and distance](docs/screenshots/range-hit.jpg). B switches between bright and [night light](docs/screenshots/range-night.jpg), V slows time to 0.25x, Z spawns five zombies, X clears them and G toggles protection. Esc leads back to the title.
+- **Added** The range props come from a scripted Blender build.
+- **Files** [Range](src/range/index.js), [rules](src/range/rules.js), [menu](src/ui/mainMenu.js), [Blender script](tools/range/build_range.py), [model](public/models/range/range.glb), [tests](tools/range/range.test.mjs)
+- **Checks** The merged production build, 68 weapon, range and tool tests and the two-client regression passed. Headless Chrome scrolled through all twelve guns without console errors. Leaving the range for a normal run was checked before the merge.
+- **Limits** Browser checks used scripted input and emulated pointer lock. Slow motion does not slow sounds. The night view is dimmer on low and medium quality. The `?arsenal` modes show fewer guns here.
+- **Codex** Add a shooting range topic. Review `system-blackwood-armory`.

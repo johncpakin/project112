@@ -60,7 +60,8 @@ export function createInventory(ctx) {
 
   const off = [
     game.on('encounterCleared', ({ id }) => recoverKey(id)),
-    weapons.on('switch', () => pack.equip(weapons.current)),
+    // The shooting range has its own rack of guns and leaves the pack alone.
+    weapons.on('switch', () => { if (!ctx.range?.active) pack.equip(weapons.current); }),
     weapons.on('variant', ({ from, id }) => {
       const slot = pack.find(from);
       if (slot) slots[slot].id = id;

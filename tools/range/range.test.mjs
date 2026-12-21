@@ -59,10 +59,8 @@ test('leaving restores every borrowed property, even one changed twice', () => {
   assert.deepEqual([world.size, world.getHeightAt, world.colliders, zombies.raycast, settings.debugKeys], [410, ground, colliders, raycast, true]);
 });
 
-test('a full rack fits the field pack, and a new run goes back to one pistol', () => {
+test('a new run after the range goes back to one pistol', () => {
   const w = rack(), pack = createFieldPack();
-  pack.reset([w.list[0]], w.list[0]);
-  for (const gun of orderGuns(w.list)) assert.ok(pack.equip(gun), gun.id);
   pack.reset([w.list[0]], w.list[0]);
   assert.deepEqual(Object.values(pack.slots).filter(i => i?.kind === 'weapon').map(i => i.id), ['pistol']);
 });
