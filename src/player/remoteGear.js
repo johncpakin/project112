@@ -60,7 +60,7 @@ export function createRemoteGear(ctx, root, bodySpace) {
   // for the player's eye, so magazines come from the same place on the belt.
   const actor = {
     left, right, rest: new T.Quaternion(),
-    flex: Object.assign(() => {}, { arm() {} }), pose() {}, arm: { L: 0, R: 0 },
+    flex: Object.assign(() => {}, { arm() {} }), pose() {},
     base: new T.Matrix4().makeTranslation(0.13, -0.2, -0.39),
   };
   const clock = { speed: 0, ads: 0, sprint: 0, time: 0, reload: null };

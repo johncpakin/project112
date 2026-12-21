@@ -158,14 +158,14 @@ const pistol = {
     duration: 1.5, ammoAt: 1.08, events: [[0.2, 'magOut'], [1.08, 'magIn']],
     gun: ends(1.5, [0.2, [-0.035, 0.08, -0.03], [0.2, 0.42, -0.72]], [0.6, ...pistolHold], [1.1, ...pistolHold]),
     ammo: pistolAmmo, kicks: pistolKicks,
-    left: [[0, 'pouch', 0.2], [0.56, 'mag', 0.9], [1.02, 'pat', 1.14], [1.46, 'pouch']],
+    left: [[0, 'support', 0.12], [0.56, 'mag', 0.9], [1.02, 'pat', 1.14], [1.44, 'support']],
   },
   empty: {
     duration: 2.0, ammoAt: 1.08, events: [[0.2, 'magOut'], [1.08, 'magIn'], [1.56, 'slide']],
     gun: ends(2.0, [0.2, [-0.035, 0.08, -0.03], [0.2, 0.42, -0.72]], [0.6, ...pistolHold], [1.1, ...pistolHold], [1.42, [-0.055, 0.055, -0.05], [0.1, 0.32, -0.1]], [1.6, [-0.05, 0.05, -0.05], [0.08, 0.3, -0.08]]),
     ammo: pistolAmmo,
     kicks: [...pistolKicks, [1.46, [0, 0, 0.01], [0.04, 0, 0]], [1.56, [0, 0, -0.012], [-0.07, 0, 0]]],
-    left: [[0, 'pouch', 0.2], [0.56, 'mag', 0.9], [1.02, 'pat', 1.13], [1.42, 'rack', 1.55], [1.96, 'pouch']],
+    left: [[0, 'support', 0.12], [0.56, 'mag', 0.9], [1.02, 'pat', 1.13], [1.42, 'rack', 1.55], [1.94, 'support']],
     slide: [[0, 0.86], [1.44, 0.86], [1.52, 1], [1.545, 1], [1.575, 0]],
   },
 };
@@ -179,14 +179,14 @@ const ember = {
     duration: 1.75, ammoAt: 1.3, events: [[0.34, 'magOut'], [1.3, 'magIn']],
     gun: ends(1.75, [0.28, ...emberHold], [1.32, ...emberHold]),
     ammo: emberAmmo, kicks: emberKicks,
-    left: [[0, 'pouch'], [0.3, 'pat', 0.36], [0.5, 'mag', 1.14], [1.25, 'pat', 1.36], [1.7, 'pouch']],
+    left: [[0, 'support', 0.03], [0.3, 'pat', 0.36], [0.5, 'mag', 1.14], [1.25, 'pat', 1.36], [1.68, 'support']],
   },
   empty: {
     duration: 2.2, ammoAt: 1.3, events: [[0.34, 'magOut'], [1.3, 'magIn'], [1.78, 'slide']],
     gun: ends(2.2, [0.28, ...emberHold], [1.32, ...emberHold], [1.62, [-0.06, 0.05, -0.06], [0.08, 0.36, 0.02]], [1.82, [-0.06, 0.05, -0.06], [0.07, 0.35, 0.02]]),
     ammo: emberAmmo,
     kicks: [...emberKicks, [1.66, [0, 0, 0.01], [0.04, 0, 0]], [1.78, [0, 0, -0.012], [-0.07, 0, 0]]],
-    left: [[0, 'pouch'], [0.3, 'pat', 0.36], [0.5, 'mag', 1.14], [1.25, 'pat', 1.35], [1.62, 'rack', 1.77], [2.16, 'pouch']],
+    left: [[0, 'support', 0.03], [0.3, 'pat', 0.36], [0.5, 'mag', 1.14], [1.25, 'pat', 1.35], [1.62, 'rack', 1.77], [2.13, 'support']],
     slide: [[1.64, 0], [1.74, 1], [1.765, 1], [1.795, 0]],
   },
 };

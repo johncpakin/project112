@@ -180,3 +180,12 @@ This log starts with the December 13, 2026 playtests. New patches go at the **bo
 - **Checks** Production build, Node tests, four game simulations and the two-client regression passed. In headless Chrome, all twelve finished an empty or partial reload with the right ammo and no console errors.
 - **Limits** Captures used scripted input, debug ammo and emulated pointer lock. Resting grips and wrists are unchanged and still need work. The optional AK47 keeps its older hand motion. Reload times changed on most guns and need a balance pass.
 - **Codex** Review `system-blackwood-armory`, `system-multiplayer`, `weapon-shared-auto`, `weapon-shared-ak`, `weapon-shared-mp5`, `weapon-shared-garand`, `weapon-shared-double`, `weapon-shared-pump`, `weapon-shared-sniper`, `weapon-shared-pistol` and `weapon-shared-ember`.
+
+## 2026-12-21 · Per-gun support holds and straighter wrists
+
+- **Changed** Each of the twelve guns has its own resting support hold, fitted to its fore-end. All of them used one shared hand pose before. The Trail Pistol and Ember are now [held with both hands](docs/screenshots/hold-pistol.jpg).
+- **Fixed** Both forearms always point back to an elbow, so [resting wrists](docs/screenshots/hold-m4.jpg) no longer kink. The most any wrist bends at rest is about 35 degrees.
+- **Files** [Hold definitions](tools/blackwood/bake_grasps.mjs), [solved holds](src/weapons/viewmodel/grasps.js), [glove and arm control](src/weapons/viewmodel/gloves.js), [playback](src/weapons/viewmodel/reload.js), [tests](tools/blackwood/reloads.test.mjs)
+- **Checks** Production build, weapon and tool tests passed. Six guns were held and reloaded in headless Chrome without console errors.
+- **Limits** The arm model still has a bulky sleeve and a short wrist. A rebuilt model is in progress. The co-op regression was not rerun for this change.
+- **Codex** Review `system-blackwood-armory`, `weapon-shared-pistol` and `weapon-shared-ember`.

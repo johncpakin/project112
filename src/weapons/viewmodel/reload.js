@@ -84,8 +84,8 @@ export function reloadRig(id, model, pose, actor, anchor) {
   const motion = model.getObjectByName('Motion'), well = wells[id];
   const holds = grasps[actor.fitted ? 'fingerless' : 'arms'];
   const shells = id === 'pump' || id === 'double';
-  const table = shells ? { mag: holds.shell.mag, mag2: holds.shell.mag } : holds[id];
-  const restL = restPose(actor, id, 'L'), restR = restPose(actor, id, 'R'), indexed = restR.map((v, k) => v + INDEXED[k]);
+  const table = shells ? { ...holds[id], mag: holds.shell.mag, mag2: holds.shell.mag } : holds[id];
+  const restL = table.support[2], restR = restPose(actor, id, 'R'), indexed = restR.map((v, k) => v + INDEXED[k]);
   const sidearm = id === 'pistol' || id === 'ember';
   const spare = shells ? { part: 'shell' } : loose[id];
   const extras = [];
@@ -197,14 +197,14 @@ export function reloadRig(id, model, pose, actor, anchor) {
   function holdPose(name, side, outP, outQ, aim = null) {
     const isR = side === 'R';
     if (name === 'grip') { outP.copy(anchor.right); outQ.identity(); return indexed; }
-    if (name === 'support' && !sidearm) {
+    if (name === 'support') {
       m.compose(anchor.left, supportQ, ONE);
       if (id === 'double') m.premultiply(barrels);
       else if (id === 'pump') m.premultiply(slideM);
       m.decompose(outP, outQ, a);
       return restL;
     }
-    if (name === 'pouch' || (name === 'support' && sidearm)) {
+    if (name === 'pouch') {
       outP.set(-0.2, -0.46, -0.28).applyMatrix4(camera);
       outQ.setFromRotationMatrix(camera).multiply(q.setFromEuler(e.set(1.1, 0.5, -1.0, 'YXZ')));
       return SHAPES.loose;
@@ -374,7 +374,6 @@ export function reloadRig(id, model, pose, actor, anchor) {
     }
 
     if (take.left) hand(take.left, 'L', t, take);
-    actor.left.visible = take.left ? true : actor.left.visible;
     if (take.right) hand(take.right, 'R', t, take);
     else { holdPose('grip', 'R', handP[0], handQ[0]); for (let k = 0; k < 17; k++) fingers.R[k] = indexed[k]; }
     const end = r ? take.lastDuration && r.last ? take.lastDuration : take.duration : 1.25;
@@ -382,14 +381,19 @@ export function reloadRig(id, model, pose, actor, anchor) {
     const settle = r ? Math.min(r.cycle > 0 ? 1 : ramp(0, 0.22, t), looping ? 1 : 1 - ramp(end - 0.26, end - 0.02, t)) : ramp(0, 0.2, t) * (1 - ramp(1.05, 1.25, t));
     // The index only leaves the trigger while the reload is under way.
     if (!take.right || t < take.right[0][2] || t > take.right.at(-1)[0]) for (let k = 0; k < 17; k++) fingers.R[k] = lerp(restR[k], fingers.R[k], settle);
-    actor.arm.L = settle * (take.left ? 1 : 0);
-    actor.arm.R = take.right ? settle : 0;
-    actor.arm.camera = camera;
-    actor.arm.elbow = elbow;
     return true;
   }
   const cycle = { ...boltWork(0.42), kicks: [[0.62, [0, 0, 0.01], [0.03, 0, 0.02]], [0.9, [0, 0, -0.01], [-0.025, 0, -0.02]]],
     gun: [[0, [0, 0, 0], [0, 0, 0]], [0.45, [-0.03, 0.015, -0.03], [0.04, 0.12, 0.1]], [0.95, [-0.03, 0.015, -0.03], [0.04, 0.12, 0.08]], [1.25, [0, 0, 0], [0, 0, 0]]] };
+
+  /** Point both forearms at their elbows, from the final pose of the gun. */
+  const target = new V();
+  function arms() {
+    pose.updateMatrix();
+    if (!actor.base) pose.parent.updateMatrix();
+    camera.multiplyMatrices(actor.base ?? pose.parent.matrix, pose.matrix).invert();
+    for (const side of ['L', 'R']) actor.flex.arm(side, target.copy(elbow[side]).applyMatrix4(camera), 1);
+  }
 
   /** Ease out of a pose that was cut off, instead of snapping. */
   function blend(r, dt, active) {
@@ -416,5 +420,5 @@ export function reloadRig(id, model, pose, actor, anchor) {
   const idle = () => { for (let k = 0; k < 17; k++) { fingers.L[k] = restL[k]; fingers.R[k] = restR[k]; } };
   // Geometry is shared between rigs. Only the materials belong to this one.
   const dispose = () => { for (const m of extras) m.material.dispose(); if (H?.part) handle.material.dispose(); };
-  return { perform, blend, idle, fingers, dispose, reset: () => { held.live = false; held.age = 1; held.key = null; }, mag, mag2, motion, handle, magM, mag2M, handleM, slideM, solved };
+  return { perform, blend, idle, arms, fingers, dispose, reset: () => { held.live = false; held.age = 1; held.key = null; }, mag, mag2, motion, handle, magM, mag2M, handleM, slideM, solved };
 }

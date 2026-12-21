@@ -51,19 +51,34 @@ function skinDepth(actor, side, sdf) {
   return { deepest, nearest };
 }
 
-test('every magazine is held by the thumb and at least two fingers without sinking in', async () => {
-  const { actor, load: art } = await setup('arms');
-  for (const [id, list] of Object.entries(specs)) {
-    const sdf = (await targets(id, art)).mag, [p, q, a] = grasps.arms[id].mag;
-    actor.left.position.set(...p);
-    actor.left.quaternion.set(...q);
-    actor.pose('L', a);
-    const { deepest, nearest } = skinDepth(actor, 'L', sdf);
-    for (const [part, d] of Object.entries(deepest)) assert.ok(d > -0.0045, `${id} ${part} is ${(-d * 1000).toFixed(1)} mm deep`);
-    const touching = ['Index', 'Middle', 'Ring', 'Little'].filter((f) => nearest[f] < 0.0025);
-    assert.ok(touching.length >= 2, `${id} only ${touching}`);
-    assert.ok(nearest.Thumb < 0.0025, id + ' thumb');
-    assert.ok(list.mag);
+for (const [what, name, on] of [['magazine', 'mag', ['mag']], ['fore-end', 'support', ['fore', 'pair']]])
+  test(`every ${what} is held by the thumb and at least two fingers without sinking in`, async () => {
+    const { actor, load: art } = await setup('arms');
+    for (const [id, list] of Object.entries(specs)) {
+      const spec = list[name];
+      if (!spec) continue;
+      const sdf = (await targets(id, art, actor, on))[spec.on], [p, q, a] = grasps.arms[id][name];
+      actor.left.position.set(...p);
+      actor.left.quaternion.set(...q);
+      actor.pose('L', a);
+      const { deepest, nearest } = skinDepth(actor, 'L', sdf);
+      for (const [part, d] of Object.entries(deepest)) assert.ok(d > -0.0045, `${id} ${part} is ${(-d * 1000).toFixed(1)} mm deep`);
+      const touching = ['Index', 'Middle', 'Ring', 'Little'].filter((f) => nearest[f] < 0.0025);
+      assert.ok(touching.length >= 2, `${id} only ${touching}`);
+      assert.ok(nearest.Thumb < 0.0025, id + ' thumb');
+    }
+  });
+
+test('resting wrists stay within a comfortable bend', async () => {
+  for (const { def, vm, actor } of await rigs()) {
+    vm.reset();
+    vm.update(0, { ads: 0 });
+    vm.mount.updateMatrixWorld(true);
+    for (const side of ['L', 'R']) {
+      const bend = actor.flex.bend(side);
+      assert.ok(bend < 0.75, `${def.id} ${side} ${bend.toFixed(2)}`);
+      if (process.env.SHOW) console.log(def.id, side, bend.toFixed(2));
+    }
   }
 });
 
@@ -134,8 +149,7 @@ test('takes start and end on the resting grip', async () => {
       for (const t of [0, lengthOf(spec)]) {
         sample(spec, t);
         const d = jump(rest, snapshot(actor, vm));
-        if (def.group === 'Sidearm') d.move = 0, d.turn = 0;
-        assert.ok(d.move < 0.004 && d.turn < 0.03 && (def.group === 'Sidearm' || d.curl < 0.04), `${def.id} ${t} ${JSON.stringify(d)}`);
+        assert.ok(d.move < 0.004 && d.turn < 0.03 && d.curl < 0.04, `${def.id} ${t} ${JSON.stringify(d)}`);
       }
     }
 });
@@ -151,7 +165,7 @@ test('cutting a reload short eases back instead of popping', async () => {
       vm.update(1 / 60, { ads: 0 });
       vm.mount.updateMatrixWorld(true);
       const now = snapshot(actor, vm);
-      if (def.group !== 'Sidearm') assert.ok(jump(last, now).move < 0.09, def.id + ' ' + i + ' ' + jump(last, now).move);
+      assert.ok(jump(last, now).move < 0.09, def.id + ' ' + i + ' ' + jump(last, now).move);
       last = now;
     }
     assert.ok(actor.left.position.distanceTo(vm.debug.anchor.left) < 1e-5, def.id);

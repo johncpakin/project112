@@ -47,27 +47,70 @@ export const specs = {
   shell: { mag: { on: 'mag', f: [0.5, -0.05, -0.86], n: [0, 1, 0], at: [0, 0, 0], lead: 30, along: 20, fixed: -7, free: [null, null, [0.05, 0.3, 0.2], [0.15, 0.35, 0.25]] } },
 };
 
+// Where the off hand lives between reloads. Fingers cross under the fore-end
+// at a slant, so the forearm runs straight back to the elbow. `side` rolls the
+// palm from underneath toward the left flank.
+const under = (z, side = 0.32, more = {}) => ({ on: 'fore', f: [0.86, 0, -0.52], n: [side, 1, 0], at: [0, 40, z], lead: 2, ...more });
+Object.assign(specs.ak, { support: under(-292) });
+Object.assign(specs.m4a1, { support: under(-318, 0.75) });
+Object.assign(specs.mp5, { support: under(-226, 0.4) });
+Object.assign(specs.auto, { support: under(-312, 0.4) });
+Object.assign(specs.sniper, { support: under(-300, 0.3) });
+Object.assign(specs.garand, { support: under(-296, 0.3) });
+specs.double = { support: under(-268, 0.25) };
+specs.pump = { support: under(-326, 0.3) };
+Object.assign(specs.uzi, { support: under(-150, 0.45) });
+Object.assign(specs.p90, { support: { on: 'fore', f: [0.2, 0.1, -0.97], n: [1, 0.1, 0.1], at: [-20, -8, -172], lead: 20 } });
+// Sidearms: the off hand closes over the firing hand's fingers.
+for (const id of ['pistol', 'ember']) specs[id].support = { on: 'pair', f: [0.28, -0.06, -0.96], n: [1, 0.1, 0.18], at: [-30, -14, -46], lead: 22, press: 2.5 };
+
 const flat = [[-0.5, -0.86, -0.6], [-0.48, -0.86, -0.6], [-0.46, -0.84, -0.58], [-0.42, -0.8, -0.55]];
 export async function setup(glove) {
   const loader = new GLTFLoader(), load = async (u) => (await loader.loadAsync('http://local/models/blackwood/' + u + '.glb')).scene;
   const actor = sharedActor(await load(glove), SETTINGS.vm);
   return { actor, load, hands: { L: handModel(actor, 'L'), R: handModel(actor, 'R') } };
 }
-export async function targets(id, load) {
+// The firing hand as a solid, for the hand that wraps around it.
+function skinOf(actor) {
+  const out = [], v = new T.Vector3(), scene = actor.scene, parent = scene.parent;
+  parent?.remove(scene);
+  actor.right.position.set(0, 0, 0);
+  actor.right.quaternion.identity();
+  actor.pose('R', null);
+  scene.updateMatrixWorld(true);
+  actor.right.traverse((m) => {
+    if (!m.isSkinnedMesh) return;
+    const p = m.geometry.attributes.position, flat = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++) m.getVertexPosition(i, v).applyMatrix4(m.matrixWorld).toArray(flat, i * 3);
+    const geometry = new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(flat, 3));
+    geometry.setIndex(m.geometry.index);
+    out.push({ geometry, matrix: new T.Matrix4() });
+  });
+  parent?.add(scene);
+  return out;
+}
+// `need` limits the work to some surfaces, for tests that use only one.
+export async function targets(id, load, actor = null, need = ['mag', 'slide', 'body', 'handle', 'fore', 'pair']) {
   const out = {}, still = new T.Matrix4();
   const spare = loose[id];
   if (id === 'shell') return { mag: field([{ geometry: partGeometry('shell'), matrix: still }], 0.001) };
   const model = await load(id), motion = model.getObjectByName('Motion');
-  out.mag = spare ? field([{ geometry: partGeometry(spare.part), matrix: still }], 0.001) : field(meshesOf(motion, model));
-  out.slide = field(meshesOf(motion, model), 0.0015);
+  if (need.includes('mag')) out.mag = spare ? field([{ geometry: partGeometry(spare.part), matrix: still }], 0.001) : field(meshesOf(motion, model));
+  if (need.includes('slide')) out.slide = field(meshesOf(motion, model), 0.0015);
   const h = handles[id];
   let grab;
   if (h?.box) grab = meshesOf(splitIslands(model, h.box), model);
   else if (h) grab = [{ geometry: partGeometry(h.part), matrix: new T.Matrix4().makeScale(h.flip ? -1 : 1, 1, 1).setPosition(...h.at) }];
+  if (specs[id].support && specs[id].support.on === 'fore' && need.includes('fore')) {
+    const z = specs[id].support.at[2] / 1000;
+    out.fore = field(meshesOf(model), 0.0015, new T.Box3(new T.Vector3(-0.07, -0.1, z - 0.11), new T.Vector3(0.07, 0.16, z + 0.12)));
+  } else if (actor && specs[id].support?.on === 'pair' && need.includes('pair')) {
+    out.pair = field([...meshesOf(model), ...skinOf(actor)], 0.0015, new T.Box3(new T.Vector3(-0.08, -0.1, -0.12), new T.Vector3(0.08, 0.06, 0.12)));
+  }
   const near = new T.Box3(new T.Vector3(-0.09, -0.09, -0.27), new T.Vector3(0.09, 0.2, 0.12));
-  out.body = field(meshesOf(model), 0.0018, near);
+  if (need.includes('body')) out.body = field(meshesOf(model), 0.0018, near);
   // The palm may rest on the receiver while the fingers take the handle.
-  if (grab) { const both = field([...meshesOf(model), ...grab], 0.0018, near); out.handle = both; }
+  if (grab && need.includes('handle')) { const both = field([...meshesOf(model), ...grab], 0.0018, near); out.handle = both; }
   return out;
 }
 
@@ -76,7 +119,7 @@ async function bake(ids) {
   for (const glove of Object.keys(table)) {
     const { actor, load, hands } = await setup(glove);
     for (const id of ids) {
-      const fields = await targets(id, load);
+      const fields = await targets(id, load, actor);
       table[glove][id] = {};
       for (const [name, spec] of Object.entries(specs[id])) {
         const s = spec.flat ? { ...spec, free: flat, thumb: [0.75, 0.1, -0.1, -0.1] } : spec;

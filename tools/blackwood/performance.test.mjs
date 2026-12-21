@@ -13,10 +13,6 @@ const arms = () => load('models/blackwood/arms.glb');
 
 test('every exported motion node moves, and the shared actor returns to rest between takes', async () => {
   const actor = sharedActor(await arms(), SETTINGS.vm);
-  const rest = new Map();
-  actor.scene.traverse((n) => {
-    if (n.isBone) rest.set(n, n.quaternion.clone());
-  });
   const poses = new Set();
   for (const def of BLACKWOOD) {
     const scene = await load(def.url);
@@ -25,6 +21,10 @@ test('every exported motion node moves, and the shared actor returns to rest bet
     const { mag, mag2 } = reload;
     assert.ok(motion, def.id);
     assert.ok(motion.position.length() < 1e-6 && Math.abs(motion.quaternion.w - 1) < 1e-6);
+    // Each prop has its own resting hold.
+    const rest = new Map();
+    vm.update(0, { ads: 0 });
+    actor.scene.traverse((n) => { if (n.isBone) rest.set(n, n.quaternion.clone()); });
     const R = def.reload;
     const spec = R.full ?? R.one?.[0] ?? R.empty;
     let moved = false;

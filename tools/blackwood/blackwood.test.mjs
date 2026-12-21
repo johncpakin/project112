@@ -47,7 +47,7 @@ test('the twelve prop GLBs fit the same pair of hands and keep the normal loadou
     const s = { ads: 0, time: 1, mag: 1 };
     vm.update(1 / 60, s);
     assert.equal(actor.scene.parent, vm.debug.pose);
-    assert.equal(actor.left.visible, d.group !== 'Sidearm');
+    assert.ok(actor.left.visible);
     assert.ok(actor.left.position.distanceTo(vm.debug.anchor.left) < 1e-5);
     assert.ok(vm.debug.anchor.right.length() < 0.001);
     assert.ok(vm.debug.anchor.tip.z < -0.09);

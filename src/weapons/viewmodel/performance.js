@@ -29,7 +29,7 @@ export function performanceRig(id, model, pose, actor, anchor) {
   const motion = model.getObjectByName('Motion');
   const [strength, recovery] = recoil[id];
   const reload = reloadRig(id, model, pose, actor, anchor);
-  const { left } = actor, elbow = new T.Vector3();
+  const { left } = actor;
   const shotP = new T.Vector3(), shotQ = new T.Quaternion(), euler = new T.Euler();
 
   function perform(s, since, dt = 0) {
@@ -43,7 +43,6 @@ export function performanceRig(id, model, pose, actor, anchor) {
       motion.position.set(0, 0, 0);
       motion.quaternion.identity();
     }
-    actor.arm.L = actor.arm.R = 0;
     pose.position.set(0, 0, 0);
     pose.quaternion.identity();
     reload.idle();
@@ -64,16 +63,11 @@ export function performanceRig(id, model, pose, actor, anchor) {
       } else if (cyclers[id]) motion.position.z = flick * cyclers[id];
       else if (id !== 'double' && id !== 'p90') motion.rotation.x = 0.025 * flick;
     }
-    const easing = reload.blend(s.reload, dt, active);
-    const moving = active || easing;
-    actor.flex(pose, moving || inspect > 0, 'relaxed', 0, 0, 0, id);
-    if (moving) {
-      actor.pose('L', reload.fingers.L);
-      actor.pose('R', reload.fingers.R);
-      for (const side of ['L', 'R']) {
-        if (actor.arm[side] > 0) actor.flex.arm(side, elbow.copy(actor.arm.elbow[side]).applyMatrix4(actor.arm.camera), actor.arm[side]);
-      }
-    }
+    reload.blend(s.reload, dt, active);
+    actor.flex(pose, true, 'relaxed', 0, 0, 0, id);
+    actor.pose('L', reload.fingers.L);
+    actor.pose('R', reload.fingers.R);
+    reload.arms();
   }
   return { perform, motion, reload, reset: reload.reset, dispose: reload.dispose };
 }

@@ -155,6 +155,7 @@ export function gloveControls(scene) {
     dir.sub(outward.copy(joint.parent.position)).normalize();
     straight.copy(wristAxis[side]).normalize();
     const angle = dir.angleTo(straight);
+    s.angle = angle;
     if (angle > bend) {
       scratch.setFromUnitVectors(straight, dir);
       dir.copy(straight).applyQuaternion(turnTo.identity().slerp(scratch, bend / angle));
@@ -165,6 +166,7 @@ export function gloveControls(scene) {
     joint.quaternion.slerp(turnTo, weight);
     dirty = true;
   };
+  flex.bend = (side) => sleeves[side === 'L' ? 0 : 1].angle ?? 0;
   flex.set = (side, angles) => {
     controls[side](angles);
     if (angles) dirty = true;

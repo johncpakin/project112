@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { importedPerformance } from './imported.js';
 import { gloveControls } from './gloves.js';
 import { performanceRig } from './performance.js';
+import { grasps } from './grasps.js';
 import { prepareViewModel, solveAds } from './common.js';
 
 // One skinned actor shared across the entire loadout. A switch moves the actor to
@@ -20,8 +21,6 @@ export function sharedActor(scene, settings) {
     rest: left.quaternion.clone(),
     flex,
     pose: flex.set,
-    // Set by the reload each frame: how strongly each forearm aims at its elbow.
-    arm: { L: 0, R: 0, camera: null, elbow: null },
   };
 }
 
@@ -43,7 +42,6 @@ export function createBlackwoodViewModel(def, gltf, S, actor) {
     anchor = contacts(model);
   const short = def.group === 'Sidearm',
     compact = def.family === 'smg';
-  const oneHand = short;
   mount.name = 'vm_blackwood_' + def.id;
   mount.add(base);
   base.add(pose);
@@ -58,11 +56,11 @@ export function createBlackwoodViewModel(def, gltf, S, actor) {
     short ? -0.39 : compact ? -0.36 : -0.39,
   );
   base.rotation.set(0.05, short ? 0.105 : 0.14, -0.035, 'YXZ');
-  const rest = actor.rest.clone();
-  if (actor.fitted && !def.imported && !oneHand) {
-    // Bring the knuckle row under the model while retaining the elbow direction.
-    rest.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -0.5));
-    anchor.left.y -= 0.007;
+  // The off hand rests on a hold solved against this prop's own fore-end.
+  const rest = actor.rest.clone(), hold = grasps[actor.fitted ? 'fingerless' : 'arms'][def.id]?.support;
+  if (hold && !def.imported) {
+    anchor.left.fromArray(hold[0]);
+    rest.fromArray(hold[1]).normalize();
   }
   const muzzle = model.getObjectByName('Tip');
   const ejection = new THREE.Object3D();
@@ -82,7 +80,7 @@ export function createBlackwoodViewModel(def, gltf, S, actor) {
     const { left, right } = actor;
     left.position.copy(anchor.left);
     right.position.copy(anchor.right);
-    left.visible = !oneHand;
+    left.visible = true;
     left.quaternion.copy(rest);
     right.rotation.set(0, 0, 0);
     since += dt;
