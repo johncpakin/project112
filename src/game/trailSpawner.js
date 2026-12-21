@@ -3,6 +3,7 @@
 // far behind are culled so the budget recycles. A few are already shambling down the trail toward the
 // player. Tunables: GAME.trail in ./config.js.
 import * as THREE from 'three';
+import { openGround } from './camps/approach.js';
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const randIn = (r) => (Array.isArray(r) ? rand(r[0], r[1]) : r);
@@ -65,7 +66,7 @@ export function createTrailSpawner({ zombies, tc, player, world, settings }) {
     trail: tc.trail, camp: tc.camp,
     px: player.position.x, pz: player.position.z,
     half: (world.size ?? 400) / 2 - 3,
-    isBlocked: (x, z, r) => zombies.isBlocked?.(x, z, r) ?? false,
+    isBlocked: (x, z, r) => !openGround(zombies, x, z, r),
     inView: (x, y, z) => zombies.inView?.(_p.set(x, y, z), 1.2) ?? false,
     heightAt,
   });
@@ -158,7 +159,7 @@ export function createTrailSpawner({ zombies, tc, player, world, settings }) {
     // composition follows where on the trail the zombie is placed (runners lurk in the last third)
     const ps = spot.s / trail.length;
     const type = pickWeighted(c.mix(ps));
-    const walker = Math.random() < lerp(c.walkerChance[0], c.walkerChance[1], ps) && type !== 'crawler';
+    const walker = Math.random() < lerp(c.walkerChance[0], c.walkerChance[1], ps);
     spawnAt(spot, type, walker);
   }
 

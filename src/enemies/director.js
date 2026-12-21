@@ -202,7 +202,9 @@ export function createDirector(sys) {
   function spawnOne() {
     const w = W();
     const def = waveDef(st.wave);
-    const type = st.queue ? st.queue[st.queue.length - 1] : pickType(st.wave);
+    let type = st.queue ? st.queue[st.queue.length - 1] : pickType(st.wave);
+    // Crawlers only rise among a camp's tents. Without room there for a while, a walker comes instead.
+    if (type === 'crawler' && st.fails >= 8) { type = 'shambler'; st.fails = 0; }
     const hpScale = def ? (def.hpScale ?? 1) : 1 + w.hpPerWave * (st.wave - 1);
     const speedScale = def ? (def.speedScale ?? 1) : Math.min(w.speedCap, 1 + w.speedPerWave * (st.wave - 1));
     const o = { type, aggro: true, hpScale, speedScale, wave: st.wave };
@@ -220,7 +222,7 @@ export function createDirector(sys) {
         z = sys.spawnAround?.(a, rMin, rMax, ang, ring ? { ...o, ringMinPlayer: ring[2], ringSeenOk: true } : o);
       }
     }
-    if (!z && !st.cfg.spawnInSector && (!a || st.fails >= 4)) z = sys.spawnOutOfSight(o); // no ring spot for a while -> anywhere out of sight
+    if (!z && !st.cfg.spawnInSector && (!a || (st.fails >= 4 && type !== 'crawler'))) z = sys.spawnOutOfSight(o); // no ring spot for a while -> anywhere out of sight
     if (z) {
       st.sectorIdx++;
       st.fails = 0;

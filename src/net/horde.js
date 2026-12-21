@@ -8,7 +8,7 @@ export const validNumber = n => Number.isFinite(n) && Math.abs(n) < 10000;
 export function captureEnemy(z) {
   const { position: p, current: action, model } = z;
   return {
-    id: z.spawnId, type: z.type, character: z.character, face: z.faceSeed,
+    id: z.spawnId, type: z.type, character: z.character, face: z.faceSeed, walk: z.walkId,
     x: round(p.x), y: round(p.y), z: round(p.z), yaw: round(z.heading),
     scale: round(z.scale), hp: round(z.health), max: z.maxHealth, state: z.state,
     crawl: z.crawling, aggro: z.aggro, phase: z.phase,
@@ -44,7 +44,7 @@ export function createHorde(ctx) {
       let entry = replicas.get(r.id);
       if (!entry) {
         const z = zombies.spawn(r.x, r.z, {
-          type: r.type, character: r.character, faceSeed: Number.isInteger(r.face) ? r.face : undefined,
+          type: r.type, character: r.character, faceSeed: Number.isInteger(r.face) ? r.face : undefined, walkId: r.walk,
           scale: r.scale, heading: r.yaw, intro: false, force: true,
         });
         if (!z) continue;

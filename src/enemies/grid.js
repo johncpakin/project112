@@ -3,6 +3,10 @@
 // collider within `padding` of the query point (used for look-ahead avoidance).
 // Rebuilt automatically if world.colliders is replaced or changes length (streamed worlds).
 
+/** Low rocks and logs are walked over like the player does (src/player/collision.js). Taller tops are walls. */
+export const STEP_HEIGHT = 0.65;
+export const canStep = c => c.walkTop != null && c.walkTop - c.base <= STEP_HEIGHT;
+
 export function createZombieColliderGrid(getColliders, { cellSize = 4, padding = 2.6 } = {}) {
   let cells = new Map();
   let builtFrom = null;
@@ -42,15 +46,18 @@ export function createZombieColliderGrid(getColliders, { cellSize = 4, padding =
     return cells.get(key(Math.floor(x / cellSize), Math.floor(z / cellSize))) || empty;
   }
 
-  /** Push circle (pos.x/pos.z, r) out of colliders. Mutates pos. Returns true on contact. */
-  function resolve(pos, r, iterations = 2) {
+  /**
+   * Push circle (pos.x/pos.z, r) out of colliders. Mutates pos. Returns true on contact.
+   * Anything low enough to step on is ignored unless `all` (placing a spawn).
+   */
+  function resolve(pos, r, iterations = 2, all = false) {
     let hit = false;
     for (let it = 0; it < iterations; it++) {
       let moved = false;
       const list = query(pos.x, pos.z);
       for (let i = 0; i < list.length; i++) {
         const c = list[i];
-        if (c.disabled) continue;
+        if (c.disabled || (!all && canStep(c))) continue;
         const dx = pos.x - c.x, dz = pos.z - c.z;
         const min = c.radius + r;
         const d2 = dx * dx + dz * dz;
@@ -66,7 +73,22 @@ export function createZombieColliderGrid(getColliders, { cellSize = 4, padding =
     return hit;
   }
 
-  /** True if a circle at (x, z) of radius r overlaps any collider. */
+  /** Ground height for a body of radius r at (x, z): `terrain`, or the rounded top of a low rock or log. */
+  function support(x, z, r, terrain) {
+    let height = terrain;
+    const list = query(x, z);
+    for (let i = 0; i < list.length; i++) {
+      const c = list[i];
+      if (c.walkTop == null || c.disabled || !canStep(c)) continue;
+      const reach = c.radius + r;
+      const d2 = (x - c.x) ** 2 + (z - c.z) ** 2;
+      if (d2 >= reach * reach) continue;
+      height = Math.max(height, c.walkTop + (terrain - c.walkTop) * d2 / (reach * reach));
+    }
+    return height;
+  }
+
+  /** True if a circle at (x, z) of radius r overlaps any collider, low ones included. */
   function blocked(x, z, r) {
     const list = query(x, z);
     for (let i = 0; i < list.length; i++) {
@@ -78,7 +100,7 @@ export function createZombieColliderGrid(getColliders, { cellSize = 4, padding =
     return false;
   }
 
-  /** True if a circle of radius r can sweep from (ax, az) to (bx, bz) without touching a collider. */
+  /** True if a circle of radius r can sweep from (ax, az) to (bx, bz) without touching a wall (low rocks and logs are stepped over). */
   function segmentClear(ax, az, bx, bz, r) {
     const dx = bx - ax, dz = bz - az;
     const len = Math.hypot(dx, dz);
@@ -88,7 +110,7 @@ export function createZombieColliderGrid(getColliders, { cellSize = 4, padding =
       const list = query(ax + (dx * s) / steps, az + (dz * s) / steps);
       for (let i = 0; i < list.length; i++) {
         const c = list[i];
-        if (c.disabled) continue;
+        if (c.disabled || canStep(c)) continue;
         const t = Math.max(0, Math.min(1, ((c.x - ax) * dx + (c.z - az) * dz) / l2));
         const ex = ax + dx * t - c.x, ez = az + dz * t - c.z;
         const m = c.radius + r;
@@ -98,5 +120,5 @@ export function createZombieColliderGrid(getColliders, { cellSize = 4, padding =
     return true;
   }
 
-  return { query, resolve, blocked, segmentClear, padding, rebuild: () => { builtFrom = null; } };
+  return { query, resolve, support, blocked, segmentClear, padding, rebuild: () => { builtFrom = null; } };
 }

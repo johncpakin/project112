@@ -1,7 +1,7 @@
 // Three end-of-route defences. The host owns the wave director, enemy targets
 // and breach damage. Guests render the host's board state and incoming waves.
 import { Vector3 } from 'three';
-import { createCampRoutes } from './approach.js';
+import { createCampRoutes, openGround } from './approach.js';
 
 const defences = {
   lakeside: {
@@ -125,7 +125,7 @@ export function createOuterEncounter(svc) {
         const near = p => Math.hypot(p.position.x - x, p.position.z - z);
         candidate.set(x, spawn.y, z);
         const closest = ctx.multiplayer?.active ? ctx.multiplayer.nearestPlayer(candidate) : player;
-        if (near(closest) < (depth ? 1.4 : 2.6) || zombies.isBlocked(x, z, 0.58) ||
+        if (near(closest) < (depth ? 1.4 : 2.6) || !openGround(zombies, x, z, 0.58) ||
             zombies.list.some(b => b.isAlive && near(b) < 1.15)) continue;
         const enemy = zombies.spawn(x, z, { ...opts, heading, rise: !barricaded, aggro: true });
         if (!enemy) return null;

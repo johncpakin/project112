@@ -1,3 +1,6 @@
+/** Free ground a zombie may rise from: nothing solid, not in a tent or behind a bunker, with a way to the squad. */
+export const openGround = (zombies, x, z, r) => !zombies.isBlocked?.(x, z, r) && zombies.canSpawn?.(x, z, r) !== false;
+
 // A small walkability grid for the cluttered clearing. Most chases have a
 // straight approach. Only search when a tent, drum or the machine blocks it.
 // Each route search reuses the same queue and parent array.

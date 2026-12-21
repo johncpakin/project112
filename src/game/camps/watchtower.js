@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { createTowerRadar } from '../../ui/towerRadar.js';
 import ladderCycle from '../../player/ladderCycle.json' with { type: 'json' };
 import { createZombieColliderGrid } from '../../enemies/grid.js';
-import { createCampRoutes } from './approach.js';
+import { createCampRoutes, openGround } from './approach.js';
 
 const smooth = t => THREE.MathUtils.smoothstep(t, 0, 1);
 
@@ -103,9 +103,9 @@ export function createWatchtowerEncounter(svc) {
     const c = camp.position, bearing = Math.atan2(dest.x - c.x, dest.z - c.z);
     for (let k = 0; k < 24; k++) {
       const a = k < 16 ? bearing + 0.48 * Math.sin(angle + k * 2.4) : angle + k;
-      const r = 13 + (k + n) % 5;
+      const r = (opts.type === 'crawler' ? 10 : 13) + (k + n) % 5;
       const x = c.x + Math.sin(a) * r, z = c.z + Math.cos(a) * r;
-      if (zombies.isBlocked(x, z, 0.75) || zombies.list.some(b => b.isAlive && Math.hypot(b.position.x - x, b.position.z - z) < 1.3)) continue;
+      if (!openGround(zombies, x, z, 0.75) || zombies.list.some(b => b.isAlive && Math.hypot(b.position.x - x, b.position.z - z) < 1.3)) continue;
       return zombies.spawn(x, z, { ...opts, rise: true, aggro: true });
     }
     return null;

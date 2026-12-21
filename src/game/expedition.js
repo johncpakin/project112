@@ -9,9 +9,9 @@ export function createExpedition(ctx, interact) {
     A2: ['Ash Walker', 'shambler', 'lurcher', ['runner','shambler']],
     B2: ['The Siren', 'runner', 'screamer', ['shambler','shambler']],
     C2: ['Outrider', 'runner', 'relentless', ['runner','runner']],
-    D2: ['Reed Stalker', 'shambler', 'prowler', ['crawler','crawler']],
+    D2: ['Reed Stalker', 'shambler', 'prowler', ['shambler','shambler']],
     E2: ['Tollkeeper', 'shambler', 'relentless', ['runner','runner']],
-    F2: ['The Trapper', 'runner', 'feigner', ['crawler','runner']],
+    F2: ['The Trapper', 'runner', 'feigner', ['shambler','runner']],
     G2: ['Fire Chaser', 'runner', 'sprinter', ['runner','shambler','runner']],
   };
   let crossing;

@@ -156,6 +156,15 @@ try {
   await b.run('game.zombies.list[0].takeDamage(100,{part:"body"})');
   await both(c => c.wait('game.zombies.list[0].isDead'));
   console.log('Movement and guest hits replicated');
+  // Every zombie must walk the same way on both screens (src/enemies/gaits.js).
+  await a.run(`(() => { game.zombies.despawnAll(); for (let i = 0; i < 6; i++) game.zombies.spawn(-10 + 4 * i, -26,
+    { type: i % 3 ? 'shambler' : 'runner', rise: false, aggro: true, force: true, personality: 'relentless' }); })()`);
+  await b.wait('game.zombies.list.length === 6 && game.zombies.list.every(z => z.gaits?.applied)');
+  const walks = c => c.run('game.zombies.list.filter(z => z.isAlive).map(z => z.walkId).sort((x, y) => x - y).join()');
+  const dealt = await walks(a);
+  assert.equal(new Set(dealt.split(',').map(w => w % 40)).size, 6);
+  assert.equal(await walks(b), dealt);
+  console.log('Six different walks, the same on both screens', dealt);
   await a.run(`(() => {
     const p = game.multiplayer.remotes.get(2).position;
     game.zombies.spawn(p.x, p.z - 1, { type: 'runner', rise: false, aggro: true, heading: 0, force: true });

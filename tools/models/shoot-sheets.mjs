@@ -1,4 +1,5 @@
 // node tools/models/shoot-sheets.mjs OUTDIR "name|prop=auto&view=eye" ...
+// PAGE=gait-sheet picks another sheet page in this folder.
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -30,7 +31,7 @@ try {
   await send('Runtime.enable');
   for (const job of jobs) {
     const [name, query] = job.split('|');
-    await send('Page.navigate', { url: base + '/tools/models/reload-sheet.html?' + query });
+    await send('Page.navigate', { url: base + '/tools/models/' + (process.env.PAGE ?? 'reload-sheet') + '.html?' + query });
     let title = '';
     for (let i = 0; i < 200 && !title?.startsWith('ready'); i++) { await sleep(100); title = await run('document.title'); }
     const [width, height] = (await run('[document.querySelector("canvas").clientWidth, document.querySelector("canvas").clientHeight]')) ?? [800, 600];

@@ -251,6 +251,7 @@ export const SETTINGS = {
   spawnScale: [0.94, 1.06],   // random per-zombie size (±6 %)
   animRateJitter: [0.93, 1.07], // per-zombie play-rate of idles / fidgets / screams / falls (locomotion stays speed-matched)
   rngSeed: null,              // seed of the enemies RNG (rng.js); null = random. zombies.reseed(n) at runtime
+  crawlerMargin: 4,           // crawlers only rise this far inside a camp's clearing (the tents), never in the forest
   riseTime: 1.4,              // s for rise-from-ground spawns (opts.rise)
 
   // ---- death / corpses ----

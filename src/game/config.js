@@ -19,16 +19,15 @@ export const GAME = {
     walkerChance: [0.25, 0.4], // share that are already shambling down the trail toward the player
     walkerStep: 12,            // m down the trail per walk leg (re-targeted every walkerRetarget s)
     walkerRetarget: 9,
-    // type weights vs the spawn spot's trail position p in [0,1]: mostly shamblers, a lurking crawler or two, runners late
+    // type weights vs the spawn spot's trail position p in [0,1]: mostly shamblers, runners late. Crawlers only rise in camps.
     mix(p) {
       return {
         shambler: 1,
-        crawler: p > 0.08 ? 0.16 : 0,
         runner: p > 0.66 ? 0.22 : 0,
       };
     },
     // pre-seeded first encounter so the first contact comes ~25-35 m down the trail
-    preseed: { count: 3, s: [27, 36], lateral: [3, 9], types: ['shambler', 'shambler', 'crawler'] },
+    preseed: { count: 3, s: [27, 36], lateral: [3, 9], types: ['shambler', 'shambler', 'shambler'] },
     endMargin: 6,              // no ambient spawns this close (arc length) to the trail end
   },
 
@@ -41,7 +40,7 @@ export const GAME = {
     // Per-type spawn distance from the camp centre: [min, max, closest allowed to the player].
     // Slow types start close and fast types far, so each takes roughly 10-20 s to reach you.
     ringByType: {
-      crawler: [15, 21, 11],   // ~1.1 m/s
+      crawler: [5, 12.5, 5],   // ~1.1 m/s, out of the ground between the tents
       shambler: [24, 32, 15],  // ~1.4 m/s
       runner: [42, 58, 20],    // ~4.2 m/s
     },
@@ -126,15 +125,15 @@ export const CAMPAIGN = {
       flavor: 'The long way round · quieter',
       trail: {
         budget: [3, 6], spawnInterval: [4.2, 2.8], ahead: [35, 80], lateral: [5, 18], walkerChance: [0.15, 0.3],
-        mix(p) { return { shambler: 1, crawler: p > 0.15 ? 0.3 : 0.1, runner: p > 0.8 ? 0.1 : 0 }; },
-        preseed: { count: 2, s: [30, 42], lateral: [4, 10], types: ['shambler', 'crawler'] },
+        mix(p) { return { shambler: 1, runner: p > 0.8 ? 0.1 : 0 }; },
+        preseed: { count: 2, s: [30, 42], lateral: [4, 10], types: ['shambler', 'shambler'] },
       },
     },
     nasty: {
       flavor: 'The short way · crawling with them',
       trail: {
         budget: [7, 12], spawnInterval: [2.2, 1.2], ahead: [30, 65], lateral: [4, 15], walkerChance: [0.35, 0.55],
-        mix(p) { return { shambler: 1, runner: 0.3 + 0.35 * p, crawler: 0.12 }; },
+        mix(p) { return { shambler: 1, runner: 0.3 + 0.35 * p }; },
         preseed: { count: 4, s: [26, 38], lateral: [3, 9], types: ['runner', 'shambler', 'shambler', 'runner'] },
       },
     },
@@ -142,7 +141,7 @@ export const CAMPAIGN = {
       flavor: '',
       trail: {
         budget: [5, 9], spawnInterval: [3.0, 1.8], walkerChance: [0.25, 0.4],
-        mix(p) { return { shambler: 1, crawler: 0.15, runner: p > 0.4 ? 0.25 : 0.08 }; },
+        mix(p) { return { shambler: 1, runner: p > 0.4 ? 0.25 : 0.08 }; },
         preseed: { count: 2, s: [30, 40], lateral: [4, 10], types: ['shambler', 'shambler'] },
       },
     },

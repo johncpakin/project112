@@ -169,3 +169,10 @@ node --test tools/range/range.test.mjs
 ```
 
 `--proof` renders eight close and wide checks. Add `--draft` to skip the export.
+
+## Enemy checks
+
+- `node --test tools/pathing.test.mjs tools/spawns.test.mjs tools/gaits.test.mjs`: obstacles, spawn placement in all seven camps and the walks, in the real world built headless by `game_sim/realWorld.mjs`.
+- `node tools/game_sim/obstacles.mjs`: table of crossing times per obstacle kind.
+- `SHOTS=dir node tools/enemies_check.mjs URL`: a wave through the Survivor Camp tents and a step over a log in headless Chrome.
+- `PAGE=gait-sheet BASE=URL node tools/models/shoot-sheets.mjs OUTDIR "walks|t=3" "runs|run=1&t=3"`: all twenty walks side by side.

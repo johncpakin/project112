@@ -1,6 +1,6 @@
 // Checkpoint Echo's director may only place runners in the forward fan.
 // Keep a clear approach to the first barriers, then path around camp props.
-import { createCampRoutes } from './approach.js';
+import { createCampRoutes, openGround } from './approach.js';
 
 export function createField(svc, gun) {
   const { ctx, zombies, player } = svc;
@@ -30,7 +30,7 @@ export function createField(svc, gun) {
       const dx = Math.cos(a), dz = Math.sin(a);
       const x = apex.x + dx * d, z = apex.z + dz * d;
       if (Math.max(Math.abs(x), Math.abs(z)) > bound || tooClose(player, x, z) ||
-          zombies.isBlocked(x, z, 0.85)) continue;
+          !openGround(zombies, x, z, 0.85)) continue;
       if (ctx.multiplayer?.active) for (const p of ctx.multiplayer.remotes.values()) {
         if (tooClose(p, x, z)) continue candidates;
       }

@@ -10,6 +10,8 @@
 import * as THREE from 'three';
 import { TYPES, PERSONALITIES } from './config.js';
 import { instantiate, hipsAt } from './assets.js';
+import { canStep } from './grid.js';
+import { GaitLayer, profileOf, paceOf, limpOf } from './gaits.js';
 import { rng, rand, randIn, pickWeighted, pickKey } from './rng.js';
 
 const DEAD_STATES = new Set(['dying', 'dead', 'sinking', 'pooled']);
@@ -100,6 +102,8 @@ export class Zombie {
   reset(x, z, opts = {}) {
     this.spawnId = nextSpawnId++; // unique even when a pooled body respawns between packets
     this.targetPlayer = null;
+    this.gaits?.restore();
+    this.walkId = opts.walkId ?? -1;       // which of the walks in gaits.js (-1: the bare clips)
     const S = this.sys.settings;
     const type = TYPES[opts.type] ? opts.type : 'shambler';
     const cfg = TYPES[type];
@@ -129,11 +133,16 @@ export class Zombie {
     this.staggerT = 0;
     this.flinchT = 10; this.flinchAmp = 0;
     this.curSpeed = 0;
+    this.lift = 0;
+    this.limp = this.limpWas = 1;
     this.sepX = 0; this.sepZ = 0;
     this.avoidSide = rng() < 0.5 ? -1 : 1;
     this.unstickT = 0;
     this.detour = null;
     this.stuckCount = 0;
+    this.squeezeT = 0;
+    this.path ??= { x: 0, z: 0, t: 0, valid: false, direct: false };
+    this.path.t = 0; this.path.valid = false;
     this.stuckT = 0; this.stuckX = x; this.stuckZ = z;
     this.perceptionT = rng() * S.perceptionInterval;
     this.home = { x, z };
@@ -457,10 +466,10 @@ export class Zombie {
 
   clipMeta(name) { return this.template.meta[this.clipName(name)] ?? {}; }
 
-  /** Locomotion clip for the current gait (wander = walk). */
+  /** Locomotion clip for the current gait (wander = walk). Some walks are the run clip, slowed to a lope. */
   gaitClip() {
     if (this.state === 'wander') return 'walk';
-    return this.gait === 'run' ? 'run' : 'walk';
+    return this.gait === 'run' || (this.walkId >= 0 && profileOf(this.walkId).clip === 'run') ? 'run' : 'walk';
   }
 
   /** Locomotion clip + play-rate matched to the actual ground speed (no foot sliding). */
@@ -468,7 +477,8 @@ export class Zombie {
     let name;
     if (this.crawling) name = burst && this.template.hasClip('crawl_run') ? 'crawl_run' : 'crawl';
     else name = this.gaitClip();
-    const natural = (this.clipMeta(name).speed ?? 1) * this.scale;
+    const pace = this.walkId >= 0 && !this.crawling ? paceOf(this.walkId, name) : 1;
+    const natural = (this.clipMeta(name).speed ?? 1) * this.scale * pace;
     let ts = Math.max(this.curSpeed, 0.05) / natural;
     const k = this.sys.settings.animRateMatch;
     if (k !== 1) ts = Math.pow(ts, k);
@@ -1003,6 +1013,8 @@ export class Zombie {
     if (!this.isDead && this.state !== 'rise' && !still && !this.isDown) {
       if (moveSpeed > 0) {
         if (this.staggerT > 0) moveSpeed *= S.staggerSlow + (1 - S.staggerSlow) * (1 - this.staggerT / S.staggerTime);
+        this.limp = this.walkId >= 0 && !this.crawling && !this.isBoss ? limpOf(this) : 1;
+        moveSpeed *= this.limp;
         this.steer(dt, targetX, targetZ, moveSpeed * this.huntSpeed, turnRate);
       } else {
         if (faceOnly && dist > 0.05) this.turnToward(Math.atan2(dx, dz), turnRate, dt);
@@ -1213,7 +1225,7 @@ export class Zombie {
       const a = rng() * Math.PI * 2, r = rand(3, 10);
       const x = clamp(this.home.x + Math.cos(a) * r, -half, half);
       const z = clamp(this.home.z + Math.sin(a) * r, -half, half);
-      if (!this.sys.grid.blocked(x, z, this.radius + 0.2)) {
+      if (!this.sys.grid.blocked(x, z, this.radius + 0.2) && this.sys.grid.segmentClear(this.position.x, this.position.z, x, z, this.radius)) {
         this.wanderTarget.x = x; this.wanderTarget.z = z;
         this.setState('wander');
         this.curSpeed = this.cfg.wanderSpeed * 0.5;
@@ -1268,7 +1280,13 @@ export class Zombie {
     // Camp routes already account for static obstacles. Recheck at 3 Hz,
     // tracking a moving target every frame on a clear stretch.
     let routed = false;
-    if (this.huntRoute && !this.feint) {
+    // Hunting a player: the shared flow field (nav.js) leads around tents, fences and bunkers. The lodge
+    // keeps its own route (windows, loft), and so do the boss's wide body and attackers of a machine.
+    const hunting = this.state === 'chase' && !this.huntTarget && !this.floor && !this.feint && !this.isBoss;
+    if (hunting && !this.huntRoute?.defender) routed = this.followPath(dt);
+    if (routed) {
+      if (!this.path.direct) { tx = this.path.x; tz = this.path.z; }
+    } else if (this.huntRoute && !this.feint) {
       const w = this.waypoint ??= { t: 0 };
       w.t -= dt;
       if (w.t <= 0 || (!w.direct && Math.hypot(pos.x - w.x, pos.z - w.z) < 0.4)) {
@@ -1277,16 +1295,19 @@ export class Zombie {
         w.direct = !w.valid || (w.x === tx && w.z === tz);
       }
       routed = w.valid;
-      if (routed) {
-        this.detour = null;
-        if (!w.direct) { tx = w.x; tz = w.z; }
+      if (routed && !w.direct) { tx = w.x; tz = w.z; }
+      // Outside the route's clearing, or cut off inside it.
+      if (!routed && hunting && this.followPath(dt)) {
+        routed = true;
+        if (!this.path.direct) { tx = this.path.x; tz = this.path.z; }
       }
     }
-    // local detour waypoint (set when wedged in a pocket of trunks/rocks)
+    // local detour waypoint (set when wedged). A route only yields to one the stuck check asked for.
+    if (routed && this.detour && !this.detour.wedged) this.detour = null;
     if (this.detour) {
       this.detour.t -= dt;
       const dd = Math.hypot(this.detour.x - pos.x, this.detour.z - pos.z);
-      if (dd < 0.5 || this.detour.t <= 0 || goalDist < 3) this.detour = null;
+      if (dd < 0.5 || this.detour.t <= 0 || (goalDist < 3 && !this.detour.wedged)) this.detour = null;
       else { tx = this.detour.x; tz = this.detour.z; }
     }
     let dx = tx - pos.x, dz = tz - pos.z;
@@ -1300,7 +1321,7 @@ export class Zombie {
     let ax = 0, az = 0;
     for (let i = 0; list && i < list.length; i++) {
       const c = list[i];
-      if (c.disabled) continue;
+      if (c.disabled || canStep(c)) continue;
       const cx = c.x - pos.x, cz = c.z - pos.z;
       const along = cx * dx + cz * dz;
       if (along < -c.radius || along > look + c.radius) continue;
@@ -1324,28 +1345,36 @@ export class Zombie {
     const diff = this.turnToward(Math.atan2(fx, fz), turnRate, dt);
     const h = this.root.rotation.y;
     const k = clamp(Math.cos(diff), 0.2, 1); // slow down while turning hard
-    const v = speed * k;
+    // clambering over a rock or log costs some pace
+    const v = speed * k * (1 - 0.45 * Math.min(1, this.lift / 0.5));
 
     const x0 = pos.x, z0 = pos.z;
     _pos.x = pos.x + Math.sin(h) * v * dt;
     _pos.z = pos.z + Math.cos(h) * v * dt;
     this.constrain(_pos);
     pos.x = _pos.x; pos.z = _pos.z;
-    pos.y = this.floor?.y ?? this.sys.heightAt(pos.x, pos.z);
+    this.stand();
 
     const moved = Math.hypot(pos.x - x0, pos.z - z0);
     const actual = dt > 0 ? moved / dt : 0;
-    this.curSpeed += (actual - this.curSpeed) * (1 - Math.exp(-10 * dt));
+    // Smooth the even pace under a limp, so the clip rate surges with the body and not a beat later.
+    const even = this.curSpeed / this.limpWas;
+    this.curSpeed = (even + (actual / this.limp - even) * (1 - Math.exp(-10 * dt))) * this.limp;
+    this.limpWas = this.limp;
 
-    if (routed) return;
-    // stuck detection -> flip the preferred avoidance side and sidestep for a bit
+    if (this.squeezeT > 0) this.squeezeT -= dt;
+    // stuck detection -> flip the preferred avoidance side and sidestep for a bit. Routed bodies get it too:
+    // a crowd or a rounding error at a corner can still pin one.
     this.stuckT += dt;
     if (this.stuckT >= S.stuckCheckInterval) {
       const prog = Math.hypot(pos.x - this.stuckX, pos.z - this.stuckZ);
       if (prog < 0.25 * speed * this.stuckT && goalDist > this.cfg.attackRange + 0.6) {
-        this.stuckCount = (this.stuckCount ?? 0) + 1;
-        if (this.stuckCount >= 2 && !this.detour) this.findDetour(tx, tz);
-        else { this.avoidSide = -this.avoidSide; this.unstickT = 0.9; }
+        this.stuckCount++;
+        this.path.t = 0;
+        if (this.stuckCount >= 4 && !this.isBoss) this.squeezeT = 1.5; // last resort: edge through, still walking
+        if (this.stuckCount >= 2 && !this.detour) {
+          if (this.findDetour(tx, tz)) this.detour.wedged = routed;
+        } else { this.avoidSide = -this.avoidSide; this.unstickT = 0.9; }
       } else {
         this.stuckCount = 0;
       }
@@ -1364,8 +1393,7 @@ export class Zombie {
         const x = pos.x + Math.sin(a) * d, z = pos.z + Math.cos(a) * d;
         if (Math.abs(x) > half || Math.abs(z) > half) continue;
         if (!grid.blocked(x, z, r) && grid.segmentClear(pos.x, pos.z, x, z, r)) {
-          this.detour = { x, z, t: 3 };
-          this.stuckCount = 0;
+          this.detour = { x, z, t: 3, wedged: false };
           return true;
         }
       }
@@ -1383,12 +1411,32 @@ export class Zombie {
     _pos.z = pos.z + this.sepZ * dt * 0.8;
     this.constrain(_pos);
     pos.x = _pos.x; pos.z = _pos.z;
-    pos.y = this.floor?.y ?? this.sys.heightAt(pos.x, pos.z);
+    this.stand();
+  }
+
+  /** Feet on the floor, the ground, or the low rock / log underfoot. */
+  stand() {
+    const pos = this.root.position;
+    if (this.floor) { pos.y = this.floor.y; this.lift = 0; return; }
+    const ground = this.sys.heightAt(pos.x, pos.z);
+    pos.y = this.sys.grid.support(pos.x, pos.z, this.radius, ground);
+    this.lift = pos.y - ground;
+  }
+
+  /** Next point along the shared flow field in this.path. Rechecked 4 times a second, or on arrival. */
+  followPath(dt) {
+    const w = this.path, pos = this.root.position;
+    w.t -= dt;
+    if (w.t <= 0 || (w.valid && !w.direct && Math.hypot(pos.x - w.x, pos.z - w.z) < 0.45)) {
+      w.t = 0.22 + (this.id % 7) * 0.01; // spread the horde's checks over frames
+      w.valid = this.sys.nav.toward(this.player, pos, this.radius, w);
+    }
+    return w.valid;
   }
 
   /** Colliders, player body, world bounds. Mutates p {x,z}. */
   constrain(p) {
-    if (!this.floor) this.sys.grid.resolve(p, this.radius);
+    if (!this.floor) this.sys.grid.resolve(p, this.squeezeT > 0 ? this.radius * 0.5 : this.radius);
     const pl = this.player;
     if (!pl.isDead && Math.abs(pl.position.y - this.position.y) < 1.8) {
       const min = this.radius + (pl.radius ?? 0.35) + 0.05;
@@ -1447,8 +1495,10 @@ export class Zombie {
     }
     const every = this.flinchT < 0.6 ? 1 : this.mixerEvery;
     if (every > 1 && (frame + this.id) % every !== 0) return false;
+    this.gaits?.restore();
     this.mixer.update(this.mixerAccum);
     this.mixerAccum = 0;
+    if (this.walkId >= 0 && !this.crawling && this._alive) (this.gaits ??= new GaitLayer(this)).apply(this);
     if (this.state === 'rise' && !this.crawling) this.reachFromGround();
     if (this.flinchT < 0.6 && !this.isDead) this.applyFlinch();
     return true;
@@ -1497,6 +1547,7 @@ export class Zombie {
 
   release() {
     this.targetPlayer = null;
+    this.gaits?.restore();
     this.setState('pooled'); // releases a scream slot if it was screaming
     this.mixer.stopAllAction();
     this.current = null;

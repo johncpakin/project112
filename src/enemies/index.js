@@ -4,7 +4,7 @@
 //   const zombies = await createZombies(ctx)
 //   zombies.update(dt, elapsed)                       (every frame, after the player)
 //   zombies.spawn(x, z, opts|type) -> Zombie | null   opts: { type, character, rise, aggro, heading, scale, hpScale, speedScale, crawling, force,
-//                                                            personality, intro: 'transition' | false }
+//                                                            personality, intro: 'transition' | false, walkId (gaits.js) }
 //   zombies.raycast(raycaster) -> { zombie, point, distance, part, limb } | null
 //   zombies.alert(position, radius)                   (gunshot noise etc.)
 //   zombies.on(type, fn) -> unsubscribe               'spawn' 'hit' 'death' 'attack' 'aggro' 'scream' 'cripple'
@@ -12,7 +12,7 @@
 //                                                     'despawn' 'wave' 'waveCleared' 'wavesComplete' 'wavesStopped' 'reset'
 //   zombies.startWaves(opts?) / stop() / skipWave() / waveNumber / killAll(opts) / despawnAll() / despawn(zombie)
 //   zombies.spawnAround(center, rMin, rMax, angle?, opts) -> Zombie | null   (ring spawn, out of sight)
-//   zombies.isBlocked(x, z, r) / inView(point, radius)                      (placement helpers)
+//   zombies.canSpawn(x, z, r) / isBlocked(x, z, r) / inView(point, radius)  (placement helpers)
 //   startWaves(opts): see director.js (maxWaves, waves table, anchor ring, quiet, startWave, boss …); no opts = endless legacy waves
 //
 // Boss (./boss.js, tunables SETTINGS.boss / TYPES.boss):
@@ -54,6 +54,8 @@ import * as THREE from 'three';
 import { SETTINGS, CHARACTERS, TYPES, PERSONALITIES } from './config.js';
 import { loadZombieAssets, loadBossTemplate, buildFallbackBossTemplate } from './assets.js';
 import { createZombieColliderGrid } from './grid.js';
+import { createNav } from './nav.js';
+import { createGaitDeck, WALK_IDS } from './gaits.js';
 import { rayZombie, proxiesFor } from './hitboxes.js';
 import { faceBudget } from './hollowRuntime.js';
 import { Zombie, precomputeHips } from './zombie.js';
@@ -124,8 +126,11 @@ export async function createZombies(ctx, opts = {}) {
   const hollow = templates.get('hollow')?.face;
   const faces = hollow?.config.motion ? faceBudget(hollow, settings.faces) : null;
   let faceSerial = 0;
+  const walks = createGaitDeck();
+  walks.reset(currentSeed());
   const emitter = createEmitter();
   const grid = createZombieColliderGrid(() => world.colliders);
+  const nav = createNav(world, grid);
   const list = [];                 // active zombies (alive + corpses)
   const pools = new Map();         // character -> Zombie[] (released)
   const bossPools = new Map();     // boss template -> Boss[] (released)
@@ -145,7 +150,7 @@ export async function createZombies(ctx, opts = {}) {
   const clock = { t: 0 };           // game time (s) — attack de-sync gap, chain cooldown
   let chainAt = -1e9;
   const sys = {
-    settings, world, player, grid, heightAt, halfExtent, aliveCount, clock,
+    settings, world, player, grid, nav, heightAt, halfExtent, aliveCount, clock,
     get multiplayer() { return ctx.multiplayer; },
     screaming: 0,
     forcedPersonality: null,
@@ -168,6 +173,29 @@ export async function createZombies(ctx, opts = {}) {
   const director = createDirector(sys);
 
   // ------------------------------------------------------------------ spawning / pooling
+  const bunkers = (world.network?.landmarks ?? []).filter((p) => p.exit);
+  /**
+   * May a zombie appear at (x, z)? Not touching anything solid, not inside a tent or a building, not in, behind
+   * or on the doorstep of a return bunker, and only where it can walk to the squad.
+   */
+  function canSpawn(x, z, r = 0.6) {
+    if (grid.blocked(x, z, r)) return false;
+    for (const b of bunkers) {
+      // Bunker space: +v faces the camp, the doors are at v = 3.
+      const c = Math.cos(b.yaw), s = Math.sin(b.yaw), dx = x - b.x, dz = z - b.z;
+      const u = c * dx - s * dz, v = s * dx + c * dz;
+      if (Math.abs(u) < 14 && v < 8.5 && v > -40) return false;
+    }
+    return nav.reachable(x, z) && !nav.enclosed(x, z);
+  }
+  /** Crawlers belong to the camps: inside the clearing, among the tents. */
+  function crawlerGround(x, z) {
+    for (const c of world.camps ?? (world.camp ? [world.camp] : [])) {
+      if (Math.hypot(x - c.position.x, z - c.position.z) <= (c.radius ?? 15) - settings.crawlerMargin) return true;
+    }
+    return false;
+  }
+
   /** Skin per spawn: weights settings.skins.weights > CHARACTERS[k].weight > the template's (manifest) default. */
   function skinWeights() {
     const w = {};
@@ -199,9 +227,11 @@ export async function createZombies(ctx, opts = {}) {
     if (typeof o === 'string') o = { type: o };
     if (o.type === 'boss') return spawnBoss({ x, z, ...o });
     if (!o.force && aliveCount() >= settings.maxAlive) return null;
-    const type = o.type && TYPES[o.type] && !TYPES[o.type].boss ? o.type : 'shambler';
+    let type = o.type && TYPES[o.type] && !TYPES[o.type].boss ? o.type : 'shambler';
+    // A crawler anywhere but in a camp becomes a walker. Copies of the host's horde and test spawns are exempt.
+    if (type === 'crawler' && !o.force && !crawlerGround(x, z)) type = 'shambler';
     const p = { x, z };
-    grid.resolve(p, TYPES[type].radius * 1.1); // never start inside a trunk/rock
+    grid.resolve(p, TYPES[type].radius * 1.1, 2, true); // never start inside a trunk/rock
     // Replicas may first see a real attacker after it has crossed a breach.
     if (!ctx.multiplayer?.guest && world.campById?.('lodge')?.features?.lodge?.inside(p)) return null;
     const area = ctx.game?.phase === 'camp' ? ctx.game.camp?.id : 'trail';
@@ -217,7 +247,8 @@ export async function createZombies(ctx, opts = {}) {
     // has one idle, so both branches of the alternate idle roll use it.
     const variants = templates.get(chosen).def.idleVariants;
     const idleVariants = regular && variants.length > 1 ? ['idle', 'idle'] : civilian ? variants : undefined;
-    zb.reset(p.x, p.z, { ...o, type, intro, idleVariants });
+    const walkId = Number.isInteger(o.walkId) && o.walkId >= -1 && o.walkId < WALK_IDS ? o.walkId : walks.next(list);
+    zb.reset(p.x, p.z, { ...o, type, intro, idleVariants, walkId });
     if (zb.template.face) {
       zb.faceSeed = o.faceSeed ?? (currentSeed() ^ Math.imul(++faceSerial, 0x9e3779b9));
       zb.face = null;
@@ -247,7 +278,7 @@ export async function createZombies(ctx, opts = {}) {
       const clamped = Math.abs(x) > half || Math.abs(z) > half;
       x = THREE.MathUtils.clamp(x, -half, half);
       z = THREE.MathUtils.clamp(z, -half, half);
-      if (grid.blocked(x, z, 0.6)) continue;
+      if (!canSpawn(x, z)) continue;
       const d = Math.hypot(x - p.x, z - p.z);
       if (d < 20) continue;
       let score = Math.min(d, settings.spawnMaxDist);
@@ -275,7 +306,7 @@ export async function createZombies(ctx, opts = {}) {
       const r = rMin + rng() * (rMax - rMin);
       const x = center.x + Math.sin(a) * r, z = center.z + Math.cos(a) * r;
       if (Math.abs(x) > half || Math.abs(z) > half) continue;
-      if (grid.blocked(x, z, 0.6)) continue;
+      if (!canSpawn(x, z) || (o.type === 'crawler' && !o.force && !crawlerGround(x, z))) continue;
       const d = Math.hypot(x - p.x, z - p.z);
       if (d < minPlayer) continue;
       _c.set(x, heightAt(x, z) + 0.9, z);
@@ -286,7 +317,7 @@ export async function createZombies(ctx, opts = {}) {
       if (score > bestScore) { bestScore = score; best = { x, z, seen }; if (score >= 10) break; }
     }
     if (!best || bestScore < -40) return null; // only in-view spots inside fog range: try again later
-    return spawn(best.x, best.z, { rise: best.seen, ...o });
+    return spawn(best.x, best.z, { rise: best.seen || o.type === 'crawler', ...o });
   }
 
   function inView(point, radius) {
@@ -512,7 +543,7 @@ export async function createZombies(ctx, opts = {}) {
         const r = r0 + Math.random() * (r1 - r0);
         const x = o.anchor.x + Math.sin(a) * r, z = o.anchor.z + Math.cos(a) * r;
         if (Math.abs(x) > half || Math.abs(z) > half) continue;
-        if (grid.blocked(x, z, clear)) continue;
+        if (!canSpawn(x, z, clear)) continue;
         const d = Math.hypot(x - p.x, z - p.z);
         if (d < settings.ringMinPlayerDist) continue;
         const score = -Math.abs(wrap(a - a0)) * 10 + (grid.blocked(x, z, clear + 1.5) ? -3 : 0);
@@ -525,7 +556,7 @@ export async function createZombies(ctx, opts = {}) {
     }
     spot.x = THREE.MathUtils.clamp(spot.x, -half, half);
     spot.z = THREE.MathUtils.clamp(spot.z, -half, half);
-    for (let i = 0; i < 4; i++) grid.resolve(spot, TYPES.boss.radius + 0.1, 3);
+    for (let i = 0; i < 4; i++) grid.resolve(spot, TYPES.boss.radius + 0.1, 3, true);
 
     const zb = acquireBoss(t);
     zb.reset(spot.x, spot.z, { intro: o.intro, hpScale: o.hpScale });
@@ -729,6 +760,7 @@ export async function createZombies(ctx, opts = {}) {
     // Replicas still run culling, skinning and face animation below.
     if (squad?.guest) squad.updateReplicas(dt);
     else {
+      nav.update(dt);
       separation();
       for (let i = list.length - 1; i >= 0; i--) {
         const zb = list[i];
@@ -885,8 +917,10 @@ export async function createZombies(ctx, opts = {}) {
     spawnAround,
     spawnAhead,
     despawn,
+    canSpawn,
     isBlocked: (x, z, r = 0.6) => grid.blocked(x, z, r),
     pathClear: grid.segmentClear,
+    nav,
     inView,
     killAll,
     despawnAll,
@@ -930,6 +964,7 @@ export async function createZombies(ctx, opts = {}) {
       const n = reseed(seed);
       wardrobe = createWardrobe(n);
       faceSerial = 0;
+      walks.reset(n);
       hollow?.resetWardrobe();
       return n;
     },

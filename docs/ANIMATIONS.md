@@ -76,6 +76,16 @@ until `stirTime` 0.67 s, pushes up, feet under it at ~1.9 s, upright at `upright
 `transition`: upright human stance for 0.43 s, hunches into the zombie stance by 0.77 s (head drops 22 cm,
 hips 0.15 m lower and 0.28 m back), then holds it.
 
+## Twenty walks from two clips
+
+`src/enemies/gaits.js` layers posture over `walk` and `run` after the mixer: spine lean, head tilt, arm carriage, bent
+knees (two-bone solve, feet stay put), sway, turned-out feet and a limp that surges the body and the clip rate
+together. Fifteen profiles use `walk` at walking pace and five use a slowed `run`. Each has a left- and right-handed
+version, dealt from the enemies seed so no two living zombies share one (40 for at most 36 alive). The co-op host sends
+the walk as one integer per zombie. Offsets follow the clips' mixer weight, so attacks, falls, get-ups, crawls and
+deaths play as authored. Sheets: `tools/models/gait-sheet.html`, [walking](screenshots/zombie-walks.jpg) and
+[running](screenshots/zombie-runs.jpg). Checks: `node --test tools/gaits.test.mjs`.
+
 ## Characters
 
 | | `ch10` → `models/zombie.glb` | `deadman` → `models/zombie_deadman.glb` |

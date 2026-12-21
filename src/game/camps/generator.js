@@ -11,7 +11,7 @@
 //   -> last wave cleared: lights stay on, "Camp secured".
 // Tunables: GENERATOR in ../config.js (live: game.settings.generator). deterministic: true = seeded schedule.
 import * as THREE from 'three';
-import { createCampRoutes } from './approach.js';
+import { createCampRoutes, openGround } from './approach.js';
 import { createGeneratorAudio } from './generatorAudio.js';
 
 function mulberry32(a) {
@@ -169,7 +169,7 @@ export function createGeneratorEncounter(svc) {
       const r = rand(Math.min(g.ringMin, outer), outer);
       const x = c.x + Math.sin(a) * r, z = c.z + Math.cos(a) * r;
       const d = Math.hypot(x - m.x, z - m.z);
-      if (d < 5 || Math.hypot(x - p.x, z - p.z) < g.minPlayerDistance || zombies.isBlocked(x, z, 0.75)) continue;
+      if (d < 5 || Math.hypot(x - p.x, z - p.z) < g.minPlayerDistance || !openGround(zombies, x, z, 0.75)) continue;
       // Require a clear approach past the tents and crates to the generator.
       if (!zombies.pathClear(x, z, m.x + (x - m.x) * 2.4 / d, m.z + (z - m.z) * 2.4 / d, 0.45)) continue;
       if (zombies.list.some(b => b.isAlive && Math.hypot(x - b.position.x, z - b.position.z) < 1.4)) continue;
