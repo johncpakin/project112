@@ -67,7 +67,7 @@ uv run --no-project --with numpy --with pillow --with scipy python tools/models/
 
 All twelve original props export a fixed exterior, a movable `Motion` node and four marker nodes. The [view model](../../src/weapons/viewmodel/blackwood.js) moves one actor between props. The [animation code](../../src/weapons/viewmodel/performance.js) samples the same timeline in the game and in the Armory. It controls glove contacts, finger curls, sleeves and the moving artwork. The GLBs alone have no baked clips.
 
-The [catalogue](../../src/weapons/defs/blackwood.js) reuses campaign audio. The Double Barrel has continuous one- and two-count takes. The Garand uses a single 2.48-second take. The Pump preview shows one loop. Some models share gesture patterns with different framing and timing. Dedicated sound design and owner review remain open.
+The [catalogue](../../src/weapons/defs/blackwood.js) reuses campaign audio. Each gun has its own [reload take](../../src/weapons/defs/reloads.js). The Pump preview shows the last shell and the stroke. Dedicated sound design remains open.
 
 The following command regenerates the four scenes and their [runtime GLBs](../../public/models/blackwood/). Save manual scene edits separately before rebuilding because each generator replaces its outputs. Run only the desired generator when iterating on one library.
 

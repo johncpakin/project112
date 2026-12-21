@@ -41,12 +41,14 @@ export function playback(def, source, arms, action, hands) {
   const spec = action === 'short' ? (R.single ?? R.one?.[0] ?? R.tactical) : (R.full ?? R.one?.[0] ?? R.empty);
   const take = Array.isArray(spec) ? spec[0] : spec;
   const rate = take.rate ?? (take.insertAt ? R.oneRate : 1) ?? 1;
-  const duration = action === 'inspect' ? vm.clipDuration('inspect') : action === 'fire' ? 0.87 : take.duration / rate;
+  // Sampling is absolute, so the view model must not blend between samples.
+  const duration = action === 'inspect' ? vm.clipDuration('inspect') : action === 'fire' ? 0.87 : (take.lastDuration ?? take.duration) / rate;
   const state = { ads: 0, action: null, reload: null };
   if (action === 'inspect') state.action = { clip: 'inspect', t: 0 };
   else if (action !== 'fire') state.reload = { spec: take, duration, last: true };
   return {
     mount: vm.mount,
+    actor,
     duration,
     sample(time) {
       const t = Math.min(time, duration);
@@ -58,7 +60,7 @@ export function playback(def, source, arms, action, hands) {
       if (state.action) state.action.t = t;
       if (action === 'fire') vm.fire();
       else vm.reset();
-      vm.update(t, state);
+      vm.update(action === 'fire' ? t : 0, state);
     },
   };
 }

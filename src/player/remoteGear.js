@@ -56,7 +56,13 @@ export function createRemoteGear(ctx, root, bodySpace) {
   bodySpace.add(mount);
   mount.add(gesture);
   const left = new T.Object3D(), right = new T.Object3D();
-  const actor = { left, right, rest: new T.Quaternion(), flex() {} };
+  // The soldier's own arms only follow the two contact points. `base` stands in
+  // for the player's eye, so magazines come from the same place on the belt.
+  const actor = {
+    left, right, rest: new T.Quaternion(),
+    flex: Object.assign(() => {}, { arm() {} }), pose() {}, arm: { L: 0, R: 0 },
+    base: new T.Matrix4().makeTranslation(0.13, -0.2, -0.39),
+  };
   const clock = { speed: 0, ads: 0, sprint: 0, time: 0, reload: null };
   const cue = { t: 0, duration: 0, spec: null };
   const local = new T.Matrix4(), aim = new T.Vector3(), from = new T.Vector3(), end = new T.Vector3();
@@ -71,8 +77,7 @@ export function createRemoteGear(ctx, root, bodySpace) {
   root.add(flash);
 
   function release() {
-    rig?.detail?.geometry.dispose();
-    rig?.detail?.material.dispose();
+    rig?.dispose?.();
     gesture.traverse(o => o.skeleton?.dispose());
     gesture.clear();
     rig = null;
@@ -93,7 +98,7 @@ export function createRemoteGear(ctx, root, bodySpace) {
       gesture.add(model);
       rig = def.imported
         ? importedPerformance({ ...template, scene: model }, gesture, actor, anchor)
-        : performanceRig(def.id, model, gesture, actor);
+        : performanceRig(def.id, model, gesture, actor, anchor);
     });
   }
 
@@ -168,7 +173,7 @@ export function createRemoteGear(ctx, root, bodySpace) {
     right.position.copy(anchor.right);
     left.quaternion.identity();
     right.quaternion.identity();
-    rig.perform(clock, since);
+    rig.perform(clock, since, dt);
 
     // Rotate the whole gesture around the shoulder line for pitch. The
     // first-person props face -Z, while the compact character faces +Z.

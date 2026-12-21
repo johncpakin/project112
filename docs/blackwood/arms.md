@@ -77,11 +77,12 @@ The source files under `assets/raw/weapons/` are local. Use `imports/gloves.glb`
 # Python 3.10+ with Pillow
 python3 tools/blackwood/pack_imports.py
 node tools/weapons_cransh_build.mjs ak
-node tools/blackwood/bake_hands.mjs
 ```
 
-### What transfers
+### Reload holds
 
-In the Cransh full take the right hand holds its finger pose while the whole wrist travels. The left changes shape on approach, holds almost still relative to the moving art, then uncurls on release. The [offline sampler](../../tools/blackwood/bake_hands.mjs) records 85 poses across the take. The twelve custom models use the bracing wrist, free-hand reach and individual knuckle timing. Each retains its own contact pose and event times. The game reads this small table without loading the artist rig for other slots.
+[bake_grasps.mjs](../../tools/blackwood/bake_grasps.mjs) places each hand against the exported art, slides the palm in until it lands and closes every finger until its skin touches. It writes [grasps.js](../../src/weapons/viewmodel/grasps.js) for both glove sets. Rerun it after changing a prop, the arms or a hold, with gun ids to limit it.
 
-[Grip offsets](../../src/weapons/viewmodel/grips.js) store three rotations per finger in centiradians. The fitted thumb uses independent opposition and bends. To review a fit, pause an orbit take before contact, during the hold and on return. The [tests](../../tools/blackwood/hands.test.mjs) check skin stretching, settling, and sampled intersections of the shared AK and M4A1 with their moving artwork. Small intersections can remain between sampled poses and on other silhouettes. First-person arm meshes end at the forearm or shoulder and can show open ends in orbit.
+[reloads.js](../../src/weapons/defs/reloads.js) holds one take per gun. The same times drive the sound, ammo, magazine and hands. [reload.js](../../src/weapons/viewmodel/reload.js) plays them. Review with the contact sheet, for example [Auto](http://localhost:5173/tools/models/reload-sheet.html?prop=auto&n=16). Add `&crop=.55,.62,1.9` to magnify or `&view=under` to look from below. `node tools/models/shoot-sheets.mjs OUT "auto|prop=auto"` saves sheets.
+
+[Grip offsets](../../src/weapons/viewmodel/grips.js) store three rotations per finger in centiradians. The fitted thumb uses independent opposition and bends. To review a fit, pause an orbit take before contact, during the hold and on return. The [reload tests](../../tools/blackwood/reloads.test.mjs) check contact depth, slipping, timing and sudden jumps. Small intersections can remain between sampled poses and on other silhouettes. First-person arm meshes end at the forearm or shoulder and can show open ends in orbit.

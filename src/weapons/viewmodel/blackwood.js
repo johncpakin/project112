@@ -11,13 +11,17 @@ export function sharedActor(scene, settings) {
     right = scene.getObjectByName('Grip_R');
   if (!left || !right) throw new Error('Blackwood avatar missing wrist controls');
   prepareViewModel(scene, settings, true);
+  const flex = gloveControls(scene);
   return {
     scene,
     left,
     right,
     fitted: !!scene.getObjectByName('Fingerless_L'),
     rest: left.quaternion.clone(),
-    flex: gloveControls(scene),
+    flex,
+    pose: flex.set,
+    // Set by the reload each frame: how strongly each forearm aims at its elbow.
+    arm: { L: 0, R: 0, camera: null, elbow: null },
   };
 }
 
@@ -46,7 +50,7 @@ export function createBlackwoodViewModel(def, gltf, S, actor) {
   pose.add(model);
   const rig = def.imported
     ? importedPerformance(gltf, pose, actor, anchor)
-    : performanceRig(def.id, model, pose, actor);
+    : performanceRig(def.id, model, pose, actor, anchor);
   prepareViewModel(pose, S.vm, true);
   base.position.set(
     short ? 0.112 : 0.155,
@@ -82,7 +86,7 @@ export function createBlackwoodViewModel(def, gltf, S, actor) {
     left.quaternion.copy(rest);
     right.rotation.set(0, 0, 0);
     since += dt;
-    rig.perform(s, since);
+    rig.perform(s, since, dt);
   }
   function sightWorld(r, f) {
     pose.updateWorldMatrix(true, false);
@@ -107,6 +111,7 @@ export function createBlackwoodViewModel(def, gltf, S, actor) {
     },
     reset() {
       since = 10;
+      rig.reset?.();
     },
     startReload() {},
     stopReload() {},

@@ -21,7 +21,8 @@ test('every exported motion node moves, and the shared actor returns to rest bet
   for (const def of BLACKWOOD) {
     const scene = await load(def.url);
     const vm = createBlackwoodViewModel(def, { scene }, SETTINGS, actor);
-    const { motion, detail, second } = vm.debug.rig;
+    const { motion, reload } = vm.debug.rig;
+    const { mag, mag2 } = reload;
     assert.ok(motion, def.id);
     assert.ok(motion.position.length() < 1e-6 && Math.abs(motion.quaternion.w - 1) < 1e-6);
     const R = def.reload;
@@ -58,18 +59,16 @@ test('every exported motion node moves, and the shared actor returns to rest bet
     assert.ok(moved, def.id);
     if (def.id === 'double') {
       sample(spec.inserts[0]);
-      assert.ok(motion.rotation.x < -0.6 && detail.visible && !second.visible);
+      assert.ok(motion.rotation.x < -0.6 && mag.visible);
       sample(spec.inserts[1]);
-      assert.ok(detail.visible && second.visible);
-      sample(spec.closeFrom + 0.04, spec, true);
-      assert.ok(!second.visible && detail.visible);
+      assert.ok(mag.visible && mag2.visible);
       sample(R.single.inserts[0], R.single);
-      assert.ok(detail.visible && !second.visible);
+      assert.ok(mag.visible && !mag2.visible);
     }
     sample(spec.duration * 0.54);
     vm.reset();
     vm.update(0, { ads: 0 });
-    assert.ok(!detail?.visible && !second?.visible);
+    if (mag !== motion) assert.ok(!mag.visible && !mag2?.visible);
     assert.ok(motion.position.length() < 1e-6 && Math.abs(motion.quaternion.w - 1) < 1e-6);
     assert.ok(actor.left.position.distanceTo(vm.debug.anchor.left) < 1e-6);
     for (const [joint, q] of rest) assert.ok(joint.quaternion.angleTo(q) < 0.001, def.id + ' ' + joint.name);

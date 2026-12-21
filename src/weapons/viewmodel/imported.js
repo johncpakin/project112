@@ -92,7 +92,7 @@ export function importedPerformance(gltf, pose, actor, anchor) {
       left.position.y -= (t < a ? 0.112 : 0.042) * open;
       left.quaternion.slerp(local, reach);
     }
-    actor.flex(pose, true, 'relaxed', contact, open, null, tuck, 'ak47');
+    actor.flex(pose, true, 'relaxed', contact, open, tuck, 'ak47');
   }
   const align = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), 0.052);
   const offset = new T.Vector3(),

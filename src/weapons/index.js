@@ -458,12 +458,13 @@ export async function createWeapons(ctx) {
         if (giveRound()) emitter.emit('reload', { weapon: d.id, kind: 'one', phase: 'shell', clip: cur.clip });
         r.last = cur.clip >= d.magSize || cur.reserve <= 0;
       }
-      const dur = O.duration;
+      // The last shell may carry a tail, such as working the pump.
+      const dur = r.last ? O.lastDuration ?? O.duration : O.duration;
       // firing interrupts at once, unless the shell is just going in (then right after it)
       if (r.interrupt && cur.clip > 0 && !(r.clipT >= O.insertAt - 0.08 && !r.given)) { endReload(r, d); return; }
       if (r.clipT >= dur) {
         if (!r.last && cur.clip < d.magSize && cur.reserve > 0) {
-          r.clipT = Math.max(0, r.clipT - dur); r.ev = 0; r.given = false; r.n++;
+          r.clipT = Math.max(0, r.clipT - dur) + (O.loopFrom ?? 0); r.ev = 0; r.given = false; r.n++;
           r.spec = pick(d.reload.one); r.clipKey = r.spec.clip;
           emitter.emit('reload', { weapon: d.id, kind: 'one', phase: 'next', duration: r.spec.duration / (r.spec.rate ?? d.reload.oneRate ?? 1) });
         } else endReload(r, d);
@@ -1086,7 +1087,7 @@ export async function createWeapons(ctx) {
     if (st.reload) {
       const r = st.reload;
       _vmReload.t = r.t; _vmReload.duration = r.duration; _vmReload.kind = r.kind;
-      _vmReload.loop = r.mode === 'shell' ? r.clipT / r.spec.duration : null;
+      _vmReload.loop = r.mode === 'shell' ? Math.min(1, r.clipT / r.spec.duration) : null;
       _vmReload.spec = r.R ?? r.spec;
       _vmReload.clipT = r.clipT;
       _vmReload.cycle = r.n ?? 0;
@@ -1142,7 +1143,7 @@ export async function createWeapons(ctx) {
   const api = {
     get current() {
       const r = st.reload;
-      const progress = !r ? 0 : r.mode === 'shell' ? r.clipT / r.spec.duration
+      const progress = !r ? 0 : r.mode === 'shell' ? r.clipT / (r.last ? r.spec.lastDuration ?? r.spec.duration : r.spec.duration)
         : r.mode === 'shellFull' ? r.clipT / r.duration : r.t / r.duration;
       return {
         id: cur.def.id, name: cur.def.name, def: cur.def, clip: cur.clip, reserve: cur.reserve,
