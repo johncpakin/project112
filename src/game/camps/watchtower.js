@@ -3,6 +3,7 @@ import { createTowerRadar } from '../../ui/towerRadar.js';
 import ladderCycle from '../../player/ladderCycle.json' with { type: 'json' };
 import { createZombieColliderGrid } from '../../enemies/grid.js';
 import { createCampRoutes, openGround } from './approach.js';
+import { createBossWave, openSpot } from './bossWave.js';
 
 const smooth = t => THREE.MathUtils.smoothstep(t, 0, 1);
 
@@ -26,7 +27,7 @@ export function createWatchtowerEncounter(svc) {
   }, 0.375);
   const radar = createTowerRadar(ctx.hud, camp, player, zombies);
   const ascents = [...ladders, stairs];
-  const initial = { integrity: 100, repaired: false, time: 0, next: 0, climbers: 0, breakers: 0 };
+  const initial = { integrity: 100, repaired: false, time: 0, next: 0, climbers: 0, breakers: 0, leg: -1, legHits: 0 };
   const st = { state: 'idle', ...initial };
   const active = () => svc.isActive(enc);
   const guest = () => !!ctx.multiplayer?.guest;
@@ -63,17 +64,42 @@ export function createWatchtowerEncounter(svc) {
   }));
   const targets = supports.map((p, i) => ({
     id: 'support', reach: 0, aimAt: () => p, index: i,
-    takeDamage() {
-      if (!waves() || !st.integrity) return;
-      st.integrity = Math.max(0, st.integrity - cfg.hitCost);
-      tower.setIntegrity(st.integrity / 100);
-      zombies.shake(0.22, p);
-      knock(108, 0.27, 0.25);
-      svc.emit('towerHit', { support: i, integrity: st.integrity });
-      if (st.integrity === 100 - cfg.hitCost) hud()?.toast?.('They’re hitting the supports');
-      if (st.integrity <= 30 && st.integrity + cfg.hitCost > 30) hud()?.toast?.('Tower close to collapse');
+    takeDamage: () => damageSupport(i, cfg.hitCost),
+  }));
+  function damageSupport(i, cost) {
+    const p = supports[i];
+    if (!waves() || !st.integrity) return;
+    const before = st.integrity;
+    st.integrity = Math.max(0, st.integrity - cost);
+    tower.setIntegrity(st.integrity / 100);
+    zombies.shake(0.22, p);
+    knock(108, 0.27, 0.25);
+    svc.emit('towerHit', { support: i, integrity: st.integrity });
+    if (before === 100) hud()?.toast?.('They’re hitting the supports');
+    if (st.integrity <= 30 && before > 30) hud()?.toast?.('Tower close to collapse');
+  }
+  // The Feller chops one leg, then walks to the next. Anyone on the ground beside it comes first.
+  const legs = supports.map((p, i) => ({
+    reach: 0.4, aimAt: () => p,
+    takeHit() {
+      damageSupport(i, cfg.bossHitCost);
+      if (++st.legHits < cfg.bossHitsPerLeg) return;
+      st.legHits = 0;
+      st.leg = (i + 1) % supports.length;
     },
   }));
+  const boss = createBossWave(svc, {
+    kind: 'feller', wave: () => cfg.waves.length, intro: 'rise', route: () => route,
+    spot: () => openSpot(svc, { min: 10, max: Math.min(18, camp.radius - 2), clear: 6 }),
+    summon: () => spawnInSector(Math.random() * Math.PI * 2, { type: 'runner', add: true, force: true }),
+    siegeOf(b) {
+      const p = b.player;
+      if (!waves() || !st.integrity) return null;
+      if (!p.isDead && Math.abs(p.position.y - b.position.y) < 1.7 && p.position.distanceTo(b.position) < 6) return null;
+      if (st.leg < 0) st.leg = targets.indexOf(nearest(targets, b.position));
+      return legs[st.leg];
+    },
+  });
   const nearest = (list, p) => list.reduce((a, b) =>
     a.aimAt().distanceToSquared(p) < b.aimAt().distanceToSquared(p) ? a : b);
   // Crawlers always go to a foot. Send every fifth upright attacker to
@@ -135,7 +161,7 @@ export function createWatchtowerEncounter(svc) {
     if (!waves() || !st.integrity) return;
     radar?.hide();
     st.state = 'cleared';
-    svc.cleared();
+    boss.finish(() => svc.cleared());
   }));
 
   const canRepair = () => here() && st.state === 'waves' && st.integrity > 0 && st.integrity < 100 && !st.repaired;
@@ -262,7 +288,8 @@ export function createWatchtowerEncounter(svc) {
     st.state = 'waves';
     route = createCampRoutes(camp, zombies);
     for (const z of zombies.list) if (z.isAlive && !z.isBoss) assign(z);
-    zombies.startWaves({ ...cfg, maxWaves: cfg.waves.length, spawnInSector, sectors: 5, quiet: true });
+    zombies.startWaves({ ...cfg, maxWaves: cfg.waves.length, spawnInSector, sectors: 5, quiet: true,
+      startWave: st.startWave, boss: boss.options(st.bossNow) });
   }
 
   function collapse(dt) {
@@ -270,6 +297,9 @@ export function createWatchtowerEncounter(svc) {
       radar?.hide();
       st.state = 'collapse';
       st.time = 0;
+      // Losing the tower to the boss also restarts at the boss.
+      boss.st.retry = zombies.waveNumber === cfg.waves.length;
+      st.lostWave = boss.st.retry ? cfg.waves.length : 1;
       zombies.resetAll();
       knock(80, 1.1, 0.4);
       cancelClimb();
@@ -285,7 +315,7 @@ export function createWatchtowerEncounter(svc) {
       player.setSurface(null);
       if (ctx.multiplayer?.active) {
         zombies.stop();
-        enc.start();
+        enc.start({ startWave: st.lostWave });
         tower.setIntegrity(1);
       } else player.takeDamage(player.maxHealth);
     }
@@ -321,9 +351,11 @@ export function createWatchtowerEncounter(svc) {
       workPin.pos.copy(point).y += 1.4;
       pins.push(workPin);
     } else if (st.state === 'waves') {
+      const threat = boss.marker();
+      if (threat) pins.push(threat);
       const last = zombies.wavePhase === 'active' && !zombies.waveRemaining && zombies.aliveCount === 1;
       for (const z of zombies.list) {
-        if (z.isAlive && (last || z.climb || z.huntTarget?.id === 'support')) track(z, last);
+        if (z.isAlive && !z.isBoss && (last || z.climb || z.huntTarget?.id === 'support')) track(z, last);
       }
       if (canRepair() && st.integrity <= 70 && player.position.distanceTo(tower.repairPoint) > 1.65) pins.push(repairPin);
     }
@@ -333,6 +365,7 @@ export function createWatchtowerEncounter(svc) {
     radar?.hide();
     if (st.state === 'idle') return;
     cancelClimb();
+    boss.reset();
     if (st.state === 'waves') zombies.stop();
     player.setSurface(null);
     tower.build(0);
@@ -373,9 +406,10 @@ export function createWatchtowerEncounter(svc) {
       if (st.state === 'waves') radar?.update(dt, st.integrity);
       if (player.position.distanceTo(camp.position) < 40) hud()?.setWaypoints?.(markers());
     },
-    start() {
+    tick: dt => boss.tick(dt),
+    start({ startWave = 1, bossNow = false } = {}) {
       tower.build(0);
-      Object.assign(st, initial, { state: 'build' });
+      Object.assign(st, initial, { state: 'build', startWave, bossNow });
       for (const z of [...zombies.list]) if (z.position.distanceTo(camp.position) > camp.radius) zombies.despawn(z);
       svc.setObjective('Build the watchtower', 'Hold E at the timber stacks');
     },
@@ -389,7 +423,8 @@ export function createWatchtowerEncounter(svc) {
       const line = zombies.wavePhase === 'active'
         ? `Wave ${n} of ${total} · ${zombies.waveRemaining + zombies.aliveCount} remaining`
         : `Wave ${n + 1} of ${total} in ${Math.ceil(zombies.waveTimer)} s`;
-      svc.setObjective(`Tower integrity · ${st.integrity}%`, line);
+      const fight = boss.objective();
+      svc.setObjective(`Tower integrity · ${st.integrity}%`, fight ? `${fight[0]} · ${fight[1]}` : line);
     },
     skipWave: () => waves() && zombies.skipWave(),
     onCleared() {
@@ -400,10 +435,28 @@ export function createWatchtowerEncounter(svc) {
       }
       st.state = 'cleared';
     },
-    onDeath() { radar?.hide(); cancelClimb(); },
-    onRespawn() { stop(); enc.start(); },
+    onDeath() {
+      if (st.state !== 'collapse') boss.onDeath();
+      radar?.hide();
+      cancelClimb();
+    },
+    onRespawn() {
+      const startWave = boss.retryWave();
+      stop();
+      enc.start({ startWave });
+      if (startWave > 1) hud()?.toast?.('Final wave restarts once the tower is up');
+    },
+    restartAtBoss() {
+      stop();
+      enc.start({ startWave: cfg.waves.length, bossNow: true });
+      build();
+      player.position.copy(stairs.top);
+      player.setSurface(floor);
+      startWaves();
+      return true;
+    },
     stop,
-    dispose() { stop(); radar?.dispose(); for (const off of offs) off(); },
+    dispose() { stop(); boss.dispose(); radar?.dispose(); for (const off of offs) off(); },
   };
   return enc;
 }

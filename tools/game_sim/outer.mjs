@@ -4,6 +4,7 @@ import { makePlayer, seedRandom, THREE as T } from './harness.mjs';
 import { createZombies } from '../../src/enemies/index.js';
 import { routes } from '../../src/world/routes.js';
 import { createOuterCamp } from '../../src/world/outerCamps.js';
+import { GAME } from '../../src/game/config.js';
 import { createOuterEncounter } from '../../src/game/camps/outer.js';
 import { createInteractions } from '../../src/game/interact.js';
 import { createController } from '../../src/player/controller.js';
@@ -52,11 +53,12 @@ for (const site of sites) {
   const { id, position: c } = site;
   let cleared = 0;
   const waves = [], spawns = [];
-  const svc = { ctx, player, zombies, interact, camp: () => site, isActive: () => true, strayed: () => false,
+  const svc = { ctx, player, zombies, interact, camp: () => site, settings: GAME, isActive: () => true, running: () => true, strayed: () => false,
     setObjective() {}, giveAmmo() {}, hud: () => null, cleared: () => cleared++,
     emit: (type, event) => { if (type === 'wave') waves.push(event.count); } };
   const enc = createOuterEncounter(svc);
   const off = zombies.on('spawn', ({ zombie }) => {
+    if (zombie.isBoss) return; // see bosses.mjs
     if (site.features.lodge) assert(!site.features.lodge.inside(zombie.position), 'outside spawn');
     spawns.push(zombie.state);
   });
@@ -207,8 +209,8 @@ for (const site of sites) {
     step(1 / 30);
   }
   assert.equal(cleared, 1);
-  assert.deepEqual(waves, [8, 12, 16]);
-  assert.equal(spawns.length, 36);
+  assert.deepEqual(waves, [8, 12, 11]);
+  assert.equal(spawns.length, 31);
   enc.onCleared();
   blocked(false);
   if (id !== 'lakeside') {

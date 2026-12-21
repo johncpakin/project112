@@ -26,9 +26,11 @@ The townhouse at Ash Hollow, service station and car at Relay Shack, and corruga
 
 ![The seven trails and both crossovers on the field map](multiplayer/trails.jpg)
 
+Every camp ends in [its own boss](CHARACTERS.md#camp-bosses).
+
 | Route | First stop | Second stop | End camp | Radio → camp weapon |
 | --- | --- | --- | --- | --- |
-| A | Ranger Post | Ash Hollow | Survivor Camp · five waves with an Apex | MP5 → Auto |
+| A | Ranger Post | Ash Hollow | Survivor Camp · five waves, then The Bloodthirsty | MP5 → Auto |
 | B | Relay Shack | Fuse Yard | Blackwood Generator Camp · restore power during blackouts | Double Barrel → AK |
 | C | Roadblock | Motor Pool | Checkpoint Echo · hold the field against runners | P90 → M4A1 |
 | D | Creel Station | Reed Blind | Lakeside Camp · enemies rise from the shallows | Uzi → Ember |

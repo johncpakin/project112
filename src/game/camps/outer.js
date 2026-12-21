@@ -2,19 +2,20 @@
 // and breach damage. Guests render the host's board state and incoming waves.
 import { Vector3 } from 'three';
 import { createCampRoutes, openGround } from './approach.js';
+import { createBossWave } from './bossWave.js';
 
 const defences = {
   lakeside: {
     title: 'Hold the shoreline', tagline: 'They’re rising from the lake',
-    counts: [[7, 1, 0], [8, 3, 1], [10, 4, 2]],
+    counts: [[7, 1, 0], [8, 3, 1], [7, 2, 2]], boss: 'drowned',
   },
   bridge: {
     title: 'Hold the bridge', tagline: 'Runners on the far bank',
-    counts: [[5, 0, 3], [7, 0, 5], [8, 0, 8]],
+    counts: [[5, 0, 3], [7, 0, 5], [6, 0, 5]], boss: 'tolltaker',
   },
   lodge: {
     title: 'Defend the lodge', tagline: 'Left window · Porch · Right window',
-    counts: [[5, 2, 1], [7, 3, 2], [9, 4, 3]],
+    counts: [[5, 2, 1], [7, 3, 2], [6, 3, 2]], boss: 'houndmaster',
   },
 };
 const breather = 8;
@@ -36,7 +37,7 @@ export function createOuterEncounter(svc) {
   const active = () => st.state === 'waves' && svc.isActive(enc);
   const candidate = new Vector3();
   const attackLane = new WeakMap();
-  let paths, nextLane = 0, firstWave = 1;
+  let paths, nextLane = 0, firstWave = 1, bossFirst = false;
   // Keep the reference held by living enemies, replacing only the walk grid.
   const route = (pos, x, z, radius, range, out) => {
     paths ??= createCampRoutes(site, zombies, lodge ? 0.45 : undefined);
@@ -80,7 +81,7 @@ export function createOuterEncounter(svc) {
     if (!active()) return;
     const { barrier, spawn } = lane;
     for (const z of zombies.list) {
-      if (!z.isAlive || z.huntRoute !== route) continue;
+      if (!z.isAlive || z.isBoss || z.huntRoute !== route) continue;
       if (!count && z.huntTarget === targets[i]) z.setHunt(null, 1, 1, route);
       // A new first board catches attackers still on the spawn side. Those
       // already through the gap keep chasing the player.
@@ -112,6 +113,43 @@ export function createOuterEncounter(svc) {
       if (active() && st.hits[i]) setCount(i, st.hits[i] - 1);
     },
   }));
+
+  // The boss goes for the closest boarded opening, then keeps using that lane.
+  const sieges = lanes.map((lane, i) => ({
+    reach: 0.7, aimAt: () => lane.barrier,
+    takeHit(b, how) {
+      if (active() && st.hits[i]) setCount(i, how === 'charge' ? 0 : Math.max(0, st.hits[i] - b.B.boardDamage));
+    },
+  }));
+  let bossLane = -1;
+  const beyond = p => {
+    const { barrier: b, spawn: s } = lanes[1];
+    return (p.x - b.x) * (s.x - b.x) + (p.z - b.z) * (s.z - b.z) > 0;
+  };
+  const outside = p => lodge ? !lodge.inside(p) : beyond(p);
+  const boss = createBossWave(svc, {
+    kind: config.boss, wave: () => waves.length, route: () => route, intro: barricaded ? undefined : 'rise',
+    spot() {
+      bossLane = -1;
+      // Whichever approach is farthest from the squad.
+      const people = [player, ...(ctx.multiplayer?.active ? ctx.multiplayer.remotes.values() : [])];
+      const room = l => Math.min(...people.map(p => Math.hypot(p.position.x - l.spawn.x, p.position.z - l.spawn.z)));
+      // On the bridge every charge starts down the middle of the deck.
+      const { spawn } = id === 'bridge' ? lanes[1] : lanes.reduce((a, b) => room(b) > room(a) ? b : a);
+      return { x: spawn.x, z: spawn.z };
+    },
+    siegeOf(b) {
+      if (!barricaded || !active() || outside(b.position) === outside(b.player.position)) return null;
+      if (bossLane < 0) {
+        bossLane = 0;
+        for (let i = 1; i < lanes.length; i++) {
+          if (lanes[i].barrier.distanceToSquared(b.position) < lanes[bossLane].barrier.distanceToSquared(b.position)) bossLane = i;
+        }
+      }
+      return st.hits[bossLane] ? sieges[bossLane] : null;
+    },
+    summon: () => spawnInSector(0, { type: 'runner', add: true, force: true }),
+  });
 
   function spawnInSector(_angle, opts) {
     // Alternate lanes, then try slightly closer to the opening if players
@@ -157,7 +195,7 @@ export function createOuterEncounter(svc) {
     }),
     zombies.on('wavesComplete', () => {
       // The lodge checks occupancy in update, including after the last kill.
-      if (active() && !lodge) svc.cleared();
+      if (active() && !lodge) boss.finish(() => svc.cleared());
     }),
   ];
 
@@ -201,8 +239,11 @@ export function createOuterEncounter(svc) {
     glyph: '!', hideWithin: 3, keepName: true };
   const enc = {
     id, tagline: lodge ? 'Get inside to start the defense' : config.tagline, st,
-    start({ startWave = 1 } = {}) {
+    tick: dt => boss.tick(dt),
+    start({ startWave = 1, bossNow = false } = {}) {
+      boss.reset();
       firstWave = startWave;
+      bossFirst = bossNow;
       st.wave = startWave - 1;
       if (lodge) {
         // Trail survivors must not start the defense behind the boards.
@@ -223,12 +264,12 @@ export function createOuterEncounter(svc) {
       }
       svc.setObjective(config.title, config.tagline);
       zombies.startWaves({ waves, startWave, maxWaves: waves.length, maxAlive: 12,
-        firstDelay: 5, breather, quiet: true, spawnInSector });
+        firstDelay: bossNow ? 1.5 : 5, breather, quiet: true, spawnInSector, boss: boss.options(bossNow) });
     },
     update() {
       if (lodge) {
         if (st.state === 'waiting') {
-          if (defender(site.position, 0.45)) enc.start({ startWave: firstWave });
+          if (defender(site.position, 0.45)) enc.start({ startWave: firstWave, bossNow: bossFirst });
           return;
         }
         // A repair can push a body straddling the sill to the room side.
@@ -240,10 +281,17 @@ export function createOuterEncounter(svc) {
           const hint = st.hits[1] ? 'Hold E at the porch' : 'Porch open';
           return svc.setObjective('Return inside the lodge', hint + ' · Boards ' + st.hits.join(' / '));
         }
-        if (zombies.wavePhase === 'complete') return svc.cleared();
+        if (zombies.wavePhase === 'complete') {
+          // Wait out the boss's fall, then claim it with a defender inside.
+          if (boss.st.state !== 'dead') return svc.cleared();
+          if (!boss.st.then) boss.finish(() => { boss.reset(); });
+          return;
+        }
       }
       const n = zombies.waveNumber;
       if (svc.strayed()) return svc.setObjective('Return to the camp', site.name);
+      const fight = boss.objective();
+      if (fight) return svc.setObjective(fight[0], fight[1] + (barricaded ? ` · Boards ${st.hits.join(' / ')}` : ''));
       if (zombies.wavePhase !== 'active') {
         svc.setObjective(config.title, `Wave ${n + 1} of ${waves.length} in ${Math.ceil(zombies.waveTimer)} s`);
         return;
@@ -254,6 +302,8 @@ export function createOuterEncounter(svc) {
     },
     markers() {
       if (lodge && !lodge.inside(player.position)) return [porch];
+      const threat = boss.marker();
+      if (threat) return [threat];
       if (zombies.wavePhase !== 'active' || zombies.waveRemaining || zombies.aliveCount !== 1) return [];
       const last = zombies.list.find(z => z.isAlive);
       if (!last) return [];
@@ -293,9 +343,12 @@ export function createOuterEncounter(svc) {
       });
     },
     skipWave: () => active() && zombies.skipWave(),
-    onRespawn() { enc.start(); },
+    onDeath() { boss.onDeath(); },
+    onRespawn() { enc.start({ startWave: boss.retryWave() }); },
+    restartAtBoss() { enc.start({ startWave: waves.length, bossNow: true }); return true; },
     onCleared() { enc.stop(); },
     stop() {
+      boss.reset();
       if (st.state === 'waves') {
         for (const z of zombies.list) if (z.isAlive && z.huntRoute === route) z.setHunt();
       }
@@ -305,6 +358,7 @@ export function createOuterEncounter(svc) {
     },
     dispose() {
       for (const unsub of off) unsub();
+      boss.dispose();
       enc.stop();
     },
   };

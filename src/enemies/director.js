@@ -109,7 +109,7 @@ export function createDirector(sys) {
     const B = st.cfg.boss;
     if (B && st.wave === B.wave) {
       st.boss = { state: 'waiting', t: 0, zombie: null, collapseT: -1, tries: 0 };
-      sys.prepareBoss?.(); // re-check the boss asset (it may have landed since boot)
+      sys.prepareBoss?.(B.kind); // re-check the boss asset (it may have landed since boot)
     }
     const total = st.cfg.maxWaves ?? Infinity;
     msg(Number.isFinite(total) ? `Wave ${st.wave} of ${total}` : `Wave ${st.wave}`, 3000);
@@ -167,6 +167,7 @@ export function createDirector(sys) {
     const B = st.cfg.boss;
     const zb = sys.spawnBoss?.({
       anchor: B.anchor ?? st.cfg.anchor, angle: B.angle, ringMin: B.ringMin, ringMax: B.ringMax, wave: st.wave,
+      ...B.spawn?.(), // kind, spot and hooks from the encounter
     });
     if (zb) { st.boss.state = 'alive'; st.boss.zombie = zb; }
     else if (++st.boss.tries > 20) { console.warn('[zombies] boss could not be spawned; wave continues without it'); st.boss.state = 'dead'; }

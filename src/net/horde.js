@@ -12,6 +12,7 @@ export function captureEnemy(z) {
     x: round(p.x), y: round(p.y), z: round(p.z), yaw: round(z.heading),
     scale: round(z.scale), hp: round(z.health), max: z.maxHealth, state: z.state,
     crawl: z.crawling, aggro: z.aggro, phase: z.phase,
+    ...z.isBoss && { kind: z.kind, note: z.note, mark: z.mark },
     tower: z.climb ? 'climb' : z.floor ? 'deck' : z.huntTarget?.id === 'support' ? 'base' : undefined,
     offset: model.position.toArray().map(round), clip: z.currentName,
     time: round(action.time), rate: round(action.timeScale), once: action.loop === LoopOnce,
@@ -46,6 +47,7 @@ export function createHorde(ctx) {
         const z = zombies.spawn(r.x, r.z, {
           type: r.type, character: r.character, faceSeed: Number.isInteger(r.face) ? r.face : undefined, walkId: r.walk,
           scale: r.scale, heading: r.yaw, intro: false, force: true,
+          kind: typeof r.kind === 'string' ? r.kind : undefined,
         });
         if (!z) continue;
         z.position.set(r.x, r.y, r.z);
@@ -71,12 +73,15 @@ export function createHorde(ctx) {
           z.setEyes(r.phase);
           bossBar?.setPhase(r.phase);
         }
+        bossBar?.setNote(typeof r.note === 'string' ? r.note.slice(0, 40) : '');
+        const m = r.mark;
+        z.showMark(m && [m.x, m.z, m.r, m.k].every(validNumber) ? m : null);
       }
       z.health = r.hp;
       z.maxHealth = r.max;
       if (z.state !== r.state) {
         z.setState(r.state);
-        const cue = { attack: 'attack', scream: 'alert', dying: 'death', roar: 'roar', slam: 'slam' }[r.state];
+        const cue = { attack: 'attack', scream: 'alert', dying: 'death', roar: 'roar', slam: 'slam', surface: 'slam', howl: 'roar' }[r.state];
         if (typeof cue === 'string') ctx.zombieVoices?.play(z, cue);
       }
       if (z.currentName !== r.clip || Math.abs(z.current.time - r.time) > 0.22 ||
@@ -97,6 +102,7 @@ export function createHorde(ctx) {
     for (const { z, target, yaw } of replicas.values()) {
       follow(z.root, target, yaw, k);
       z.stateTime += dt;
+      if (z.isBoss) z.updateShockwave(dt);
     }
     bossBar?.update(dt);
   }

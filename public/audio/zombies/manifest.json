@@ -76,10 +76,6 @@
           "attack_war_screech_01.mp3",
           "attack_war_screech_02.mp3"
         ],
-        "chase": [
-          "chase_brains_01.mp3",
-          "chase_hungry_01.mp3"
-        ],
         "idle": [
           "idle_help_01.mp3"
         ]

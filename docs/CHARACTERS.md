@@ -248,3 +248,27 @@ Wishlist for that model (CC0 / CC-BY, rigged or rig-able humanoid):
   Mixamo has "Spell Casting", "Standing 2H Magic Attack", "Mutant Roaring" that would suit it;
 - search terms: "necromancer", "lich", "cultist", "plague doctor", "undead priest" on Sketchfab (filter
   Downloadable + CC-BY), Poly Pizza, Quaternius (CC0 monster packs).
+
+---
+
+## Camp bosses
+
+Every camp ends in a boss on its last wave. All seven share the state machine in `src/enemies/boss.js`. Names, sizes,
+health and movesets are in `src/enemies/bossKinds.js`. Only models already in the game are used, scaled up and tinted.
+The director brings the boss in once 40% of the wave is dead or after 22 s (25 s at Survivor Camp). When it dies, the
+rest of the wave collapses. A solo death during the boss restarts that wave with a fresh boss.
+
+| Camp | Boss | Health · height | What to do |
+| --- | --- | --- | --- |
+| Survivor Camp | [The Bloodthirsty](screenshots/boss-survivor.jpg) | 3500 · 2.9 m | Sidestep the charge and back out of the slam. |
+| Generator | [The Blackout](screenshots/boss-generator.jpg) | 3000 · 2.6 m | It kills the power on arrival and at each phase. In the dark it takes 40% damage and walks 25% faster. Restarting the generator makes it kneel for 3.5 s. |
+| Checkpoint Echo | [Ironhide](screenshots/boss-military.jpg) | 6500 · 3.3 m | Until phase 2 its plates let through 35% of small-arms body damage. The mounted gun and headshots do full damage. Its hits throw a gunner off the seat. |
+| Lakeside | [The Drowned](screenshots/boss-lakeside.jpg) | 2900 · 2.7 m | It sinks, can't be hurt below ground, and erupts inside a [3 m ring](screenshots/boss-lakeside-ring.jpg) shown 1.15 s ahead. |
+| Bridge | [The Toll Taker](screenshots/boss-bridge.jpg) | 3300 · 2.7 m | It charges from the start. One charge clears a whole barricade lane. Any crash makes it kneel for 2.8 s and take 160% damage. |
+| Hunting Lodge | [The Houndmaster](screenshots/boss-lodge.jpg) | 2800 · 2.35 m | Tears off three boards per swing and fits the windows and stairs. Deal 220 damage during a howl to cancel its pack. |
+| Fire Watchtower | [The Feller](screenshots/boss-watchtower.jpg) | 3600 · 3.6 m | Chops the supports, 9% integrity a swing, three swings per leg. Deal 200 damage before a swing lands to stop it. |
+
+In co-op the host runs the fight. Guests receive the kind, state line and eruption ring in the enemy snapshot
+(`src/net/horde.js`). To try one, enter a camp and press B, or start with `?skip=<camp>`.
+`node tools/game_sim/bosses.mjs [camp]` plays every camp to its boss, a death and retry, and the clear.
+`node tools/boss_check.mjs <url> [camp ...]` does the same in the real game with a running Vite server.

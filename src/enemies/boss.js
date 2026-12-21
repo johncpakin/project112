@@ -1,22 +1,29 @@
-// The final-wave boss ("THE BLOODTHIRSTY"): a big, slow zombie with its own state machine on top of
-// the regular Zombie (pooling, animation, steering, death/corpse handling are inherited).
+// The final-wave bosses: big zombies with their own state machine on top of the regular Zombie (pooling,
+// animation, steering, death/corpse handling are inherited). Seven kinds share it, see ./bossKinds.js.
 //
 // States: intro (roars at the tree line) -> chase <-> swipe -> recover
 //         chase -> windup (roar telegraph) -> charge -> [hit -> recover | crash -> stagger | miss -> recover]
 //         health crosses 66 % / 33 % -> stagger (kneel, opening) -> slam (roar AoE + calls runners) -> chase
+//         chase -> dive -> under -> surface -> recover (The Drowned) ; chase -> howl -> chase | stagger (The Houndmaster)
 //         player dead -> gloat ; any -> dying -> dead -> sinking (inherited)
 // Phases: 1 (>66 %) walk + swipe · 2 (66-33 %) + charges · 3 (<33 %) enrage: faster, shorter cooldowns, hotter eyes.
+// Encounter hooks, passed to zombies.spawnBoss(): siegeOf(boss) -> { aimAt(pos), reach, takeHit(boss, how) } | null
+// (a structure to attack instead of the players), summon(n, boss), place() (also used if it ever gets wedged), route.
 // Tunables: SETTINGS.boss / TYPES.boss in ./config.js. Events (through the zombie system):
 //   'bossPhase' { zombie, phase }   'bossCharge' { zombie, phase: 'windup'|'run'|'hit'|'crash'|'end' }
 //   'bossSlam' { zombie, position, radius, hit }   'bossRoar' { zombie, kind, position }   'bossDeath' { zombie, position }
 //   ('bossSpawn' is emitted by zombies.spawnBoss()). Regular 'hit' / 'death' / 'attack' events fire too.
 import * as THREE from 'three';
 import { Zombie } from './zombie.js';
+import { TYPES } from './config.js';
+import { BOSS_KINDS, bossConfig } from './bossKinds.js';
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const randIn = (r) => (Array.isArray(r) ? rand(r[0], r[1]) : r);
 const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const _pos = { x: 0, z: 0 };
+const UNDERGROUND = new Set(['dive', 'under', 'surface']);
+const ease = (x) => { const k = Math.max(0, Math.min(1, x)); return k * k * (3 - 2 * k); };
 
 /** Missing optional clips -> substitutes (null = play nothing special, the event still fires). */
 const CLIP_SUBS = {
@@ -84,6 +91,7 @@ export class Boss extends Zombie {
     }
     this.bodyMats = [...bodies.values()].filter((m) => m.emissive);
     this.bodyEmissive0 = this.bodyMats.map((m) => m.emissive.clone());
+    this.bodyRest = this.bodyMats.map((m) => ({ emissive: m.emissive.clone(), color: m.color.clone(), roughness: m.roughness, metalness: m.metalness }));
     // no eye meshes (real GLB): two additive glow sprites on the head bone
     this.eyeSprites = [];
     const spots = template.eyeSpots;
@@ -106,15 +114,37 @@ export class Boss extends Zombie {
     this.wave = createShockwave();
   }
 
-  get B() { return this.sys.settings.boss; }
+  get B() { return this.config ?? this.sys.settings.boss; }
   get phaseCfg() { return this.B.phases[Math.min(this.phase, this.B.phases.length) - 1]; }
   get source() { return this.template.source; }
 
   // ------------------------------------------------------------------ lifecycle
   reset(x, z, opts = {}) {
+    this.kind = Object.hasOwn(BOSS_KINDS, opts.kind ?? '') ? opts.kind : 'bloodthirsty';
+    const base = this.sys.settings.boss, K = BOSS_KINDS[this.kind];
+    this.config = bossConfig(this.kind, base);
+    this.displayName = K.name;
+    this.hint = K.hint;
     const B = this.B;
-    super.reset(x, z, { ...opts, type: 'boss', scale: opts.scale ?? this.template.bossScale ?? 1.55, rise: false, aggro: false, hpScale: opts.hpScale ?? 1, speedScale: 1 });
-    this.radius = this.cfg.radius;   // absolute, not scaled
+    const size = (this.template.bossScale ?? 1.55) * B.height / base.height;
+    // The first boss is tuned in TYPES.boss. The rest carry their own hp.
+    const hp = this.kind === 'bloodthirsty' ? 1 : K.hp / TYPES.boss.hp;
+    super.reset(x, z, { ...opts, type: 'boss', scale: opts.scale ?? size, rise: false, aggro: false, hpScale: (opts.hpScale ?? 1) * hp, speedScale: 1 });
+    this.bodyRadius = B.radius ?? this.cfg.radius;
+    this.radius = this.bodyRadius;   // absolute, not scaled
+    this.siegeOf = opts.siegeOf ?? null;
+    this.summon = opts.summon ?? null;
+    this.place = opts.place ?? null;
+    this.huntRoute = opts.route ?? null;
+    this.siege = this.swipeAt = null;
+    this.shrouded = false;
+    this.diveCd = B.dive ? randIn(B.dive.every[0]) * 0.6 : Infinity;
+    this.howlCd = B.howl ? randIn(B.howl.every[0]) * 0.6 : Infinity;
+    this.burst = 0;                  // damage since the current howl / swing began
+    this.wedged = { t: 0, x, z };
+    this.mark = null;                // ground ring seen by everyone: { x, z, r, k, warn }
+    this.riseIn = opts.intro === 'rise';
+    this.applyLook();
     this.mass = B.mass;
     this.aggro = true;
     this.phase = 1;
@@ -135,7 +165,46 @@ export class Boss extends Zombie {
     return this;
   }
 
+  /** Tint, finish and self-light of this kind, from the template's own materials. */
+  applyLook() {
+    const L = this.kind === 'bloodthirsty' ? {} : BOSS_KINDS[this.kind].look ?? {};
+    this.bodyMats.forEach((m, i) => {
+      const rest = this.bodyRest[i];
+      m.color.copy(rest.color);
+      if (L.tint) { m.color.r *= L.tint[0]; m.color.g *= L.tint[1]; m.color.b *= L.tint[2]; }
+      if (rest.roughness !== undefined) m.roughness = L.roughness ?? rest.roughness;
+      if (rest.metalness !== undefined) m.metalness = L.metalness ?? rest.metalness;
+      if (L.glow === undefined) this.bodyEmissive0[i].copy(rest.emissive);
+      else this.bodyEmissive0[i].setHex(L.glow).multiplyScalar(L.glowLift);
+    });
+  }
+
+  /** Short state line for the boss bar. */
+  get note() {
+    if (this.isDead) return '';
+    if (UNDERGROUND.has(this.state)) return 'Submerged';
+    if (this.state === 'howl') return 'Howling';
+    if (this.shrouded) return this.B.shroud.note;
+    if (this.armoured) return 'Armoured';
+    if (this.state === 'stagger') return 'Staggered';
+    return '';
+  }
+  get armoured() { return !!this.B.smallArms && this.phase === 1; }
+
+  /** Kneel for `t` s (e.g. the lights came back on). Never interrupts a phase change or a dive. */
+  stun(t) {
+    if (this.isDead || UNDERGROUND.has(this.state) || this.state === 'slam' || this.state === 'intro' ||
+        (this.state === 'stagger' && this.afterStagger === 'slam')) return false;
+    this.endMove('interrupted');
+    this.startStagger(t);
+    return true;
+  }
+  endMove(result) {
+    if (this.state === 'windup' || this.state === 'charge') this.sys.emit('bossCharge', { zombie: this, phase: 'end', result });
+  }
+
   release() {
+    this.siegeOf = this.summon = this.place = this.siege = this.swipeAt = null;
     this.wave.mesh.removeFromParent();
     this.wave.mesh.visible = false;
     this.wave.t = -1;
@@ -154,7 +223,7 @@ export class Boss extends Zombie {
     const enraged = phase >= this.B.phases.length;
     this.bodyMats.forEach((m, j) => {
       if (!enraged) m.emissive.copy(this.bodyEmissive0[j]).multiplyScalar(k);
-      else m.emissive.setHex(L.enrageEmissive ?? 0xff2a10).multiplyScalar((m.emissiveMap ? (L.enrageLift ?? 0.3) : 0.06) * k);
+      else m.emissive.setHex(L.enrageEmissive ?? 0xff2a10).multiplyScalar((m.emissiveMap || BOSS_KINDS[this.kind]?.look?.enrageLift ? (L.enrageLift ?? 0.3) : 0.06) * k);
     });
   }
 
@@ -188,7 +257,11 @@ export class Boss extends Zombie {
     const S = this.sys.settings, B = this.B;
     const part = hitInfo.part ?? 'body';
     const mult = part === 'head' ? B.headshotMultiplier : part === 'limb' ? S.limbMultiplier : 1;
-    const dmg = Math.min(amount * mult, B.maxHitFraction * this.maxHealth);
+    if (this.state === 'under') return 0;
+    let taken = this.shrouded ? B.shroud.taken : 1;
+    if (this.armoured && part !== 'head' && hitInfo.weapon !== 'mg') taken *= B.smallArms;
+    if (this.state === 'stagger') taken *= B.staggerTaken ?? 1;
+    const dmg = Math.min(amount * mult * taken, B.maxHitFraction * this.maxHealth);
     this.health -= dmg;
     this.lastHit = { ...hitInfo, part, amount: dmg };
 
@@ -216,6 +289,14 @@ export class Boss extends Zombie {
       this.nextThreshold++;
       this.enterPhase(this.nextThreshold + 1);
     }
+    // a burst during the howl / the swing at a structure breaks it off
+    this.burst += dmg;
+    const stop = this.state === 'howl' ? { damage: B.howl.breakDamage, stagger: B.howl.stagger }
+      : this.state === 'swipe' && this.swipeAt && !this.hitDone ? B.windupBreak : null;
+    if (stop && this.burst >= stop.damage) {
+      this.sys.emit('bossInterrupted', { zombie: this, state: this.state });
+      this.startStagger(stop.stagger);
+    }
     return dmg;
   }
 
@@ -223,18 +304,21 @@ export class Boss extends Zombie {
     this.phase = phase;
     this.setEyes(phase);
     this.sys.emit('bossPhase', { zombie: this, phase });
-    if (this.state === 'stagger' && this.afterStagger === 'slam' || this.state === 'slam') { this.slamQueued++; return; }
+    if (this.state === 'stagger' && this.afterStagger === 'slam' || this.state === 'slam' || UNDERGROUND.has(this.state)) { this.slamQueued++; return; }
     this.beginThreshold();
   }
 
   beginThreshold() {
-    if (this.state === 'windup' || this.state === 'charge') this.sys.emit('bossCharge', { zombie: this, phase: 'end', result: 'interrupted' });
+    this.endMove('interrupted');
     this.startStagger(this.B.threshold.stagger, 'slam');
   }
 
   die(hitInfo, part) {
     const B = this.B;
     this.wave.mesh.visible = false;
+    this.wave.t = -1;
+    this.mark = null;
+    this.model.position.y = 0;
     super.die(hitInfo, part);
     const rate = B.death.rate;
     if (this.current) this.current.timeScale = rate;
@@ -268,6 +352,8 @@ export class Boss extends Zombie {
       duration: meta.duration ?? this.action('attack').getClip().duration,
     };
     this.hitDone = false;
+    this.swipeAt = this.siege;
+    this.burst = 0;
     this.setState('swipe');
     this.curSpeed = 0;
     this.play('attack', { fade: 0.25, loop: false, timeScale: this.attackDef.timeScale, restart: true });
@@ -300,8 +386,10 @@ export class Boss extends Zombie {
   }
 
   startRun() {
-    const C = this.B.charge, p = this.player.position, pos = this.root.position;
-    this.radius = this.cfg.radius; this.squeeze.t = 0; this.squeeze.level = 0; // full size for the crash test
+    const C = this.B.charge, pos = this.root.position;
+    const p = this.siege?.aimAt(pos) ?? this.player.position;
+    this.chargeAt = this.siege;
+    this.radius = this.bodyRadius; this.squeeze.t = 0; this.squeeze.level = 0; // full size for the crash test
     this.setState('charge');
     this.chargeTarget = { x: p.x, z: p.z };
     this.root.rotation.y = Math.atan2(p.x - pos.x, p.z - pos.z);
@@ -341,23 +429,142 @@ export class Boss extends Zombie {
   }
 
   doSlam() {
-    const B = this.B, S = B.slam, pl = this.player, pos = this.root.position;
-    const d = Math.hypot(pl.position.x - pos.x, pl.position.z - pos.z);
-    const hit = !pl.isDead && d <= S.radius && Math.abs(pl.position.y - pos.y) < 2.5;
-    if (hit) {
-      pl.takeDamage(S.damage, pos);
-      const k = 1 - 0.5 * (d / S.radius);
-      if (this.player === this.sys.player) this.sys.knockPlayer?.(pos.x, pos.z, { ...S.knock, speed: S.knock.speed * k });
-    }
+    const S = this.B.slam, pos = this.root.position;
+    const hit = this.blast(S);
     // shockwave ring
-    const w = this.wave;
-    w.radius = S.radius;
+    this.ripple(S.radius);
+    this.shake('slam');
+    this.sys.emit('bossSlam', { zombie: this, position: pos.clone(), radius: S.radius, hit, damage: hit ? S.damage : 0 });
+  }
+
+  /** Hurt and shove everyone standing within an eruption or slam. Returns whether it caught anybody. */
+  blast({ radius, damage, knock }) {
+    const pos = this.root.position, squad = this.sys.multiplayer;
+    let hit = false;
+    for (const pl of squad?.active ? [this.sys.player, ...squad.remotes.values()] : [this.player]) {
+      const d = Math.hypot(pl.position.x - pos.x, pl.position.z - pos.z);
+      if (pl.isDead || d > radius || Math.abs(pl.position.y - pos.y) >= 2.5) continue;
+      hit = true;
+      pl.takeDamage(damage, pos);
+      if (pl === this.sys.player) this.sys.knockPlayer?.(pos.x, pos.z, { ...knock, speed: knock.speed * (1 - 0.5 * d / radius) });
+    }
+    return hit;
+  }
+
+  /** Ground ring where it is about to erupt. The host calls this directly, guests from the snapshot. */
+  showMark(mark) {
+    const { mesh } = this.wave;
+    if (!mark) {
+      if (this.marked && this.wave.t < 0) mesh.visible = false;
+      this.marked = false;
+      return;
+    }
+    if (!mesh.parent && this.root.parent) this.root.parent.add(mesh);
+    this.marked = mesh.visible = true;
+    mesh.position.set(mark.x, this.sys.heightAt(mark.x, mark.z) + 0.07, mark.z);
+    mesh.scale.set(mark.r, 1, mark.r);
+    mesh.material.opacity = 0.45 + 0.45 * Math.abs(Math.sin(mark.k * 11));
+  }
+
+  // ---- dive: sink, travel unseen, erupt where a player stood when the ring appeared
+  startDive() {
+    this.setState('dive');
+    this.curSpeed = 0;
+    this.diveCd = randIn(this.B.dive.every[Math.min(this.phase, this.B.dive.every.length) - 1]);
+    this.play('idle', { fade: 0.25 });
+    this.sys.emit('bossDive', { zombie: this, phase: 'sink' });
+  }
+  /** Closest open ground to the player, falling back to the hole it went down. */
+  eruptionPoint() {
+    const p = this.player.position, pos = this.root.position, half = this.sys.halfExtent() - 1;
+    for (let i = 0; i < 40; i++) {
+      const r = 0.18 * i, a = i * 2.4;
+      const x = p.x + Math.sin(a) * r, z = p.z + Math.cos(a) * r;
+      if (Math.max(Math.abs(x), Math.abs(z)) < half && !this.sys.grid.blocked(x, z, this.bodyRadius + 0.1)) return { x, z };
+    }
+    return { x: pos.x, z: pos.z };
+  }
+  updateDive(dt) {
+    const D = this.B.dive, t = this.stateTime, depth = this.template.height * this.scale * 1.08;
+    const pos = this.root.position;
+    if (this.state === 'dive') {
+      this.model.position.y = -depth * ease(t / D.sink);
+      if (t >= D.sink) this.setState('under');
+    } else if (this.state === 'under') {
+      this.model.position.y = -depth;
+      if (t >= D.under && !this.mark) {
+        const at = this.eruptionPoint();
+        pos.set(at.x, this.sys.heightAt(at.x, at.z), at.z);
+        this.mark = { ...at, r: D.radius, k: 0 };
+      }
+      if (this.mark) this.mark.k = t - D.under;
+      if (t >= D.under + D.warn) {
+        this.mark = null;
+        const p = this.player.position;
+        this.root.rotation.y = Math.atan2(p.x - pos.x, p.z - pos.z);
+        this.setState('surface');
+        this.play(this.template.hasClip('scream') ? 'scream' : 'idle', { fade: 0.05, loop: false, restart: true });
+        this.roar('slam');
+        const hit = this.blast(D);
+        this.ripple(D.radius);
+        this.sys.emit('bossDive', { zombie: this, phase: 'erupt', hit });
+      }
+    } else {
+      this.model.position.y = -depth * (1 - ease(t / D.rise));
+      if (t >= D.rise) {
+        this.model.position.y = 0;
+        if (this.slamQueued > 0) { this.slamQueued--; this.beginThreshold(); }
+        else this.startRecover(D.open);
+      }
+    }
+    this.showMark(this.mark);
+  }
+
+  ripple(radius) {
+    const w = this.wave, pos = this.root.position;
+    this.showMark(null);
+    w.radius = radius;
     w.t = 0;
     w.mesh.position.set(pos.x, pos.y + 0.06, pos.z);
     if (!w.mesh.parent && this.root.parent) this.root.parent.add(w.mesh);
     w.mesh.visible = true;
-    this.shake('slam');
-    this.sys.emit('bossSlam', { zombie: this, position: pos.clone(), radius: S.radius, hit, damage: hit ? S.damage : 0 });
+  }
+
+  // ---- howl: calls a pack unless it is hurt enough before the end
+  startHowl() {
+    this.setState('howl');
+    this.curSpeed = this.burst = 0;
+    this.howlCd = randIn(this.B.howl.every[Math.min(this.phase, this.B.howl.every.length) - 1]);
+    if (this.template.hasClip('scream')) this.play('scream', { fade: 0.2, loop: false, timeScale: 1.1, restart: true });
+    else this.play('idle', { fade: 0.2 });
+    this.roar('charge');
+  }
+
+  callAdds(range) {
+    const n = Math.round(randIn(range));
+    if (!(n > 0)) return;
+    if (!this.summon) { this.sys.summonAdds?.(n, this); return; }
+    let count = 0;
+    for (let i = 0; i < n; i++) if (this.summon(this)) count++;
+    this.sys.emit('bossAdds', { zombie: this, count });
+  }
+
+  /** Lost in a pocket of props: come up out of the ground at a spot the encounter knows is open. */
+  updateWedged(dt, goal) {
+    const w = this.wedged, pos = this.root.position;
+    const moved = Math.hypot(pos.x - w.x, pos.z - w.z);
+    if (this.state !== 'chase' || goal < this.B.swipe.startRange + 0.5 || moved > 2.5) { w.t = 0; w.x = pos.x; w.z = pos.z; return; }
+    w.t += dt;
+    if (w.t < 10) return;
+    w.t = 0;
+    const at = this.place?.();
+    if (!at) return;
+    pos.set(at.x, this.sys.heightAt(at.x, at.z), at.z);
+    w.x = at.x; w.z = at.z;
+    this.radius = this.bodyRadius;
+    this.detour = this.waypoint = null;
+    this.riseIn = true;
+    this.startIntro();
   }
 
   updateShockwave(dt) {
@@ -382,23 +589,36 @@ export class Boss extends Zombie {
     const B = this.B;
     const player = this.player;
     const pos = this.root.position;
-    const px = player.position.x, pz = player.position.z;
+    // Boards and tower legs replace the player as the target. A swing or a charge keeps the one it began with.
+    if (this.state === 'chase') this.siege = this.siegeOf?.(this) ?? null;
+    const siege = this.state === 'swipe' ? this.swipeAt : this.state === 'charge' ? this.chargeAt : this.siege;
+    const aim = siege ? siege.aimAt(pos) : player.position;
+    const px = aim.x, pz = aim.z;
     const dx = px - pos.x, dz = pz - pos.z;
+    const rise = siege ? 0 : Math.abs(player.position.y - pos.y);
+    const near = B.swipe.startRange + (siege?.reach ?? 0);
     const dist = Math.hypot(dx, dz);
     const playerDead = f.playerDead || player.isDead;
     let moveSpeed = 0, turnRate = this.cfg.turnRate, faceOnly = false;
 
     if (this.swipeCd > 0) this.swipeCd -= dt;
     if (this.chargeCd > 0) this.chargeCd -= dt;
+    if (this.diveCd > 0) this.diveCd -= dt;
+    if (this.howlCd > 0) this.howlCd -= dt;
     if (this.slowT > 0) this.slowT -= dt;
     this.flinchT += dt;
 
-    if (playerDead && this.state !== 'gloat' && this.state !== 'charge') { this.startGloat(); }
+    if (playerDead && this.state !== 'gloat' && this.state !== 'charge' && !UNDERGROUND.has(this.state)) { this.startGloat(); }
 
     switch (this.state) {
       case 'intro': {
         faceOnly = true;
         turnRate = 1.2;
+        if (this.riseIn) {
+          const k = ease(this.stateTime / 1.5);
+          this.model.position.y = -this.template.height * this.scale * (1 - k);
+          if (k >= 1) this.riseIn = false;
+        }
         if (this.stateTime >= B.introTime) this.enterChase(0.4);
         break;
       }
@@ -415,22 +635,29 @@ export class Boss extends Zombie {
         const P = this.phaseCfg;
         if (P.chargeCooldown && !Number.isFinite(this.chargeCd)) this.chargeCd = randIn(P.firstCharge ?? P.chargeCooldown);
         const C = B.charge;
-        if (P.chargeCooldown && this.chargeCd <= 0 && dist >= C.minDist && dist <= C.maxDist && Math.abs(player.position.y - pos.y) < 3) {
+        if (this.diveCd <= 0) { this.startDive(); break; }
+        if (this.howlCd <= 0) {
+          if (this.sys.aliveCount() <= B.howl.maxAlive) { this.startHowl(); break; }
+          this.howlCd = 2;
+        }
+        if (P.chargeCooldown && this.chargeCd <= 0 && (!siege || B.siegeCharge) && dist >= C.minDist && dist <= C.maxDist && rise < 3) {
           this.startWindup();
           break;
         }
         // the boss ignores the horde's attack de-sync gap (sys._lastAttackAt) on purpose
-        if (dist <= B.swipe.startRange && this.swipeCd <= 0 && Math.abs(player.position.y - pos.y) < 2.2) {
+        if (dist <= near && this.swipeCd <= 0 && rise < 2.2) {
           this.startSwipe();
           break;
         }
-        const hold = B.swipe.startRange * 0.8;
-        if (dist <= hold) {
+        const hold = near * 0.8;
+        // Someone right above or below is not in reach. Keep looking for the way up.
+        if (dist <= hold && (rise < 2.2 || !this.huntRoute)) {
           faceOnly = true;
           if (this.currentName !== 'idle') this.play('idle', { fade: 0.3 });
         } else {
           moveSpeed = P.walkSpeed * (dist > B.catchUpDist ? B.catchUpMult : 1);
           moveSpeed *= THREE.MathUtils.clamp((dist - hold) / 1.5, 0.35, 1);
+          if (this.shrouded) moveSpeed *= B.shroud.speed;
           if (this.slowT > 0) moveSpeed *= 0.35;
         }
         break;
@@ -443,12 +670,13 @@ export class Boss extends Zombie {
           this.hitDone = true;
           const ang = Math.abs(wrapAngle(Math.atan2(dx, dz) - this.root.rotation.y));
           const W = B.swipe;
-          const landed = !playerDead && dist <= W.reach && ang <= W.arc && Math.abs(player.position.y - pos.y) < 2.2;
-          if (landed) {
+          const landed = !playerDead && dist <= W.reach + (siege?.reach ?? 0) && ang <= W.arc && rise < 2.2;
+          if (landed && siege) siege.takeHit(this, 'swipe');
+          else if (landed) {
             player.takeDamage(W.damage ?? this.damage, pos);
             if (this.player === this.sys.player) this.sys.knockPlayer?.(pos.x, pos.z, W.knock);
           }
-          this.sys.emit('attack', { zombie: this, phase: landed ? 'hit' : 'miss', damage: landed ? W.damage : 0, clip: 'attack', boss: true });
+          this.sys.emit('attack', { zombie: this, phase: landed ? 'hit' : 'miss', damage: landed ? W.damage : 0, clip: 'attack', boss: true, target: siege ? 'structure' : 'player' });
         }
         if (t >= a.duration - 0.2) this.startRecover(B.swipe.recover * (this.phase >= 3 ? 0.6 : 1));
         break;
@@ -475,8 +703,7 @@ export class Boss extends Zombie {
         if (!this.slamHit && this.stateTime >= S.hitTime) { this.slamHit = true; this.doSlam(); }
         if (!this.addsDone && this.stateTime >= S.addsTime) {
           this.addsDone = true;
-          const n = Math.round(randIn(S.adds));
-          if (n > 0) this.sys.summonAdds?.(n, this);
+          this.callAdds(S.adds);
         }
         if (this.stateTime >= this.slamDur) {
           if (this.slamQueued > 0) { this.slamQueued--; this.beginThreshold(); }
@@ -485,6 +712,16 @@ export class Boss extends Zombie {
             this.enterChase(0.4);
           }
         }
+        break;
+      }
+      case 'dive': case 'under': case 'surface': {
+        this.updateDive(dt);
+        return false;
+      }
+      case 'howl': {
+        faceOnly = true;
+        turnRate = 1;
+        if (this.stateTime >= B.howl.time) { this.callAdds(B.howl.adds); this.startRecover(0.4); }
         break;
       }
       case 'windup': {
@@ -500,7 +737,8 @@ export class Boss extends Zombie {
       default: break;
     }
 
-    this.updateSqueeze(dt, dist);
+    this.updateSqueeze(dt, dist, aim, near);
+    this.updateWedged(dt, dist);
 
     // ---- movement (steer handles avoidance + collisions with the big radius)
     if (this.state !== 'charge') {
@@ -520,25 +758,24 @@ export class Boss extends Zombie {
    * Stuck safety: chasing but barely moving (tent walls, dense trunks) -> temporarily shrink the
    * collision radius (two levels) so the regular steering / detours get it through; restore after.
    */
-  updateSqueeze(dt, dist) {
+  updateSqueeze(dt, dist, goal, near) {
     const U = this.B.unstick, q = this.squeeze, pos = this.root.position;
     if (q.t > 0) {
       q.t -= dt;
-      if (q.t <= 0) { this.radius = this.cfg.radius; q.level = 0; }
+      if (q.t <= 0) { this.radius = this.bodyRadius; q.level = 0; }
     }
-    const trying = this.state === 'chase' && dist > this.B.swipe.startRange + 0.4;
+    const trying = this.state === 'chase' && dist > near + 0.4;
     q.winT += dt;
     if (q.winT < U.window) return;
     // the boss's own approach toward where the player is now (kiting away / jittering in place don't count)
-    const pp = this.player.position;
-    const closed = Math.hypot(pp.x - q.x, pp.z - q.z) - dist;
+    const closed = Math.hypot(goal.x - q.x, goal.z - q.z) - dist;
     q.winT = 0; q.x = pos.x; q.z = pos.z;
     if (!trying || closed >= U.minProgress) return;
     q.level = Math.min(U.radii.length, q.level + 1);
     this.radius = U.radii[q.level - 1];
     q.t = U.time;
     this.detour = null;
-    this.findDetour(this.player.position.x, this.player.position.z);
+    this.findDetour(goal.x, goal.z);
   }
 
   startGloat() {
@@ -556,10 +793,11 @@ export class Boss extends Zombie {
     const h = this.root.rotation.y;
     const fx = Math.sin(h), fz = Math.cos(h);
 
-    // contact with the player
+    // contact with the player, who may be standing in the way of a run at a barricade
     const pr = pl.radius ?? 0.35;
-    if (!playerDead && !this.chargeHitDone && dist <= this.radius + pr + C.hitPad) {
-      const ang = Math.abs(wrapAngle(Math.atan2(dx, dz) - h));
+    const ox = pl.position.x - pos.x, oz = pl.position.z - pos.z;
+    if (!playerDead && !this.chargeHitDone && Math.hypot(ox, oz) <= this.radius + pr + C.hitPad && Math.abs(pl.position.y - pos.y) < 2.2) {
+      const ang = Math.abs(wrapAngle(Math.atan2(ox, oz) - h));
       if (ang < 1.15) {
         this.chargeHitDone = true;
         pl.takeDamage(C.damage, pos);
@@ -583,7 +821,11 @@ export class Boss extends Zombie {
     pos.y = this.sys.heightAt(pos.x, pos.z);
     this.curSpeed = v * Math.max(0, progress);
     this.current && (this.current.timeScale = THREE.MathUtils.clamp(v / this.naturalSpeed('run'), 0.3, this.template.hasClip('run') ? 3 : 6));
-    if (((hitCollider || outX || outZ) && progress < C.crashProgress && t > 0.12)) { this.endCharge('crash'); return; }
+    if (((hitCollider || outX || outZ) && progress < C.crashProgress && t > 0.12)) {
+      if (this.chargeAt && dist < this.radius + 1.9) this.chargeAt.takeHit(this, 'charge');
+      this.endCharge('crash');
+      return;
+    }
 
     // ran past where the player stood, or out of steam
     const past = (pos.x - this.chargeTarget.x) * fx + (pos.z - this.chargeTarget.z) * fz;

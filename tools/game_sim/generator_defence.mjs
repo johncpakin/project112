@@ -14,6 +14,7 @@ const alive = () => zombies.list.filter(b => b.isAlive);
 const boosted = b => !b.huntTarget && b.huntSpeed === 1.5 && b.huntDamage === 1.5;
 const spawns = [], hits = [];
 zombies.on('spawn', ({ zombie: b }) => {
+  if (b.isBoss) return; // see bosses.mjs
   spawns.push({ d: b.position.distanceTo(c), rise: b.state === 'rise', boosted: boosted(b), wave: zombies.waveNumber });
 });
 zombies.on('attack', e => {
@@ -61,8 +62,8 @@ step(300, 1/30, () => {
   return game.phase !== 'camp';
 });
 check('five complete waves with the increased counts', game.cleared.includes('generator') &&
-  H.events.filter(e => e.t === 'wave').map(e => e.e.count).join(',') === '10,14,18,20,24');
-check('every arrival rises inside the perimeter, including extras and trickle', spawns.length >= 89 && spawns.every(s => s.rise && s.d < site.radius));
+  H.events.filter(e => e.t === 'wave').map(e => e.e.count).join(',') === '10,14,18,20,16');
+check('every arrival rises inside the perimeter, including extras and trickle', spawns.length >= 70 && spawns.every(s => s.rise && s.d < site.radius), spawns.length + ' arrivals');
 zombies.despawnAll();
 const fresh = zombies.spawn(c.x, c.z, { aggro: true });
 check('pooled bodies leave camp without special targeting or buffs', !fresh.huntTarget && !fresh.huntRoute && fresh.huntSpeed === 1 && fresh.huntDamage === 1);

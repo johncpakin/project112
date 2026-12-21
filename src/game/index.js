@@ -23,7 +23,7 @@
 // two stops, defend the end camp, then regroup until all seven are secured.
 // Other world fixtures can still use the connected-camp travel graph below.
 // Solo retries use the last checkpoint. Squad retries preserve active waves.
-// Debug keys: P near the current target camp, O next wave (every encounter), B camp-1 boss, L generator
+// Debug keys: P near the current target camp, O next wave (every encounter), B this camp's boss (camp 1's elsewhere), L generator
 // fail / restart, M teleport to + mount the gun. URL: ?skip=camp | boss | generator | military | watchtower.
 import * as THREE from 'three';
 import { GAME, CAMPAIGN, GENERATOR, MILITARY, WATCHTOWER } from './config.js';
@@ -68,6 +68,7 @@ function makeSettings(over = {}) {
     camp: { ...GAME.camp, ...(over.camp ?? {}), boss: { ...GAME.camp.boss, ...(over.camp?.boss ?? {}) } },
     respawn: merge(GAME.respawn, over.respawn),
     waypoint: merge(GAME.waypoint, over.waypoint),
+    bossWave: merge(GAME.bossWave, over.bossWave),
     campaign: { ...CAMPAIGN, ...(over.campaign ?? {}), routes: { ...CAMPAIGN.routes, ...(over.campaign?.routes ?? {}) }, profiles: { ...CAMPAIGN.profiles, ...(over.campaign?.profiles ?? {}) } },
     generator: {
       ...GENERATOR, ...(over.generator ?? {}),
@@ -220,6 +221,7 @@ export async function createGame(ctx, opts = {}) {
       camp: () => campOf(campId),
       trail: () => (campId === 'survivor' ? tc.trail : st.arrivalTrail ?? graph.edgesFrom(st.node).find((e) => e.to === campId)?.trail ?? null),
       isActive: (enc) => st.phase === 'camp' && st.encounter === enc,
+      running: () => st.phase === 'camp' && st.encounter?.id === campId,
       strayed: () => st.strayed,
       cleared: () => { if (st.phase === 'camp' && st.encounter?.id === campId) enterCleared(); },
       stats: () => st.stats,
@@ -725,6 +727,10 @@ export async function createGame(ctx, opts = {}) {
   }
   /** Debug: camp 1 at the boss wave, boss spawns at once (B key / ?skip=boss). */
   function jumpToBoss() {
+    if (st.phase === 'camp' && st.campId !== 'survivor') {
+      zombies.resetAll?.();
+      return st.encounter.restartAtBoss();
+    }
     const surv = encounters.get('survivor');
     zombies.resetAll?.();
     (st.leg?.spawner ?? spawner).stop();
@@ -795,7 +801,7 @@ export async function createGame(ctx, opts = {}) {
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
     if (e.code === 'KeyP') { teleportNearCamp(); hud()?.toast?.('Debug · near the camp'); }
     else if (e.code === 'KeyO') { if (skipWave()) hud()?.toast?.('Debug · next wave'); }
-    else if (e.code === 'KeyB' && !st.cleared.has('survivor')) { if (jumpToBoss()) hud()?.toast?.('Debug · boss'); }
+    else if (e.code === 'KeyB' && (st.phase === 'camp' || !st.cleared.has('survivor'))) { if (jumpToBoss()) hud()?.toast?.('Debug · boss'); }
     else if (e.code === 'KeyL') { const g = encounters.get('generator'); if (g?.debugToggle?.()) hud()?.toast?.('Debug · generator'); }
     else if (e.code === 'KeyM') { if (debugMount()) hud()?.toast?.('Debug · mounted gun'); }
   }

@@ -8,6 +8,9 @@
 // files whose own stamp changed. New creatures / categories / files are picked up the same way.
 // Nothing here throws: every problem is one console.warn (deduplicated).
 
+// Retired lines. The Creature Lab recordings still exist, so a new export under any category must not
+// bring them back: they are dropped here, before anything is fetched, and never reach a zombie.
+export const RETIRED_LINES = /brain|hungry|hunger/i;
 const AUDIO_RE = /\.(wav|mp3|ogg|oga|opus|m4a|aac|flac|webm)$/i;
 
 export function createBank(ac, S, baseUrl) {
@@ -80,6 +83,7 @@ export function createBank(ac, S, baseUrl) {
         if (!Array.isArray(list)) continue;
         const entries = [];
         for (const file of list) {
+          if (RETIRED_LINES.test(file) || RETIRED_LINES.test(cat)) continue;
           if (typeof file !== 'string' || !AUDIO_RE.test(file) || file.includes('/') || file.includes('..')) { warnOnce('bad-file:' + id + file, `manifest: skipping "${id}/${file}"`); continue; }
           const url = `${baseUrl}${encodeURIComponent(id)}/${encodeURIComponent(file)}`;
           entries.push({ file, url, creature: id, category: cat });

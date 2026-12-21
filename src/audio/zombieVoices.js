@@ -28,6 +28,7 @@
 //   knockdown/getup Lane A events 'knockdown' / 'getup' (phase 'start'); 'beat' stumble -> stumble,
 //                   pause/hesitate -> pause (35 %, an idle-type groan), transition + 'revive' -> spawn
 //   roar/charge/slam/enrage/crash/incoming/death   boss events (bossRoar, bossCharge, bossSlam, bossPhase, bossIncoming, bossDeath)
+//   bossDive        slam as it erupts                  retired lines are filtered in bank.js (RETIRED_LINES)
 //   steps           footfalls from the foot bones, only if a creature has step files; the boss gets a
 //                   synthesised low thud per footfall unless it has its own (settings.steps.bossSynth)
 import { VOICE_SETTINGS, mergeSettings } from './config.js';
@@ -38,7 +39,7 @@ import { renderPlaceholders } from './placeholders.js';
 // states with their own sound (or that must stay silent: 'down' may be playing dead) — no periodic groans
 const ACTION_STATES = new Set([
   'rise', 'scream', 'attack', 'dying', 'dead', 'sinking', 'pooled', 'windup', 'charge', 'swipe', 'slam',
-  'stagger', 'intro', 'knockdown', 'down', 'getup', 'fallen', 'standup', 'knocked', 'transition', 'stumble',
+  'stagger', 'intro', 'dive', 'under', 'surface', 'howl', 'knockdown', 'down', 'getup', 'fallen', 'standup', 'knocked', 'transition', 'stumble',
 ]);
 const STEP_STATES = new Set(['chase', 'wander', 'charge', 'walk', 'run', 'stalk', 'approach']);
 
@@ -118,6 +119,7 @@ export async function createZombieVoices(ctx, opts = {}) {
     else if (phase === 'hit') dir.moment(zombie, 'attack', 0.5);
   });
   onZ('bossSlam', ({ zombie }) => dir.moment(zombie, 'slam', 0.5));
+  onZ('bossDive', ({ zombie, phase }) => { if (phase === 'erupt') dir.moment(zombie, 'slam', 0.5); });
   onZ('bossPhase', ({ zombie, phase }) => { if ((phase ?? 2) > 1) dir.moment(zombie, 'enrage', 1.0); });
   onZ('bossDeath', ({ zombie }) => dir.moment(zombie, 'death', 1.0));
   onZ('bossIncoming', () => dir.incoming());
@@ -406,7 +408,6 @@ export function createDirector({ S, engine, bank, getPh, getList, rand = Math.ra
       for (const c of chain(name)) {
         const list = bank.sounds(st.creature, c, tmp);
         const choices = list.filter(e => {
-          if (/chase_(brains|hungry)_/.test(e.url)) return false;
           if (speech.test(e.url))
             return simT >= nextSpeech && simT - (recent.get(e.buffer) ?? -Infinity) >= 65;
           return true;

@@ -44,6 +44,18 @@ export function createField(svc, gun) {
     return null;
   }
 
+  // The boss starts from the far end of the cleared fan.
+  function bossSpot() {
+    let best = null, far = 0;
+    for (let i = 0; i < 24; i++) {
+      const p = opening();
+      if (!p) continue;
+      const d = Math.hypot(p.x - apex.x, p.z - apex.z) - (zombies.isBlocked(p.x, p.z, 1.6) ? 30 : 0);
+      if (!best || d > far) { best = p; far = d; }
+    }
+    return best ?? { x: apex.x + Math.cos(bearing) * cfg.near, z: apex.z + Math.sin(bearing) * cfg.near };
+  }
+
   function spawn(_sector, opts) {
     const pos = opening();
     if (!pos) return null;
@@ -65,7 +77,7 @@ export function createField(svc, gun) {
     const recoveryTime = zombies.aliveCount <= 3 ? 6 : 10;
     for (const z of zombies.list) {
       const target = z.player;
-      if (!z.isAlive || z.state !== 'chase' || target.isDead) { progress.delete(z); continue; }
+      if (z.isBoss || !z.isAlive || z.state !== 'chase' || target.isDead) { progress.delete(z); continue; }
       const d = Math.hypot(target.position.x - z.position.x, target.position.z - z.position.z);
       const last = progress.get(z);
       if (!last || last.id !== z.spawnId || last.target !== target || d < last.best - 1 || d < 2) {
@@ -81,5 +93,5 @@ export function createField(svc, gun) {
       progress.delete(z);
     }
   }
-  return { spawn, update };
+  return { spawn, update, bossSpot, route };
 }

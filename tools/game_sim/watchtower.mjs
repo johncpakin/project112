@@ -105,6 +105,7 @@ check('an attacker crippled on the way to a ladder goes for a support', ladderWa
 zombies.despawnAll();
 let count = 0, crawlerCount = 0, wrongTarget = 0;
 zombies.on('spawn', ({ zombie }) => {
+  if (zombie.isBoss) return; // see bosses.mjs
   count++;
   if (zombie.type === 'crawler') {
     crawlerCount++;
@@ -121,12 +122,12 @@ step(480, 1/30, () => {
     if (!z.isAlive) continue;
     const reachedDeck = z.floor && z.position.distanceTo(player.position) < 1.8;
     const reachedFoot = z.huntTarget?.id === 'support' && z.position.distanceTo(z.huntTarget.aimAt()) < 1.6;
-    if (reachedDeck || reachedFoot) z.kill();
+    if (reachedDeck || reachedFoot || z.isBoss && z.swipeAt) z.kill();
   }
   return game.phase === 'complete';
 });
-check('four waves and campaign summary', count === 56 && game.phase === 'complete' && game.cleared.at(-1) === 'watchtower', String(count));
-check('all eight scheduled crawlers target the base', crawlerCount === 8 && !wrongTarget);
+check('four waves and campaign summary', count === 49 && game.phase === 'complete' && game.cleared.at(-1) === 'watchtower', String(count));
+check('all seven scheduled crawlers target the base', crawlerCount === 7 && !wrongTarget);
 game.restart(); step(0.1);
 check('restart removes elevated floor', player.position.y === 0 && enc.st.state === 'idle' && game.cleared.length === 0);
 // Die in the arrival clearing before the trigger. This must still save the tower.

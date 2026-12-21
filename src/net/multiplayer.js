@@ -195,8 +195,8 @@ export function createMultiplayer(ctx) {
   }
 
   // Local testing trusts the guest's hit detection. Only the host modifies HP.
-  function reportHit(z, amount, { direction, part, limb }) {
-    session.send('hit', { id: horde.idOf(z), amount, part, limb, direction });
+  function reportHit(z, amount, { direction, part, limb, weapon }) {
+    session.send('hit', { id: horde.idOf(z), amount, part, limb, direction, weapon: weapon === 'mg' ? weapon : undefined });
     return amount;
   }
 
@@ -209,7 +209,7 @@ export function createMultiplayer(ctx) {
     if (!target) return;
     const d = hit.direction;
     const direction = d && [d.x, d.y, d.z].every(validNumber) ? new Vector3().copy(d).normalize() : undefined;
-    target.takeDamage(Math.min(1000, hit.amount), { part: hit.part, limb: hit.limb, direction, source: 'player' });
+    target.takeDamage(Math.min(1000, hit.amount), { part: hit.part, limb: hit.limb, direction, source: 'player', weapon: hit.weapon === 'mg' ? 'mg' : undefined });
   }
 
   // Each guest handles its own input/hold. The host checks camp, range,

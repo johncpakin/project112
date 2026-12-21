@@ -45,7 +45,7 @@ step(30, 1 / 30, () => {
 });
 const inc = events.find((e) => e.t === 'bossIncoming');
 check('bossIncoming after 40 % of the regulars died', !!inc && kills >= 6, `kills ${kills}, t+${(inc.time - t5).toFixed(1)} s`);
-check('"SOMETHING BIG IS COMING" callout', H.hudLog.some((l) => l[0] === 'callout' && /something big/i.test(l[1])));
+check('no text announces the boss before it appears', !H.hudLog.some((l) => l[0] === 'callout' && /something big/i.test(l[1])));
 step(6, 1 / 30, () => !!zombies.boss);
 const boss = zombies.boss;
 check('boss spawned ~4.5 s later', !!boss, boss ? `t+${(events.find((e) => e.t === 'bossSpawn').time - inc.time).toFixed(1)} s after the roar` : '');

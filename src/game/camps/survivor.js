@@ -98,7 +98,6 @@ export function createSurvivorEncounter(svc) {
   unsub.push(zombies.on('bossIncoming', (e) => {
     if (!active()) return;
     st.boss = { state: 'incoming', zombie: null, deadT: 0 };
-    hud()?.callout?.('Something big is coming', '', Math.max(3000, (e.delay ?? 4) * 1000));
     svc.emit('bossIncoming', { delay: e.delay });
   }));
   unsub.push(zombies.on('bossSpawn', (e) => {
@@ -106,11 +105,12 @@ export function createSurvivorEncounter(svc) {
     if (active() && zombies.director?.boss) { // the scheduled boss (not a debug spawn)
       st.boss = { state: 'alive', zombie: e.zombie, deadT: 0 };
       if (B.restockAmmo && ctx.ammoBoxes?.restock) { ctx.ammoBoxes.restock(); hud()?.toast?.('Ammo boxes restocked'); }
-      hud()?.callout?.(B.name, 'Kill the monster', 3400);
+      hud()?.callout?.(e.name, e.hint, 3400);
     }
-    bossBar?.show(B.name);
+    if (ctx.multiplayer?.guest) hud()?.callout?.(e.name, e.hint, 5200);
+    bossBar?.show(e.name);
     bossBar?.setHealth(e.zombie.health / e.zombie.maxHealth, false);
-    svc.emit('bossSpawn', { zombie: e.zombie, name: B.name });
+    svc.emit('bossSpawn', { zombie: e.zombie, name: e.name });
   }));
   unsub.push(zombies.on('hit', (e) => {
     if (e.zombie?.isBoss) bossBar?.setHealth(e.zombie.health / e.zombie.maxHealth, true);
@@ -166,6 +166,7 @@ export function createSurvivorEncounter(svc) {
     },
     /** Every frame, any phase (bar animation + the delayed "Camp secured" after the boss death). */
     tick(dt) {
+      if (zombies.boss) bossBar?.setNote(zombies.boss.note);
       bossBar?.update(dt);
       if (st.boss?.state === 'dead') st.boss.deadT += dt;
       if (st.clearT >= 0) {

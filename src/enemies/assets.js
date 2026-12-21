@@ -442,7 +442,7 @@ function finishBossTemplate(t, settings) {
  * Fallback boss: SkeletonUtils clone of `base` (shares geometry + clips), with its own darker / redder
  * body materials and much brighter eyes.
  */
-export function buildFallbackBossTemplate(base, settings) {
+export function buildFallbackBossTemplate(base, settings, { tint, emissive, source = 'fallback' } = {}) {
   const def = CHARACTERS.boss;
   const F = def.fallback;
   const scene = SkeletonUtils.clone(base.scene);
@@ -462,8 +462,9 @@ export function buildFallbackBossTemplate(base, settings) {
     if (!cache.has(src)) {
       const m = src.clone();
       m.name = `${src.name || 'mat'}_boss`;
-      m.color?.multiply(new THREE.Color().setRGB(...F.tint));
-      if (m.emissive) m.emissive.setHex(F.emissive);
+      m.color?.multiply(new THREE.Color().setRGB(...(tint ?? F.tint)));
+      if (m.emissive) m.emissive.setHex(emissive ?? F.emissive);
+      if (source !== 'fallback' && m.emissive) m.emissiveMap = m.map; // self-light keeps the skin's detail
       if ('roughness' in m) m.roughness = F.roughness;
       cache.set(src, m);
     }
@@ -474,9 +475,10 @@ export function buildFallbackBossTemplate(base, settings) {
     _hipsAbs: base._hipsAbs,
     _hipsSampler: base._hipsSampler,
     key: 'boss', def: { ...def, idleVariants: ['idle'] }, scene, eyeMaterial,
-    source: 'fallback', baseKey: base.key,
+    source, baseKey: base.key,
     proxyMul: 1,
   };
+  if (!eyeMaterial) t.eyeSpots = eyeSpotsFromRest(t, settings);
   return finishBossTemplate(t, settings);
 }
 

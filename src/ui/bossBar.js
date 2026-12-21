@@ -6,6 +6,7 @@
 //   bar.show(name)            fades in, fills up from empty (intro)
 //   bar.setHealth(frac, hit)  0..1; hit = flash + lag trail
 //   bar.setPhase(n)           1, 2, 3 (3 = enraged look)
+//   bar.setNote(text)         what it is doing ('Submerged', 'Armoured' …), '' = nothing
 //   bar.defeat()              drains, shows "slain", fades out after a moment
 //   bar.hide(immediate?)      fade out (or instantly)
 //   bar.update(dt)            every frame (fill / lag animation)
@@ -26,8 +27,8 @@ const CSS = `
 .bossbar.is-gone { transition: opacity 1.6s ease, transform 1.6s ease; }
 .bossbar__head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
 .bossbar__name { font: 600 20px/1 var(--p112-font-editorial); letter-spacing: .18em; text-transform: uppercase; color: var(--silver); }
-.bossbar__state { font-size: 9px; letter-spacing: .3em; text-transform: uppercase; color: var(--red); opacity: 0; transition: opacity .4s; }
-.bossbar.is-enraged .bossbar__state, .bossbar.is-dead .bossbar__state { opacity: .95; }
+.bossbar__state { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--red); opacity: 0; transition: opacity .4s; }
+.bossbar.has-note .bossbar__state, .bossbar.is-enraged .bossbar__state, .bossbar.is-dead .bossbar__state { opacity: .95; }
 .bossbar.is-dead .bossbar__state { color: #d8cfc4; }
 .bossbar__track { position: relative; height: 7px; background: rgba(255,255,255,.06);
   box-shadow: 0 0 0 1px rgba(0,0,0,.55), inset 0 0 0 1px rgba(170,40,30,.22); overflow: hidden; }
@@ -80,7 +81,7 @@ export function createBossBar(ctx, opts = {}) {
     return k;
   });
 
-  const s = { visible: false, target: 1, shown: 0, lag: 0, lagHold: 0, intro: 0, phase: 1, dead: false, deadT: 0 };
+  const s = { visible: false, target: 1, shown: 0, lag: 0, lagHold: 0, intro: 0, phase: 1, dead: false, deadT: 0, note: '' };
 
   // per frame: only touch the DOM when a value changed (style writes / string building otherwise every frame)
   const shownR = { fill: -1, lag: -1, passed: thresholds.map(() => null) };
@@ -96,7 +97,8 @@ export function createBossBar(ctx, opts = {}) {
 
   function show(title = 'The Bloodthirsty') {
     name.textContent = title;
-    state.textContent = '';
+    state.textContent = s.note = '';
+    root.classList.remove('has-note');
     s.visible = true; s.dead = false; s.target = 1; s.shown = 0; s.lag = 0; s.intro = S.introFill; s.phase = 1;
     root.classList.remove('is-gone', 'is-dead', 'is-enraged', 'is-hit');
     ticks.forEach((k) => k.classList.remove('is-flash'));
@@ -132,7 +134,17 @@ export function createBossBar(ctx, opts = {}) {
     const i = n - 2;
     if (ticks[i]) { ticks[i].classList.remove('is-flash'); void ticks[i].offsetWidth; ticks[i].classList.add('is-flash'); } // (once per phase change)
     root.classList.toggle('is-enraged', n >= thresholds.length + 1);
-    if (n >= thresholds.length + 1) state.textContent = 'Enraged';
+    showState();
+  }
+
+  const showState = () => {
+    if (!s.dead) state.textContent = s.note || (s.phase >= thresholds.length + 1 ? 'Enraged' : '');
+  };
+  function setNote(text = '') {
+    if (text === s.note || s.dead) return;
+    s.note = text;
+    root.classList.toggle('has-note', !!text);
+    showState();
   }
 
   function defeat() {
@@ -167,7 +179,7 @@ export function createBossBar(ctx, opts = {}) {
   }
 
   return {
-    root, show, setHealth, setPhase, defeat, hide, update, settings: S,
+    root, show, setHealth, setPhase, setNote, defeat, hide, update, settings: S,
     get visible() { return s.visible; },
     get state() { return { ...s }; },
     dispose() { root.remove(); },

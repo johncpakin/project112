@@ -214,6 +214,7 @@ async function run(mode) {
   const perf = { ms: 0, frames: 0, maxAlive: 0, runners: 0, inArc: 0 };
   const A = mg.clamp;
   zombies.on('spawn', ({ zombie }) => {
+    if (zombie.isBoss || zombie.isAdd) return; // see bosses.mjs
     const dx = zombie.position.x - gp.x, dz = zombie.position.z - gp.z;
     const b = Math.atan2(-dx, -dz);
     const rel = Math.abs(Math.atan2(Math.sin(b - A.yawCenter), Math.cos(b - A.yawCenter)));
@@ -261,7 +262,7 @@ async function run(mode) {
   check(`[${mode}] the MG mows the flood (1-3 hits per kill)`, kg >= 15 && avgHits >= 1 && avgHits <= 3, `${kg} MG kills in 25 s, ${avgHits.toFixed(2)} hits per kill, hit rate ${(mg.state.hits / mg.state.shots * 100).toFixed(0)} %`);
   step(600, 1 / 30, () => { killWithin(H); return game.phase !== 'camp'; });
   check(`[${mode}] military encounter cleared`, game.cleared.includes('military'), `${game.phase} · ${game.cleared}`);
-  check(`[${mode}] the entire finale consists of runners`, perf.runners === perf.total && perf.total === 128, `${perf.runners} runners`);
+  check(`[${mode}] the entire finale consists of runners`, perf.runners === perf.total && perf.total === 64, `${perf.runners} runners`);
   check(`[${mode}] all spawns enter from the field`, perf.inArc === perf.total, `${perf.inArc} of ${perf.total} in the forward arc beyond 25 m`);
   check(`[${mode}] cap restored after the camp`, zombies.settings.maxAlive === 24, String(zombies.settings.maxAlive));
   check(`[${mode}] not mounted / panel off after clear`, !mg.mounted && !player.movementLocked);
@@ -316,10 +317,10 @@ async function run(mode) {
     }
     return game.phase !== 'camp';
   });
-  for (const l of gen.st.log) if (l.ev === 'fail') fails.push(l);
+  for (const l of gen.st.log) if (l.ev === 'fail' && l.cause !== 'boss') fails.push(l);
   const extras = gen.st.log.filter((l) => l.ev === 'extra');
   check(`[${mode}] generator camp cleared`, game.cleared.includes('generator'), game.phase);
-  check(`[${mode}] failures happened (from wave 2)`, fails.length >= 4 && fails.every((f) => f.wave >= 2), fails.map((f) => `w${f.wave}@${f.waveT}s`).join(' '));
+  check(`[${mode}] failures happened (from wave 2)`, fails.length >= 3 && fails.every((f) => f.wave >= 2), fails.map((f) => `w${f.wave}@${f.waveT}s`).join(' '));
   check(`[${mode}] never in the first 12 s of a wave`, fails.every((f) => f.waveT >= game.settings.generator.failures.quietStart - 0.05));
   const sch = gen.st.log.filter((l) => l.ev === 'schedule');
   check(`[${mode}] per-wave counts follow the table`, sch.every((s) => { const r = game.settings.generator.failures.perWave[Math.min(s.wave, 5) - 1]; return s.times.length >= r[0] && s.times.length <= r[1]; }), sch.map((s) => `w${s.wave}:${s.times.length}`).join(' '));

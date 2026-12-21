@@ -59,7 +59,6 @@ export const GAME = {
     // ---- the boss (combat tunables: src/enemies/config.js SETTINGS.boss / TYPES.boss) ----
     boss: {
       wave: 5,                 // which wave brings it (0 / null = no boss)
-      name: 'The Bloodthirsty',// boss bar title
       triggerKillFrac: 0.4,    // boss comes once this share of the wave's regulars is dead ...
       triggerTime: 25,         // ... or this many seconds into the wave, whichever first
       incomingDelay: 4.5,      // s between the distant roar / callout and it stepping out of the tree line
@@ -72,6 +71,14 @@ export const GAME = {
     },
     ammoPerBreak: 0,           // reserve rounds given at each wave break (0 = off; the camp ammo boxes restock instead)
     ammoOnClear: 48,           // and when the camp is secured
+  },
+
+  // ---- the boss on the last wave of the other six camps (stats: src/enemies/bossKinds.js) ----
+  bossWave: {
+    triggerKillFrac: 0.4,      // arrives once this share of the wave is dead ...
+    triggerTime: 22,           // ... or this many seconds in
+    incomingDelay: 3,          // s from the distant roar to its arrival
+    clearedDelay: 4.5,         // s after the wave ends before "Camp secured"
   },
 
   // ---- death / respawn ----
@@ -160,13 +167,14 @@ export const GENERATOR = {
   ringMin: 8, ringMax: 15,   // keep every rise inside the 19 m clearing
   minPlayerDistance: 5, sectors: 5, maxAlive: 16,
   integrity: 100, hitCost: 10, // restored on restart or between waves
+  bossStun: 3.5,               // s The Blackout kneels when the lights come back on
   // More bodies, same arrival cadence. Half of each wave attacks the generator.
   waves: [
     { count: { shambler: 8, crawler: 2 },             interval: [1.5, 2.1] },
     { count: { shambler: 10, crawler: 2, runner: 2 }, interval: [1.3, 1.8] },
     { count: { shambler: 12, crawler: 3, runner: 3 }, interval: [1.1, 1.5], hpScale: 1.05 },
     { count: { shambler: 13, crawler: 3, runner: 4 }, interval: [1.0, 1.4], hpScale: 1.1, speedScale: 1.05 },
-    { count: { shambler: 14, crawler: 4, runner: 6 }, interval: [0.9, 1.3], hpScale: 1.1, speedScale: 1.08 },
+    { count: { shambler: 10, crawler: 2, runner: 4 }, interval: [0.9, 1.3], hpScale: 1.1, speedScale: 1.08 }, // + the boss
   ],
   // failures: never in the first `quietStart` s of a wave; per-wave count [min, max] (index = wave - 1)
   failures: {
@@ -200,29 +208,28 @@ export const MILITARY = {
   // The cleared fan is 50° either side of centre. Start closer to its axis
   // so even the outer lanes have room to go around field obstacles.
   field: { near: 36, far: 54, halfAngle: 32, minPlayer: 8 },
-  // Double the former totals (including the finale's bonus six). One flat
+  // Three floods, then a thinner one around the boss. One flat
   // party bonus for any squad size. Keep the live cap to bound skinning cost.
   partyScale: 1.5,
   waves: [
     { count: { runner: 52 },  interval: [0.12, 0.18], hpScale: 0.55, speedScale: 1.2 },
     { count: { runner: 76 },  interval: [0.10, 0.15], hpScale: 0.55, speedScale: 1.25 },
     { count: { runner: 92 },  interval: [0.08, 0.13], hpScale: 0.6, speedScale: 1.3 },
-    { count: { runner: 128 }, interval: [0.06, 0.10], hpScale: 0.6, speedScale: 1.3 },
+    { count: { runner: 64 },  interval: [0.14, 0.24], hpScale: 0.6, speedScale: 1.3 }, // + the boss
   ],
   beltCrates: 3,               // belts in the crates (one each); the gun starts with one loaded
   ammoBoxes: 1,                // one normal ammo box for the personal weapons
-  bossHook: null,              // tonight: no boss (hook: { wave, ... } like GAME.camp.boss)
 };
 
 // Fire Watchtower. Integrity recovers between waves if the structure survives.
 export const WATCHTOWER = {
   buildTime: 4, climbTime: 10, stairTime: 14,
   firstDelay: 4, breather: 9, maxAlive: 14,
-  hitCost: 4, repair: 35, fieldRepair: 30, repairTime: 1.8,
+  hitCost: 4, bossHitCost: 9, bossHitsPerLeg: 3, repair: 35, fieldRepair: 30, repairTime: 1.8,
   waves: [
     { count: { shambler: 6, runner: 1, crawler: 1 }, interval: [1.6, 2.1] },
     { count: { shambler: 7, runner: 3, crawler: 2 }, interval: [1.2, 1.7] },
     { count: { shambler: 8, runner: 6, crawler: 2 }, interval: [0.95, 1.4] },
-    { count: { shambler: 9, runner: 8, crawler: 3 }, interval: [0.75, 1.2] },
+    { count: { shambler: 6, runner: 5, crawler: 2 }, interval: [0.95, 1.4] }, // + the boss
   ],
 };

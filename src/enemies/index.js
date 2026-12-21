@@ -16,7 +16,7 @@
 //   startWaves(opts): see director.js (maxWaves, waves table, anchor ring, quiet, startWave, boss …); no opts = endless legacy waves
 //
 // Boss (./boss.js, tunables SETTINGS.boss / TYPES.boss):
-//   zombies.spawnBoss({ anchor?, angle?, ringMin?, ringMax?, x?, z?, dist?, intro? }) -> Boss | null
+//   zombies.spawnBoss({ kind? (./bossKinds.js), siegeOf?, summon?, place?, route?, anchor?, angle?, ringMin?, ringMax?, x?, z?, dist?, intro? }) -> Boss | null
 //   zombies.boss -> the live boss (or null)       zombies.bossInfo() -> { model: 'glb'|'fallback', ... }
 //   zombies.debug.spawnBoss(opts?)                (default: 16 m ahead of the player)
 //   events: 'bossIncoming' { wave, delay }  'bossSpawn' { zombie, maxHealth, source }  'bossPhase' { zombie, phase }
@@ -61,6 +61,7 @@ import { faceBudget } from './hollowRuntime.js';
 import { Zombie, precomputeHips } from './zombie.js';
 import { compileAsync, uploadTextures, drawnOnce, forceDraw } from '../game/gpuWarm.js';
 import { Boss } from './boss.js';
+import { BOSS_KINDS } from './bossKinds.js';
 import { createDirector } from './director.js';
 import { createWardrobe, dress } from './wardrobe.js';
 import { rng, reseed, currentSeed, pickKey } from './rng.js';
@@ -134,7 +135,7 @@ export async function createZombies(ctx, opts = {}) {
   const list = [];                 // active zombies (alive + corpses)
   const pools = new Map();         // character -> Zombie[] (released)
   const bossPools = new Map();     // boss template -> Boss[] (released)
-  const bossSys = { glb: null, fallback: null, loading: null, active: null, anchor: null };
+  const bossSys = { bodies: new Map(), glb: null, fallback: null, loading: null, active: null, anchor: null };
   let knock = null;                // player knockback in progress { x, z, speed, t, time }
   let shakeSt = null;              // camera shake in progress { amp, t, dur }
   let frame = 0;
@@ -165,7 +166,7 @@ export async function createZombies(ctx, opts = {}) {
     spawnAround: (c, a, b, ang, o) => spawnAround(c, a, b, ang, o),
     killAllAlive: () => killAll(),
     spawnBoss: (o) => spawnBoss(o),
-    prepareBoss: () => prepareBoss(),
+    prepareBoss: (kind) => prepareBoss(kind),
     summonAdds: (n, boss) => summonAdds(n, boss),
     knockPlayer: (x, z, k, fx, fz) => knockPlayer(x, z, k, fx, fz),
     shake: (amount, from) => shake(amount, from),
@@ -428,7 +429,15 @@ export async function createZombies(ctx, opts = {}) {
     bossSys.fallback = buildFallbackBossTemplate(base, settings);
     return bossSys.fallback;
   }
-  function bossTemplate() {
+  /** Kinds with a regular character's body: a scaled-up copy with its own materials. */
+  function bossTemplate(kind) {
+    const base = templates.get(BOSS_KINDS[kind]?.body);
+    if (base) {
+      if (!bossSys.bodies.has(base.key)) {
+        bossSys.bodies.set(base.key, buildFallbackBossTemplate(base, settings, { tint: [1, 1, 1], emissive: 0, source: base.key }));
+      }
+      return bossSys.bodies.get(base.key);
+    }
     if (settings.bossModel !== 'fallback' && bossSys.glb) return bossSys.glb;
     return fallbackBossTemplate();
   }
@@ -453,9 +462,9 @@ export async function createZombies(ctx, opts = {}) {
   }
 
   /** Called when the boss wave begins: re-check the asset, compile the boss shaders. */
-  function prepareBoss() {
+  function prepareBoss(kind) {
     if (!bossSys.glb) loadBoss({ bust: true });
-    prewarmBoss(bossTemplate());
+    prewarmBoss(bossTemplate(kind));
   }
 
   /** Boss shaders / textures / pipelines (see warmCharacter). Once per template; returns the promise. */
@@ -527,7 +536,7 @@ export async function createZombies(ctx, opts = {}) {
    * intro: false skips the tree-line roar.
    */
   function spawnBoss(o = {}) {
-    const t = bossTemplate();
+    const t = bossTemplate(o.kind);
     if (!t) return null;
     const half = halfExtent() - 2;
     const p = player.position;
@@ -559,7 +568,10 @@ export async function createZombies(ctx, opts = {}) {
     for (let i = 0; i < 4; i++) grid.resolve(spot, TYPES.boss.radius + 0.1, 3, true);
 
     const zb = acquireBoss(t);
-    zb.reset(spot.x, spot.z, { intro: o.intro, hpScale: o.hpScale });
+    zb.reset(spot.x, spot.z, {
+      intro: o.intro, hpScale: o.hpScale, kind: o.kind, scale: o.scale,
+      siegeOf: o.siegeOf, summon: o.summon, place: o.place, route: o.route,
+    });
     costume(zb, o, 'boss');
     zb.isAdd = false;
     zb.root.rotation.y = Math.atan2(p.x - spot.x, p.z - spot.z);
@@ -569,7 +581,7 @@ export async function createZombies(ctx, opts = {}) {
     bossSys.active = zb;
     bossSys.anchor = o.anchor ? { x: o.anchor.x, z: o.anchor.z } : null;
     emitter.emit('spawn', { zombie: zb });
-    emitter.emit('bossSpawn', { zombie: zb, maxHealth: zb.maxHealth, position: zb.position.clone(), source: t.source, wave: o.wave ?? null });
+    emitter.emit('bossSpawn', { zombie: zb, maxHealth: zb.maxHealth, position: zb.position.clone(), source: t.source, wave: o.wave ?? null, kind: zb.kind, name: zb.displayName, hint: zb.hint });
     return zb;
   }
 
@@ -900,7 +912,7 @@ export async function createZombies(ctx, opts = {}) {
       const total = list.length + 1; // + the boss
       onProgress?.(0, total);
       for (const t of list) { await warmCharacter(t, false); onProgress?.(++i, total); }
-      await prewarmBoss(bossTemplate());
+      for (const kind of Object.keys(BOSS_KINDS)) await prewarmBoss(bossTemplate(kind));
       onProgress?.(total, total);
     })().catch((e) => { console.warn('[zombies] prewarm failed', e); }));
   }

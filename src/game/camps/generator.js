@@ -8,10 +8,13 @@
 //      waypoint on it; the dark is nastier (every zombie nearby hunts you, a few extra spawn close and fast from
 //      the side your flashlight isn't pointing); restart = hold E ~2.75 s (getting hit interrupts)
 //   -> optional fuel twist (GENERATOR.fuel.enabled): each restart costs a jerry can (3 hidden around the camp)
+//   -> the last wave brings The Blackout. It kills the power as it arrives and at each phase, and the dark
+//      shields it. Restarting the generator brings it to its knees.
 //   -> last wave cleared: lights stay on, "Camp secured".
 // Tunables: GENERATOR in ../config.js (live: game.settings.generator). deterministic: true = seeded schedule.
 import * as THREE from 'three';
 import { createCampRoutes, openGround } from './approach.js';
+import { createBossWave, openSpot } from './bossWave.js';
 import { createGeneratorAudio } from './generatorAudio.js';
 
 function mulberry32(a) {
@@ -51,7 +54,7 @@ export function createGeneratorEncounter(svc) {
     failures: 0, restarts: 0,
     trickleT: 0, trickled: new Set(),
     extras: [],           // pending dark extras: [{ t, type }]
-    darkT: 0,
+    darkT: 0, startWave: 1, bossNow: false,
     cans: 0, canItems: [],
     holdKind: null,
     log: [],              // { t, ev } (tests)
@@ -178,11 +181,17 @@ export function createGeneratorEncounter(svc) {
     return null;
   }
 
+  const boss = createBossWave(svc, {
+    kind: 'blackout', wave: () => G().waves.length, intro: 'rise', route: () => route,
+    spot: () => openSpot(svc, { min: 9, max: Math.min(16, camp().radius - 2) }),
+    summon: () => spawnInSector(rng() * Math.PI * 2, { type: 'runner', add: true, force: true }),
+  });
+
   function waveOpts() {
     const g = G();
     return {
       maxWaves: g.waves.length, waves: g.waves, spawnInSector, sectors: g.sectors,
-      firstDelay: g.firstDelay, breather: g.breather, maxAlive: g.maxAlive, quiet: true, startWave: 1, boss: null,
+      firstDelay: g.firstDelay, breather: g.breather, maxAlive: g.maxAlive, quiet: true, startWave: st.startWave, boss: boss.options(st.bossNow),
     };
   }
 
@@ -242,7 +251,17 @@ export function createGeneratorEncounter(svc) {
     sound().set('running');
     st.state = 'cleared';
     log('cleared');
-    svc.cleared();
+    boss.finish(() => svc.cleared());
+  }));
+  // The boss drains the lights itself, so the scheduled failures stop when it arrives.
+  unsub.push(zombies.on('bossIncoming', () => { if (active()) st.failTimes = []; }));
+  unsub.push(zombies.on('bossRoar', (e) => {
+    if (active() && boss.alive && e.kind === 'slam') fail('boss');
+  }));
+  unsub.push(zombies.on('bossSpawn', () => {
+    if (!active() || !boss.alive) return;
+    fail('boss');
+    boss.st.boss.shrouded = true; // also when it walks into an existing blackout
   }));
 
   // ------------------------------------------------------------------ generator events
@@ -255,11 +274,11 @@ export function createGeneratorEncounter(svc) {
     campUi.blackout(false);
     st.state = 'waves';
     st.dark = false;
-    st.wave = 0;
+    st.wave = st.startWave - 1;
     st.integrity = G().integrity;
     retarget();
-    hud()?.callout?.('Lights on', `Guard the generator · ${G().waves.length} waves`, 4200);
-    svc.setObjective('Defend the generator', `Wave 1 of ${G().waves.length} incoming`);
+    hud()?.callout?.('Lights on', st.startWave > 1 ? 'Final wave' : `Guard the generator · ${G().waves.length} waves`, 4200);
+    svc.setObjective('Defend the generator', `Wave ${st.startWave} of ${G().waves.length} incoming`);
     zombies.startWaves(waveOpts());
     log('started', { cause });
     return true;
@@ -271,13 +290,14 @@ export function createGeneratorEncounter(svc) {
     st.dark = true;
     st.darkT = 0;
     retarget();
+    if (boss.alive) boss.st.boss.shrouded = true;
     st.failures++;
     setRunning(false, cause);
     sound().die();
     svc.emit('blackout', { on: true });
     campUi.blackout(true);
     hud()?.callout?.('', '', 0);
-    hud()?.toast?.(cause === 'damage' ? 'Zombies knocked out the generator' : 'The generator died');
+    hud()?.toast?.(cause === 'boss' ? `${boss.name} killed the power` : cause === 'damage' ? 'Zombies knocked out the generator' : 'The generator died');
     // extra zombies close in, from the side the light isn't pointing
     const D = G().dark, n = randInt(D.extra);
     let t = rand(0.6, 1.4);
@@ -296,6 +316,10 @@ export function createGeneratorEncounter(svc) {
     st.integrity = G().integrity;
     retarget();
     st.lastRestartT = st.waveT;
+    if (boss.alive) {
+      boss.st.boss.shrouded = false;
+      if (boss.st.boss.stun(G().bossStun)) hud()?.toast?.('The light brings it to its knees');
+    }
     setRunning(true, cause);
     sound().start();
     svc.emit('blackout', { on: false });
@@ -329,6 +353,12 @@ export function createGeneratorEncounter(svc) {
     const left = zombies.waveRemaining + zombies.aliveCount;
     if (svc.strayed()) { svc.setObjective('Return to the camp', n > 0 ? `Wave ${n} of ${total}` : ''); return; }
     if (st.state === 'power') { svc.setObjective('Start the generator', 'The camp is dark'); return; }
+    const fight = boss.objective();
+    if (fight) {
+      if (st.dark && boss.alive) svc.setObjective('Restart the generator', `${boss.name} is shielded by the dark`);
+      else svc.setObjective(fight[0], `${fight[1]} · Generator ${condition()}%`);
+      return;
+    }
     if (st.dark) { svc.setObjective('Restart the generator', ph === 'active' ? `Wave ${n} of ${total} — ${left} remaining` : `Wave ${n + 1} of ${total} next`); return; }
     if (ph === 'countdown' || ph === 'breather') svc.setObjective('Defend the generator', `Wave ${n + 1} of ${total} in ${Math.ceil(zombies.waveTimer)} s`);
     else if (ph === 'active') svc.setObjective(`Defend generator · ${condition()}%`, `Wave ${n} of ${total} — ${left} remaining`);
@@ -345,7 +375,9 @@ export function createGeneratorEncounter(svc) {
     _m.label = st.state === 'power' ? 'Generator' : st.dark ? 'Restart generator' : `Generator · ${condition()}%`;
     _m.color = st.dark || st.integrity <= G().integrity * 0.3 ? '#ff8a4a' : '#f0c25a';
     pins.push(_m);
-    if (zombies.wavePhase === 'active' && !zombies.waveRemaining && zombies.aliveCount === 1) {
+    const threat = boss.marker();
+    if (threat) pins.push(threat);
+    else if (zombies.wavePhase === 'active' && !zombies.waveRemaining && zombies.aliveCount === 1) {
       const z = zombies.list.find(b => b.isAlive);
       if (z) {
         last.pos.copy(z.position);
@@ -389,7 +421,10 @@ export function createGeneratorEncounter(svc) {
     get st() { return st; },
     /** Camps 2/3 exist: the generator camp starts dark if configured. */
     init() { if (G().startOff && st.state === 'idle') setRunning(false); },
-    start() {
+    start({ startWave = 1, bossNow = false } = {}) {
+      boss.reset();
+      st.startWave = startWave;
+      st.bossNow = bossNow;
       rng = G().deterministic ? mulberry32(G().seed) : Math.random;
       st.state = 'power';
       st.dark = false; st.sputter = -1; st.failTimes = []; st.extras = []; st.wave = 0; st.waveT = 0;
@@ -413,7 +448,7 @@ export function createGeneratorEncounter(svc) {
       svc.setObjective('Start the generator', 'The camp is dark');
       log('arrive');
     },
-    tick(dt) { st.clock += dt; snd?.update(dt, player.position); },
+    tick(dt) { boss.tick(dt); st.clock += dt; snd?.update(dt, player.position); },
     update(dt) {
       if (player.isDead && !svc.ctx.multiplayer?.active) return;
       if (st.state === 'power') { trickle(dt); updateObjective(); return; }
@@ -462,11 +497,16 @@ export function createGeneratorEncounter(svc) {
       }
       updateObjective();
     },
-    onDeath() {},
+    onDeath() { boss.onDeath(); },
     onRespawn() {
       // the encounter restarts: generator off again, start it from the in-camp checkpoint
-      enc.start();
-      hud()?.callout?.('The generator died', 'Start it again', 4200);
+      const startWave = boss.retryWave();
+      enc.start({ startWave });
+      hud()?.callout?.('The generator died', startWave > 1 ? 'Start it again · Final wave restarts' : 'Start it again', 4200);
+    },
+    restartAtBoss() {
+      enc.start({ startWave: G().waves.length, bossNow: true });
+      return startGenerator('debug');
     },
     skipWave() {
       if (!active()) return false;
@@ -492,6 +532,7 @@ export function createGeneratorEncounter(svc) {
         for (const z of zombies.list) if (z.isAlive && !z.isBoss) z.setHunt();
         route = null;
       }
+      boss.reset();
       snd?.set('off');
       st.state = 'idle'; st.dark = false; st.sputter = -1; st.failTimes = []; st.extras = [];
       st.trickled.clear();
@@ -501,7 +542,7 @@ export function createGeneratorEncounter(svc) {
       campUi.blackout(false);
     },
     reset() { enc.stop(); st.log.length = 0; st.failures = 0; st.restarts = 0; if (G().startOff) setRunning(false); },
-    dispose() { for (const u of unsub) u?.(); for (const o of offs) o?.(); enc.stop(); snd?.dispose(); },
+    dispose() { boss.dispose(); for (const u of unsub) u?.(); for (const o of offs) o?.(); enc.stop(); snd?.dispose(); },
   };
   return enc;
 }

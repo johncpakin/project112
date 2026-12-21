@@ -1,7 +1,9 @@
-// Checkpoint Echo. Four waves through the field, one shared seat and a
+// Checkpoint Echo. Ironhide walks in with the last wave. Only the belt gun and
+// headshots get through its plates until they break. Four waves through the field, one shared seat and a
 // finite stock of belts. The host arbitrates seat and crate ownership.
 import * as THREE from 'three';
 import { createField } from './field.js';
+import { createBossWave } from './bossWave.js';
 import { createMountedGun } from '../../weapons/mounted.js';
 import { createMountedPanel } from '../../ui/mountedPanel.js';
 import { buildStandInGun } from '../devWorld.js';
@@ -128,7 +130,13 @@ export function createMilitaryEncounter(svc) {
   if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('keydown', onKey);
 
   // ------------------------------------------------------------------ waves
-  function startWaves(delay) {
+  const boss = createBossWave(svc, {
+    kind: 'ironhide', wave: () => M().waves.length,
+    spot: () => field.bossSpot(), route: () => field.route, summon: () => field.spawn(0, {
+      add: true, force: true, hpScale: 0.6, speedScale: 1.2,
+    }),
+  });
+  function startWaves(delay, { startWave = 1, bossNow = false } = {}) {
     const W = M();
     // Clear incoming trail followers before the field encounter. The director
     // counts every living enemy, including ones stranded behind camp.
@@ -139,7 +147,7 @@ export function createMilitaryEncounter(svc) {
     }));
     zombies.startWaves({
       maxWaves: waves.length, waves, spawnInSector: field.spawn,
-      firstDelay: delay, breather: W.breather, maxAlive: W.maxAlive, quiet: true, boss: null,
+      firstDelay: delay, breather: W.breather, maxAlive: W.maxAlive, quiet: true, startWave, boss: boss.options(bossNow),
     });
   }
   function raiseCap() {
@@ -173,8 +181,16 @@ export function createMilitaryEncounter(svc) {
     if (mg?.mounted) mg.dismount(false);
     restoreCap();
     log('cleared');
-    svc.cleared();
+    boss.finish(() => svc.cleared());
   }));
+  // It hits hard enough to throw a gunner out of the seat.
+  const unseat = () => {
+    if (!active() || guest()) return;
+    if (st.owner === 1 && zombies.boss?.player === player) mg?.dismount(true);
+    else if (st.owner > 1 && zombies.boss?.player === ctx.multiplayer?.remotes.get(st.owner)) st.owner = 0;
+  };
+  unsub.push(zombies.on('attack', e => { if (e.boss && e.phase === 'hit') unseat(); }));
+  unsub.push(zombies.on('bossCharge', e => { if (e.phase === 'hit') unseat(); }));
 
   // ------------------------------------------------------------------ objective + markers + panel
   function updateObjective() {
@@ -182,6 +198,12 @@ export function createMilitaryEncounter(svc) {
     const left = zombies.waveRemaining + zombies.aliveCount;
     if (svc.strayed()) { svc.setObjective('Return to the camp', n > 0 ? `Wave ${n} of ${total}` : ''); return; }
     const waveSub = ph === 'active' ? `Wave ${n} of ${total} — ${left} remaining` : `Wave ${Math.min(total, n + 1)} of ${total} in ${Math.ceil(zombies.waveTimer)} s`;
+    const fight = boss.objective();
+    if (fight) {
+      const plated = zombies.boss?.armoured;
+      svc.setObjective(fight[0], plated ? 'Plated · Use the mounted gun or hit its head' : fight[1]);
+      return;
+    }
     if (!gunF() || occupied()) { svc.setObjective('Defend the checkpoint', waveSub); return; }
     if (mg?.mounted) { svc.setObjective(mg.rounds > 0 ? 'Hold the line' : 'Belt empty — dismount (E)', waveSub); return; }
     if (st.carrying) { svc.setObjective('Load the belt at the gun', waveSub); return; }
@@ -193,7 +215,9 @@ export function createMilitaryEncounter(svc) {
   const last = { key: 'last-zombie', label: 'Last runner', pos: new THREE.Vector3(), color: '#ff8167', keepName: true };
   function markers() {
     const out = [];
-    if (zombies.wavePhase === 'active' && !zombies.waveRemaining && zombies.aliveCount === 1) {
+    const threat = boss.marker();
+    if (threat) out.push(threat);
+    else if (zombies.wavePhase === 'active' && !zombies.waveRemaining && zombies.aliveCount === 1) {
       const runner = zombies.list.find(z => z.isAlive);
       if (runner) {
         last.pos.copy(runner.position);
@@ -321,16 +345,18 @@ export function createMilitaryEncounter(svc) {
       hud()?.setWaypoints?.(markers());
     },
     init() { ensureGun(); },
-    start() {
+    start(o = {}) {
+      boss.reset();
       st.state = 'arrive';
-      st.wave = 0; st.total = M().waves.length;
+      st.wave = (o.startWave ?? 1) - 1; st.total = M().waves.length;
       resetBelts();
       raiseCap();
       svc.setObjective('Man the gun', 'They are coming down the field');
-      startWaves(M().firstDelay);
+      startWaves(o.bossNow ? 1.5 : M().firstDelay, o);
       log('arrive');
     },
     tick(dt) {
+      boss.tick(dt);
       st.clock += dt;
       if (mg) mg.update(dt);
       updatePanel();
@@ -352,15 +378,17 @@ export function createMilitaryEncounter(svc) {
       st.perf.maxAlive = Math.max(st.perf.maxAlive, zombies.aliveCount);
       updateObjective();
     },
-    onDeath() { if (mg?.mounted) mg.dismount(false); },
+    onDeath() { boss.onDeath(); if (mg?.mounted) mg.dismount(false); },
+    restartAtBoss() { enc.start({ startWave: M().waves.length, bossNow: true }); return true; },
     onRespawn() {
       // restart the encounter from the checkpoint: fresh belts, waves from 1
-      st.state = 'arrive'; st.wave = 0;
+      const startWave = boss.retryWave(), total = M().waves.length;
+      st.state = 'arrive'; st.wave = startWave - 1;
       resetBelts();
       raiseCap();
-      hud()?.callout?.('Hold the line', `Waves restart · ${M().waves.length} to go`, 4200);
-      svc.setObjective('Get back on the gun', `Wave 1 of ${M().waves.length} incoming`);
-      startWaves(M().firstDelay + 4);
+      hud()?.callout?.('Hold the line', startWave > 1 ? 'Final wave restarts' : `Waves restart · ${total} to go`, 4200);
+      svc.setObjective('Get back on the gun', `Wave ${startWave} of ${total} incoming`);
+      startWaves(M().firstDelay + 4, { startWave });
     },
     skipWave() {
       if (!active()) return false;
@@ -376,6 +404,7 @@ export function createMilitaryEncounter(svc) {
     markers,
     onCleared() { enc.stop(); st.state = 'cleared'; },
     stop() {
+      boss.reset();
       if (mg?.mounted) mg.dismount(false);
       st.state = 'idle'; st.owner = 0; field = null; st.carrying = false; st.loading = null;
       interact.setSuppressed(false);
@@ -385,6 +414,7 @@ export function createMilitaryEncounter(svc) {
     reset() { enc.stop(); if (mg) mg.reset(); for (const c of st.crates) c.belt = true; st.log.length = 0; },
     dispose() {
       enc.stop();
+      boss.dispose();
       for (const u of unsub) u?.();
       for (const o of offs) o?.();
       mg?.dispose();

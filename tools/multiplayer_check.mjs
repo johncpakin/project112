@@ -266,6 +266,49 @@ try {
   await moveTo(a, tower + '.stairs.bottom');
   await use(a, 'climbTower', 'game.game.encounter.climbing');
   console.log('Guest built, climbed first and repaired. Host could still take stairs.');
+  // Each camp's boss: same name and health on both screens, guest damage, a guest death mid-fight.
+  for (const [id, name] of [['generator', 'The Blackout'], ['military', 'Ironhide'], ['lakeside', 'The Drowned'],
+    ['bridge', 'The Toll Taker'], ['lodge', 'The Houndmaster'], ['watchtower', 'The Feller']]) {
+    await site(id);
+    if (id === 'lodge') await both(c => moveTo(c, "game.world.campById('lodge').features.lodge.entry"));
+    await a.run('game.game.debug.jumpToBoss()');
+    await both(c => c.wait('!!game.zombies.boss && document.querySelector(".bossbar").classList.contains("is-visible")', 20000));
+    await both(async c => assert.equal(await c.run('document.querySelector(".bossbar__name").textContent'), name));
+    assert.equal(await b.run('game.zombies.boss.kind'), await a.run('game.zombies.boss.kind'));
+    assert.ok(Math.abs(await b.run('game.zombies.boss.scale') - await a.run('game.zombies.boss.scale')) < 0.01);
+    const max = await a.run('game.zombies.boss.maxHealth');
+    await b.wait(`game.zombies.boss.maxHealth === ${max}`);
+    await b.run('game.zombies.boss.takeDamage(100, { part: "body", weapon: "mg" })');
+    const loss = id === 'generator' ? 40 : 100;
+    await both(c => c.wait(`game.zombies.boss.health <= ${max - loss}`));
+    if (id === 'military') {
+      await b.run('game.zombies.boss.takeDamage(100, { part: "body" })');
+      await both(c => c.wait(`game.zombies.boss.health === ${max - 135}`));
+      await b.wait('document.querySelector(".bossbar__state").textContent === "Armoured"');
+    }
+    if (id === 'lakeside') {
+      await a.run('game.zombies.boss.diveCd = 0');
+      await b.wait('document.querySelector(".bossbar__state").textContent === "Submerged"');
+      await b.wait('game.zombies.boss.wave.mesh.visible && game.zombies.boss.marked', 15000);
+      await b.shot('boss-ring-guest');
+    }
+    if (id === 'bridge') {
+      await b.run('game.player.setInvulnerable(false); game.player.takeDamage(110)');
+      await a.wait('game.multiplayer.remotes.get(2).isDead');
+      await b.wait('!game.player.isDead');
+      await b.run('game.player.setInvulnerable(true)');
+      assert.ok(await a.run('game.zombies.boss?.isAlive && game.zombies.waveNumber === 3'));
+      await b.wait('game.game.encounter.st.hits.includes(0)', 30000);
+    }
+    await b.shot('boss-guest-' + id);
+    await a.run('game.zombies.boss.kill()');
+    await b.wait('document.querySelector(".bossbar__state").textContent === "Slain"');
+    if (id === 'lodge') await moveTo(a, "game.world.campById('lodge').features.lodge.entry");
+    await both(c => c.wait("game.game.phase === 'cleared'", 25000));
+  }
+  // Reopen those routes so the run isn't over.
+  await a.run('game.game.debug.st.cleared.clear(); game.game.debug.st.order.length = 0');
+  console.log('Six camp bosses synced: name, health, guest damage, plates, dive ring, guest death and clears');
   await a.run('game.game.debug.goto("survivor")');
   await a.run('game.game.debug.jumpToBoss()');
   await both(c => c.wait("game.game.phase === 'camp' && !!game.zombies.boss"));
